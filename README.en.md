@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://swy2018.github.io/graceful-melody-site/?lang=en">Official Website</a> ·
+  <a href="https://swy2018.github.io/graceful-melody-site/en/">Official Website</a> ·
   <a href="https://github.com/swy2018/graceful-melody/releases/tag/v1.0.0-beta1">Download v1.0.0-beta1</a> ·
   <a href="https://afdian.com/a/swy2026">GracefulOMR Pro Licensing (Afdian)</a>
 </p>
