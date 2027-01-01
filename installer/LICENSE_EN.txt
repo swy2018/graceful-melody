@@ -1,0 +1,23 @@
+﻿Graceful Melody (丝竹雅韵) v1.0.0-beta1 — Open-Source Software License (GNU GPL v3.0)
+Copyright (C) 2026 Wanyan Su · Produced by Wanyan Su Software Studio (苏晚颜软件工作室出品)
+
+1. License & Product Architecture
+Graceful Melody Studio is free and open-source software licensed under the GNU General Public License v3.0 (GPL-3.0). It provides symphony conductors, orchestra librarians, performers, and musicians with native 60fps score engraving, orchestral part extraction, librarian workflows, Staff/Jianpu conversion, and offline baseline OMR (HOMR).
+All score editing, part splitting, bowing propagation, errata diffing, and built-in HOMR OMR run completely offline. Optional use of the separately licensed proprietary GracefulOMR Pro engine processes only user-selected pages ephemerally and discards them immediately after returning MusicXML.
+
+Official Website: https://swy2018.github.io/graceful-melody-site/
+Official Afdian: https://afdian.com/a/swy2026
+
+2. Bundled Open-Source Components & Attributions
+  1. MuseScore Studio 4.7.8 Core (Native C++20/Qt6 engraving canvas, .mscz I/O, playback) — GNU GPL v3.0
+  2. Verovio 6.4.1 (Offline C++ vector music engraving) — GNU LGPL v3.0
+  3. HOMR / ONNX Runtime / PyMuPDF / FastAPI — MIT / Apache-2.0 / AGPL
+  4. Rust Native Core (Millisecond meter & music-theory validation) — MIT / Apache-2.0
+  5. Noto Serif SC / Noto Sans SC Fonts — SIL Open Font License 1.1
+
+3. Data Storage & Clean Uninstallation
+- Application binaries install into read-only Program Files (default: C:\Program Files\Graceful Melody).
+- User workspaces, preferences, and custom symbol dictionaries reside in %LOCALAPPDATA%\GracefulMelody\UserData and are preserved during upgrades.
+- Uninstall cleanly at any time via Windows Settings -> Apps or the Start Menu shortcut.
+
+By clicking "I accept the agreement" and proceeding, you acknowledge GNU GPL v3.0 and the terms above.

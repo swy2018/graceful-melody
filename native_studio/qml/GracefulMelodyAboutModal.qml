@@ -1,0 +1,358 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-only
+ * 丝竹雅韵 (Graceful Melody) v0.5.0 — Full-Window Centered About & Streaming GitHub Updater Modal
+ */
+
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Controls as QQC
+import QtQuick.Layouts
+
+import MuseScore.AppShell
+
+Rectangle {
+    id: root
+
+    visible: gm.showAboutModal
+    focus: visible
+    color: Qt.rgba(0, 0, 0, 0.48)
+
+    onVisibleChanged: {
+        if (visible) {
+            forceActiveFocus()
+            if (!gm.checkingUpdate && gm.updateInfo.latestVersion === undefined && gm.updateInfo.error === undefined) {
+                gm.checkForUpdates(root.updateChannel)
+            }
+        }
+    }
+
+    Keys.onEscapePressed: gm.showAboutModal = false
+
+    GracefulMelodyController {
+        id: gm
+        Component.onCompleted: gm.init()
+    }
+
+    objectName: "aboutOverlay"
+    readonly property string updateChannel: gm.updateInfo.channel || "stable"
+    readonly property bool canCheck: !gm.checkingUpdate && !gm.downloadingUpdate
+
+    readonly property string lang: gm.langCode || (gm.isZhLang ? "zh_CN" : "en")
+    readonly property bool zh: gm.isZhLang
+    readonly property bool dark: gm.isDarkMode
+    readonly property string uiFont: gm.uiFontFamily || ""
+    function tr(zhText, enText) {
+        if (typeof gm.trPair === "function") return gm.trPair(root.lang, zhText, enText)
+        return root.zh ? zhText : enText
+    }
+    function trFmt(zhText, enText, args) {
+        if (typeof gm.trFmt === "function") return gm.trFmt(root.lang, zhText, enText, args)
+        var out = root.zh ? zhText : enText
+        if (args && args.length) {
+            for (var i = 0; i < args.length; ++i) out = out.replace("%" + (i + 1), String(args[i]))
+        }
+        return out
+    }
+    readonly property color cardBg: dark ? "#2E333C" : "#FFFFFF"
+    readonly property color fieldBg: dark ? "#1F2229" : "#F7F4EE"
+    readonly property color chipBg: dark ? "#383E49" : "#F2EFE8"
+    readonly property color lineCol: dark ? "#3E4552" : "#E6E0D5"
+    readonly property color accentCol: dark ? "#C84B5D" : "#9E2A3B"
+    readonly property color textPrimary: dark ? "#F5F6F8" : "#1C1917"
+    readonly property color textSecondary: dark ? "#BAC2CF" : "#6B655D"
+
+    opacity: visible ? 1.0 : 0.0
+    Behavior on opacity { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+
+    MouseArea {
+        anchors.fill: parent
+        onClicked: gm.showAboutModal = false
+    }
+
+    Rectangle {
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 80, 640)
+        implicitHeight: aboutBox.implicitHeight + 40
+        radius: 12
+        color: root.cardBg
+        border.width: 1
+        border.color: root.lineCol
+        scale: root.visible ? 1.0 : 0.96
+        Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+
+        MouseArea { anchors.fill: parent }
+
+        ColumnLayout {
+            id: aboutBox
+            anchors.fill: parent
+            anchors.margins: 22
+            spacing: 14
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 14
+
+                Rectangle {
+                    width: 68; height: 68; radius: 12
+                    color: "#FAF6EE"
+                    border.width: 1; border.color: root.lineCol
+                    Image {
+                        anchors.fill: parent; anchors.margins: 6
+                        source: "qrc:/GracefulMelody/app_logo.png"
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                    }
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 4
+                    Text {
+                        text: "丝竹雅韵 · Graceful Melody"
+                        font.family: root.uiFont; font.pixelSize: 20; font.bold: true
+                        color: root.textPrimary
+                    }
+                    Text {
+                        text: root.tr("苏晚颜软件工作室出品 · Wanyan Su  ·  灵感源自《燕云十六声》丝竹雅韵", "Produced by Wanyan Su Software Studio (Wanyan Su)  ·  Inspired by Where Winds Meet")
+                        font.family: root.uiFont; font.pixelSize: 13
+                        color: root.textSecondary
+                    }
+                    Text {
+                        text: "v" + gm.appVersion + (root.tr("  |  单进程 C++20/Qt6 原生融合版 (MuseScore 4.7.8 核心 + Rust + 离线 OMR)", "  |  Single-Process Native C++20/Qt6 Fusion"))
+                        font.family: root.uiFont; font.pixelSize: 12; font.bold: true
+                        color: root.accentCol
+                    }
+                }
+
+                Rectangle {
+                    implicitWidth: 32; height: 32; radius: 16
+                    color: root.chipBg
+                    Text { anchors.centerIn: parent; text: "✕"; font.pixelSize: 14; color: root.textPrimary }
+                    MouseArea { objectName: "aboutX"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: gm.showAboutModal = false }
+                }
+            }
+
+            // GitHub Releases Updater Box
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: updBox.implicitHeight + 24
+                radius: 8
+                color: root.fieldBg
+                border.width: 1; border.color: root.lineCol
+
+                ColumnLayout {
+                    id: updBox
+                    anchors.fill: parent
+                    anchors.margins: 12
+                    spacing: 10
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: root.tr("官方发行通道更新 (GitHub Releases)", "Official Releases Updater")
+                            font.family: root.uiFont; font.pixelSize: 14; font.bold: true
+                            color: root.textPrimary
+                        }
+
+                        Rectangle {
+                            implicitWidth: 64; height: 28; radius: 5
+                            opacity: root.canCheck ? 1 : 0.55
+                            color: root.updateChannel === "stable" ? root.accentCol : root.chipBg
+                            Text {
+                                anchors.centerIn: parent
+                                text: root.tr("正式版", "Stable")
+                                font.family: root.uiFont; font.pixelSize: 12
+                                color: root.updateChannel === "stable" ? "#FFFFFF" : root.textPrimary
+                            }
+                            MouseArea {
+                                objectName: "channel_stable"
+                                anchors.fill: parent
+                                enabled: root.canCheck
+                                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                onClicked: gm.checkForUpdates("stable")
+                            }
+                        }
+
+                        Rectangle {
+                            implicitWidth: 64; height: 28; radius: 5
+                            opacity: root.canCheck ? 1 : 0.55
+                            color: root.updateChannel === "beta" ? root.accentCol : root.chipBg
+                            Text {
+                                anchors.centerIn: parent
+                                text: root.tr("测试版", "Beta")
+                                font.family: root.uiFont; font.pixelSize: 12
+                                color: root.updateChannel === "beta" ? "#FFFFFF" : root.textPrimary
+                            }
+                            MouseArea {
+                                objectName: "channel_beta"
+                                anchors.fill: parent
+                                enabled: root.canCheck
+                                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                                onClicked: gm.checkForUpdates("beta")
+                            }
+                        }
+
+                        Rectangle {
+                            implicitWidth: 88; height: 28; radius: 5
+                            opacity: root.canCheck ? 1 : 0.55
+                            color: root.chipBg; border.width: 1; border.color: root.accentCol
+                            Text {
+                                anchors.centerIn: parent
+                                text: gm.checkingUpdate ? "…" : (root.tr("检查更新", "Check"))
+                                font.family: root.uiFont; font.pixelSize: 12; font.bold: true
+                                color: root.accentCol
+                            }
+                            MouseArea { objectName: "checkUpdate"; anchors.fill: parent; enabled: root.canCheck; cursorShape: Qt.PointingHandCursor; onClicked: gm.checkForUpdates(root.updateChannel) }
+                        }
+                    }
+
+                    Text {
+                        visible: gm.updateInfo.latestVersion !== undefined || gm.updateInfo.error !== undefined
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        text: {
+                            if (gm.updateInfo.error) {
+                                return (root.tr("检查更新失败：", "Error: ")) + gm.updateInfo.error
+                            }
+                            if (gm.updateInfo.localAhead)
+                                return (root.tr("本机版本高于此频道最新版本 ", "Local version is newer than the latest release ")) + gm.updateInfo.latestVersion
+                            if (gm.updateInfo.updateAvailable) {
+                                var sz = gm.updateInfo.assetSize >= 52429 ? (" (" + (gm.updateInfo.assetSize / 1048576.0).toFixed(1) + " MB)") : ""
+                                return (root.tr("发现新版本 ", "New version: ")) + gm.updateInfo.latestVersion + sz
+                            }
+                            return root.trFmt("当前已是最新版本 (v%1)", "Up to date (v%1)", [gm.appVersion])
+                        }
+                        font.family: root.uiFont; font.pixelSize: 13
+                        color: gm.updateInfo.error
+                               ? (root.dark ? "#FF8A80" : "#C42B1C")
+                               : (gm.updateInfo.updateAvailable ? (root.dark ? "#6EE7AA" : "#156E42") : root.textSecondary)
+                    }
+
+                    // Live download / verify / launch / error feedback line
+                    Text {
+                        objectName: "updateStatus"
+                        visible: gm.downloadProgress.state !== undefined && gm.downloadProgress.state !== "" && gm.downloadProgress.state !== "downloading"
+                        Layout.fillWidth: true
+                        textFormat: Text.PlainText
+                        wrapMode: Text.Wrap
+                        text: {
+                            var st = gm.downloadProgress.state || ""
+                            if (st === "error") return (root.tr("更新未完成 · ", "Update failed · ")) + (gm.downloadProgress.error || "")
+                            if (st === "deferred") {
+                                var busy = gm.downloadProgress.reason === "busy"
+                                return (busy ? (root.tr("保存乐谱并完成任务后，请手动运行已校验的安装包", "Save and finish pending jobs before running the verified installer"))
+                                             : (root.tr("安装包已校验，未能启动。可手动打开", "Installer verified. Launch failed. Open manually")))
+                                    + " " + gm.downloadProgress.path
+                            }
+                            if (st === "cancelled") return root.tr("已取消安装包下载", "Update download cancelled")
+                            if (st === "launching") return root.tr("SHA-256 校验通过，正在启动安装程序…", "SHA-256 verified, launching installer…")
+                            if (st === "verifying") return root.tr("正在校验安装包 SHA-256…", "Verifying installer SHA-256…")
+                            return ""
+                        }
+                        font.family: root.uiFont; font.pixelSize: 12; font.bold: true
+                        color: gm.downloadProgress.state === "error"
+                               ? (root.dark ? "#FF8A80" : "#C42B1C")
+                               : (gm.downloadProgress.state === "launching" ? (root.dark ? "#6EE7AA" : "#156E42") : root.textSecondary)
+                    }
+
+                    RowLayout {
+                        visible: gm.updateInfo.updateAvailable === true
+                        Layout.fillWidth: true
+                        spacing: 10
+
+                        Rectangle {
+                            visible: !gm.downloadingUpdate && gm.downloadProgress.state !== "launching"
+                            implicitWidth: 180; height: 32; radius: 6; color: root.accentCol
+                            Text { anchors.centerIn: parent; text: root.tr("下载、校验并启动安装", "Download and Install"); font.family: root.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
+                            MouseArea { objectName: "downloadUpdate"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: gm.startUpdateDownload() }
+                        }
+
+                        QQC.ProgressBar {
+                            visible: gm.downloadingUpdate
+                            Layout.fillWidth: true
+                            from: 0; to: 100
+                            value: gm.downloadProgress.percent ? gm.downloadProgress.percent : 0
+                        }
+
+                        Text {
+                            visible: gm.downloadingUpdate
+                            text: (gm.downloadProgress.percent ? gm.downloadProgress.percent.toFixed(1) : "0") + "% · "
+                                  + (gm.downloadProgress.downloadedMb ? gm.downloadProgress.downloadedMb.toFixed(1) : "0") + "/"
+                                  + (gm.downloadProgress.totalMb ? gm.downloadProgress.totalMb.toFixed(1) : "0") + " MB"
+                            font.family: root.uiFont; font.pixelSize: 12; color: root.textPrimary
+                        }
+
+                        Rectangle {
+                            visible: gm.downloadingUpdate
+                            implicitWidth: 58; height: 28; radius: 4
+                            color: root.chipBg; border.width: 1; border.color: root.lineCol
+                            Text { anchors.centerIn: parent; text: root.tr("取消", "Cancel"); font.family: root.uiFont; font.pixelSize: 12; color: root.textPrimary }
+                            MouseArea { objectName: "cancelUpdate"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: gm.cancelUpdateDownload() }
+                        }
+                    }
+                }
+            }
+
+            // GPL-3.0 Attribution
+            Text {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: root.tr("开源协议：GNU General Public License v3.0 (GPL-3.0)。本软件在丝竹雅韵原生工作台内深度融合 MuseScore Studio 4.7.8 制谱核心，本地识谱、总谱拆合与精修在本机完成。检查更新和下载扩展需要联网。", "Licensed under GNU GPL v3.0. Built on MuseScore Studio 4.7.8. Local recognition and editing run on this device. Updates and extensions use the network.")
+                font.family: root.uiFont; font.pixelSize: 13
+                color: root.textSecondary
+            }
+
+            // Inline Diagnostics Export Confirmation Banner (visible inside modal!)
+            Rectangle {
+                visible: gm.lastDiagnosticsNotice.length > 0
+                Layout.fillWidth: true
+                implicitHeight: diagTxt.implicitHeight + 14
+                radius: 6
+                color: root.dark ? "#1E4A35" : "#E3F5EC"
+                border.width: 1; border.color: root.dark ? "#358A60" : "#8ED3B0"
+                Text {
+                    id: diagTxt
+                    anchors.fill: parent; anchors.margins: 7
+                    text: gm.lastDiagnosticsNotice
+                    font.family: root.uiFont; font.pixelSize: 12; font.bold: true
+                    color: root.dark ? "#6EE7AA" : "#156E42"
+                    wrapMode: Text.WordWrap
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Rectangle {
+                    implicitWidth: 146; height: 34; radius: 6
+                    color: root.chipBg; border.width: 1; border.color: root.lineCol
+                    Text { anchors.centerIn: parent; text: root.tr("导出诊断摘要 (.zip)", "Export Summary (.zip)"); font.family: root.uiFont; font.pixelSize: 12; color: root.textPrimary }
+                    MouseArea { objectName: "exportSummary"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: gm.exportDiagnosticsBundle() }
+                }
+                Rectangle {
+                    implicitWidth: 108; height: 34; radius: 6
+                    color: root.chipBg; border.width: 1; border.color: root.lineCol
+                    Text { anchors.centerIn: parent; text: root.tr("3 步快速引导", "Quick Guide"); font.family: root.uiFont; font.pixelSize: 12; color: root.textPrimary }
+                    MouseArea { objectName: "reopenOnboardingBtn"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: gm.showOnboardingModal = true }
+                }
+                Item { Layout.fillWidth: true }
+                Rectangle {
+                    implicitWidth: 118; height: 34; radius: 6
+                    color: root.chipBg; border.width: 1; border.color: root.lineCol
+                    Text { anchors.centerIn: parent; text: root.tr("访问官方网站", "Official Website"); font.family: root.uiFont; font.pixelSize: 13; color: root.textPrimary }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: gm.openExternalUrl("https://swy2018.github.io/graceful-melody-site/") }
+                }
+                Rectangle {
+                    implicitWidth: 86; height: 34; radius: 6
+                    color: root.accentCol
+                    Text { anchors.centerIn: parent; text: root.tr("关闭", "Close"); font.family: root.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
+                    MouseArea { objectName: "aboutClose"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: gm.showAboutModal = false }
+                }
+            }
+        }
+    }
+}

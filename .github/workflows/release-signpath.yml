@@ -1,0 +1,82 @@
+# Hardened SignPath Foundation OSS Code-Signing Workflow (Ready for v1.0.0 Public Release)
+# Enable once swy2018/graceful-melody is public and enrolled at https://signpath.org/
+name: Release Windows Signed Installer (SignPath OSS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to sign (e.g. v1.0.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  submit-signpath:
+    if: ${{ vars.SIGNPATH_ENABLED == 'true' }}
+    runs-on: windows-latest
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Validate release tag format
+        shell: pwsh
+        run: |
+          if ($env:TAG -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.]+)?$') {
+            throw "Invalid release tag format: $env:TAG"
+          }
+
+      - name: Download unsigned installer & verify SHA-256
+        id: dl
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $ver = $env:TAG.TrimStart('v')
+          $exe = "GracefulMelody-$ver-Setup-x64.exe"
+          gh release download $env:TAG --pattern $exe --pattern "$exe.sha256" --dir dist
+          if ($LASTEXITCODE -ne 0) { throw "Failed to download release assets for $env:TAG" }
+          $expected = ((Get-Content -LiteralPath "dist/$exe.sha256" -Raw).Trim() -split '\s+')[0].ToLower()
+          $actual = (Get-FileHash -LiteralPath "dist/$exe" -Algorithm SHA256).Hash.ToLower()
+          if ($expected -ne $actual) { throw "SHA-256 verification failed" }
+          "exe_name=$exe" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Upload unsigned installer artifact for SignPath
+        id: unsigned
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: unsigned-installer
+          path: dist/${{ steps.dl.outputs.exe_name }}
+          if-no-files-found: error
+
+      - name: Submit to SignPath Foundation OSS
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORG_ID }}
+          project-slug: graceful-melody
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: windows-installer
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dist/signed
+
+      - name: Verify Authenticode signature, recompute SHA-256, and upload to Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXE_NAME: ${{ steps.dl.outputs.exe_name }}
+        run: |
+          $signed = Get-Item -LiteralPath "dist/signed/$env:EXE_NAME" -ErrorAction Stop
+          $sig = Get-AuthenticodeSignature -LiteralPath $signed.FullName
+          if ($sig.Status -ne 'Valid') { throw "Invalid Authenticode signature: $($sig.Status)" }
+          $hash = (Get-FileHash -LiteralPath $signed.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $($signed.Name)" | Set-Content -LiteralPath "$($signed.FullName).sha256" -Encoding ASCII
+          gh release upload $env:TAG $signed.FullName "$($signed.FullName).sha256" --clobber
+          if ($LASTEXITCODE -ne 0) { throw "Failed to upload signed release assets" }

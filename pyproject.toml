@@ -1,0 +1,46 @@
+[project]
+name = "graceful-melody"
+version = "1.0.0b1"
+authors = [{ name = "Wanyan Su" }]
+description = "丝竹雅韵 (Graceful Melody) — Open-source orchestral OMR, part split/merge, transposition & embedded MuseScore 4 desktop workstation"
+license = "GPL-3.0-only"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168.0",
+    "homr[cpu]>=1.0.0",
+    "lxml>=6.2.1",
+    "music21>=10.5.2",
+    "pillow>=13.0.0",
+    "pydantic>=2.14.4",
+    "pymupdf>=2.2",
+    "python-multipart>=0.0.34",
+    "uvicorn>=0.56.0",
+    "verovio>=6.4.1",
+]
+
+[project.scripts]
+symscore = "symscore.cli:main"
+graceful-melody = "symscore.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "symscore"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[project.optional-dependencies]
+qt-test = [
+    "PySide6>=6.8.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "hypothesis>=6.173.2",
+    "pytest>=9.2.0",
+]

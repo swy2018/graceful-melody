@@ -1,0 +1,62 @@
+# Python & Virtualenvs
+__pycache__/
+*.py[oc]
+*.egg-info/
+.venv/
+.venv_train/
+.pytest_cache/
+.hypothesis/
+.ruff_cache/
+build/
+dist/
+dist_extensions/
+wheels/
+
+# Rust build artifacts
+rust_core/target/
+
+# Flutter build & local pub cache
+flutter_app/build/
+flutter_app/.dart_tool/
+flutter_app/.pub_cache/
+flutter_app/windows/flutter/ephemeral/
+flutter_app/assets/fonts/*.ttf
+
+# Installer staged binaries & compiled setups (published via GitHub Releases)
+installer/stage/
+installer/stage_v2/
+
+# External heavy runtimes & models (downloaded / bundled at build time)
+tools/
+models/
+!flutter_app/lib/domain/models/
+flutter_app/lib/domain/models/*
+!flutter_app/lib/domain/models/score_models.dart
+
+# Legacy pre-rename scripts & scaffolding (kept locally, excluded from public repo)
+installer/SymphonyScoreStudio.iss
+installer/YunluScore.iss
+scripts/build_yunlu_brand_assets.py
+scripts/generate_brand_assets.py
+scripts/render_ui_mockups.py
+src/symphony_score_studio/
+
+# Local private scores, training corpora, runtime outputs, and scratch benchmarks
+# Proprietary closed-source OMR training pipelines (moved to private repo graceful-omr-private)
+cloud_training/*tier4*
+cloud_training/build_local_*
+cloud_training/train_local_real*
+cloud_training/benchmark_and_export_gguf.py
+knowledge/custom_symbols.json
+samples/
+corpus_intl/
+outputs/
+workspace_runs/
+scratch_*/
+*.log
+*.wav
+*.mscz
+*.pdf
+!assets/demo_canon.musicxml
+!assets/demo_canon.mscz
+assets/afdian_covers/

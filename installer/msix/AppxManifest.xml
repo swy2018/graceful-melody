@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+
+  <Identity
+    Name="GracefulMelody.SymphonyScoreStudio"
+    Publisher="CN=Graceful Melody Contributors"
+    Version="0.5.0.0"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>丝竹雅韵 · Graceful Melody</DisplayName>
+    <PublisherDisplayName>Graceful Melody Contributors</PublisherDisplayName>
+    <Logo>assets\app_logo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="zh-CN" />
+    <Resource Language="en-US" />
+  </Resources>
+
+  <Applications>
+    <Application
+      Id="GracefulMelodyApp"
+      Executable="bin\GracefulMelody.exe"
+      EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="丝竹雅韵 · Graceful Melody"
+        Description="开源交响乐谱离线 OMR、总谱拆合与原生 60fps 精修工作台"
+        BackgroundColor="#20242A"
+        Square150x150Logo="assets\app_logo.png"
+        Square44x44Logo="assets\app_logo.png" />
+      <Extensions>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="gracefulmelodyscore">
+            <uap:DisplayName>Graceful Melody Sheet Music</uap:DisplayName>
+            <uap:SupportedFileTypes>
+              <uap:FileType>.musicxml</uap:FileType>
+              <uap:FileType>.mxl</uap:FileType>
+              <uap:FileType>.mscz</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

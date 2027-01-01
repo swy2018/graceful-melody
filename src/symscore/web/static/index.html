@@ -1,0 +1,1770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>丝竹雅韵 — 交响乐谱电子化与总分谱工作台</title>
+  <style>
+    :root {
+      --paper: #faf8f4;
+      --surface: #ffffff;
+      --ink: #1b1f24;
+      --muted: #5c6370;
+      --border: #e3ded5;
+      --accent: #8b2635;
+      --accent-hover: #6e1c28;
+      --accent-soft: #f8ecee;
+      --ok: #1f6b4e;
+      --ok-bg: #eaf5f0;
+      --warn: #9a5b08;
+      --warn-bg: #fef5e7;
+      --err: #a61c2b;
+      --err-bg: #fdecee;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand h1 { margin: 0; font-family: Georgia, "Noto Serif SC", serif; font-size: 20px; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .status-bar { display: flex; gap: 7px; flex-wrap: wrap; }
+    .pill {
+      font-size: 12px; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--paper); color: var(--muted);
+    }
+    .pill.ok { background: var(--ok-bg); color: var(--ok); border-color: #b7dfd0; }
+    .pill.warn { background: var(--warn-bg); color: var(--warn); border-color: #f3d7a8; }
+
+    nav.tabs {
+      display: flex; gap: 6px; padding: 10px 24px 0;
+      border-bottom: 1px solid var(--border); background: var(--surface); overflow-x: auto;
+    }
+    nav.tabs button {
+      border: none; background: transparent; padding: 10px 16px; font-size: 14px; font-weight: 600;
+      color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap;
+    }
+    nav.tabs button.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    main { max-width: 1480px; margin: 18px auto; padding: 0 24px 56px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px 20px; margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 16px; font-family: Georgia, "Noto Serif SC", serif; }
+    .card h3 { margin: 0 0 8px; font-size: 14px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 150px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    input[type="text"], input[type="number"], select, textarea {
+      padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px;
+      font-size: 13px; background: #fff; color: var(--ink);
+    }
+    textarea { font-family: Consolas, monospace; width: 100%; min-height: 110px; }
+    .check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+
+    .btn {
+      padding: 7px 13px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { background: var(--paper); }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .btn.sm { padding: 4px 9px; font-size: 12px; }
+    .btn.danger { color: var(--err); border-color: #f0c2c8; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .split-view { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 1000px) { .split-view { grid-template-columns: 1fr; } }
+
+    .preview-box {
+      border: 1px solid var(--border); border-radius: 8px; background: #fff;
+      min-height: 360px; max-height: 760px; overflow: auto; padding: 12px; position: relative;
+    }
+    .preview-box svg { width: 100%; height: auto; display: block; }
+    #omrSvgHost g.measure[data-n] { cursor: pointer; pointer-events: bounding-box; }
+    #omrSvgHost g.measure[data-n]:is(:hover,:focus-visible) { opacity: 0.82; outline: 2px solid var(--accent); }
+
+    .scan-wrap { position: relative; display: inline-block; max-width: 100%; cursor: crosshair; }
+    .scan-wrap img { display: block; max-width: 100%; height: auto; user-select: none; }
+    .sel-rect {
+      position: absolute; border: 2px solid var(--accent);
+      background: rgba(139, 38, 53, 0.14); pointer-events: none; display: none;
+    }
+
+    .issue-list { display: flex; flex-direction: column; gap: 6px; max-height: 210px; overflow: auto; }
+    .issue {
+      font-size: 12.5px; padding: 7px 10px; border-radius: 6px;
+      border-left: 3px solid var(--muted); background: var(--paper);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .issue.error { border-left-color: var(--err); background: var(--err-bg); color: var(--err); }
+    .issue.warning { border-left-color: var(--warn); background: var(--warn-bg); color: var(--warn); }
+    .issue.info { border-left-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+
+    .editor-drawer {
+      border: 1px solid var(--accent); background: #fffdfb; border-radius: 10px;
+      padding: 14px 16px; margin-top: 14px; display: none;
+    }
+    .editor-drawer table input, .editor-drawer table select { padding: 4px 6px; font-size: 12px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 7px 9px; text-align: left; }
+    th { font-size: 12px; color: var(--muted); background: var(--paper); }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; align-items: center; }
+    .symbol-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+    .symbol-item { border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: var(--paper); }
+    .symbol-item img { max-width: 100%; max-height: 90px; border: 1px solid var(--border); background: #fff; margin-bottom: 6px; }
+    .badge-chip {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px;
+      background: var(--accent-soft); color: var(--accent); cursor: pointer; margin: 2px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>丝竹雅韵 · Symphony Score Studio <span id="studioVersion" style="font-size:12px;color:var(--accent);font-family:sans-serif;"></span></h1>
+      <p>交响乐谱双引擎 OMR · 离线 Verovio 精修 · 总分谱拆合 · 简谱互转 · MuseScore 4 联动</p>
+    </div>
+    <div class="status-bar" id="statusBar"><span class="pill">检测引擎中…</span></div>
+  </header>
+
+  <nav class="tabs">
+    <button class="active" data-tab="omr">1. OMR 识谱与小节精修</button>
+    <button data-tab="split">2. 总谱拆声部 & PDF 拆册</button>
+    <button data-tab="merge">3. 分谱合总谱</button>
+    <button data-tab="tools">4. 谱号互转 · 移调 · 多语种 · 简谱</button>
+    <button data-tab="theory">5. 交响乐理与冷门符号库</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: OMR + INLINE EDITOR -->
+    <section class="panel active" id="tab-omr">
+      <div class="card">
+        <h2>乐谱电子化（支持五线谱印刷/手写双引擎交叉校验 + 简谱图片识别 + 直接打开现有 MusicXML）</h2>
+        <div class="row">
+          <div class="field">
+            <label for="omrFile">选择 PDF / 图片 / MusicXML / MuseScore 工程</label>
+            <input type="file" id="omrFile" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.webp,.bmp,.musicxml,.xml,.mxl,.mscz,.mscx" />
+          </div>
+          <div class="field" style="min-width:250px;">
+            <label>或从内置交响样本库选择</label>
+            <select id="omrSampleSelect"><option value="">-- 使用左侧上传文件 --</option></select>
+          </div>
+          <div class="field" style="min-width:210px;">
+            <label>识别模式</label>
+            <select id="omrEngine">
+              <option value="auto">五线谱：自动（默认 homr）</option>
+              <option value="dual">五线谱：双引擎交叉校验 (homr + Audiveris)</option>
+              <option value="homr">五线谱：homr (扫描/总谱/手写强)</option>
+              <option value="audiveris">五线谱：Audiveris 5.11 (清晰印刷)</option>
+              <option value="handwritten_tier3">手写分谱（本地混合识别）</option>
+              <option value="cloud_vlm">云端 VLM 额度识谱 (Gemini / OpenAI)</option>
+              <option value="jianpu">简谱图片 / PDF OMR</option>
+            </select>
+          </div>
+          <div class="field" style="min-width:105px;">
+            <label>页码（如 1 或 1-3）</label>
+            <input type="text" id="omrPages" value="1" />
+          </div>
+          <div class="field" id="scanPartField" style="display:none;">
+            <label for="scanPartName">简谱声部名称</label>
+            <input type="text" id="scanPartName" value="Violin I" />
+          </div>
+          <label class="check"><input type="checkbox" id="omrSinglePart" /> 单声部分谱模式</label>
+          <label class="check"><input type="checkbox" id="omrEnrichText" checked /> 自动补抓排练号/术语</label>
+          <label class="check"><input type="checkbox" id="omrCleanPencil" /> 手写/去铅笔底噪</label>
+          <button class="btn primary" id="btnRunOmr">开始识别 / 载入</button>
+        </div>
+        <div id="cloudVlmConfig" class="row" style="display:none;margin-top:10px;background:var(--paper);padding:8px 10px;border-radius:7px;">
+          <div class="field"><label>API Base（留空按环境变量）</label><input type="text" id="vlmBase" placeholder="https://generativelanguage.googleapis.com/v1beta/openai" style="width:280px;" /></div>
+          <div class="field"><label>API Key（留空读系统环境变量）</label><input type="password" id="vlmKey" placeholder="sk-... / AIza..." style="width:180px;" /></div>
+          <div class="field"><label>模型名</label><input type="text" id="vlmModel" placeholder="gemini-2.5-pro / gpt-4o" style="width:170px;" /></div>
+        </div>
+        <p class="muted" style="margin:8px 0 0;">小技巧：识别完后，在右侧渲染谱面上<strong>点击任意小节</strong>或点击上方<strong>标红错误条目</strong>，即可直接精修音高、时值、弓法、指法与 Cue 标记；左侧原图可<strong>拖选框</strong>收录怪手写符号。</p>
+      </div>
+
+      <p id="pendingScore" role="status" hidden></p>
+      <div class="card" id="omrResultCard" style="display:none;">
+        <div class="row" style="justify-content:space-between;align-items:center;">
+          <h2 id="omrSummaryTitle" style="margin:0;">乐谱审校工作区</h2>
+          <div class="actions" id="omrActions"></div>
+        </div>
+        <div id="editorConflict" class="issue warning" role="alert" hidden style="display:none">
+          <span>其他窗口已修改这份谱。当前草稿仍在，请先记下需要保留的修改。</span>
+          <button class="btn sm" id="btnReloadScore">重新载入最新版本</button>
+        </div>
+        <div id="omrRepairs" class="muted" style="margin-bottom:6px;"></div>
+        <div id="omrCrossCheck" style="margin-bottom:8px;"></div>
+
+        <!-- Part quick management (rename / delete bogus part) -->
+        <div id="partManageBar" class="actions" style="background:var(--paper);padding:8px 10px;border-radius:7px;margin-bottom:10px;"></div>
+
+        <!-- Validation issues with 1-click jump to inline measure editor -->
+        <div class="issue-list" id="omrIssues"></div>
+
+        <!-- Inline Measure Fine-Editor Drawer -->
+        <div class="editor-drawer" id="editorDrawer">
+          <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h3 id="editorTitle" style="margin:0;">正在精修小节</h3>
+            <div class="actions" style="margin:0;">
+              <button class="btn sm" id="btnEdAddNote">+ 新增音符/休止</button>
+              <button class="btn sm" id="btnEdAutoPad">一键补缺拍休止</button>
+              <button class="btn sm" id="btnEdInsBefore">前插小节</button>
+              <button class="btn sm" id="btnEdInsAfter">后插小节</button>
+              <button class="btn sm" id="btnEdMergeNext">与下一节合并</button>
+              <button class="btn sm danger" id="btnEdDelMeasure">删此小节</button>
+              <button class="btn sm" id="btnEdUndo">撤销</button>
+              <button class="btn sm primary" id="btnEdSave">保存并即时重排</button>
+              <button class="btn sm" id="btnEdClose">关闭</button>
+            </div>
+          </div>
+          <p id="measureScope" class="muted" hidden>插入、合并和删除小节仅修改当前声部。其他声部保持不变，请核对总谱对齐。</p>
+          <div id="editorBeatStatus" class="muted" style="margin-bottom:6px;"></div>
+          <div class="row" style="background:var(--paper);padding:6px 10px;border-radius:6px;margin-bottom:8px;align-items:center;">
+            <strong style="font-size:12px;">补录本小节记号：</strong>
+            <input type="text" id="mkRehearsal" placeholder="排练号如 A" style="width:78px;padding:4px 6px;font-size:12px;" />
+            <input type="text" id="mkExpr" placeholder="术语如 pizz. / arco / rit. / div. / sul pont." style="width:230px;padding:4px 6px;font-size:12px;" />
+            <select id="mkDyn" style="padding:4px 6px;font-size:12px;">
+              <option value="">力度(无)</option>
+              <option>pp</option><option>p</option><option>mp</option><option>mf</option><option>f</option><option>ff</option><option>sfz</option>
+            </select>
+            <button class="btn sm" id="btnEdAddMarking">添加记号</button>
+            <span id="edExistingMarkings" class="muted"></span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>声部</th><th>类型</th><th>双音和弦</th><th>音名</th><th>升降</th><th>八度</th><th>时值</th><th>附点</th><th>弓法</th><th>指法</th><th>奏法</th><th>延音线</th><th>连线</th><th>Cue</th><th>删</th></tr>
+              </thead>
+              <tbody id="editorTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="split-view" style="margin-top:14px;">
+          <div id="scanCol">
+            <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+              <strong>原谱归一化图像（拖选框收录未知符号）</strong>
+              <select id="omrPagePicker" style="padding:4px 8px;"></select>
+            </div>
+            <div class="preview-box">
+              <div class="scan-wrap" id="scanWrap">
+                <img draggable="false" id="scanImg" alt="scan page" />
+                <div class="sel-rect" id="selRect"></div>
+              </div>
+            </div>
+            <div id="captureBox" class="card" style="display:none;margin-top:10px;background:var(--paper);">
+              <div class="row">
+                <div class="field"><label>手写/外文形态</label><input type="text" id="capRaw" placeholder="如 III 3 V 或 Ц." /></div>
+                <div class="field"><label>标准术语</label><input type="text" id="capCanon" placeholder="如 sul D / Rehearsal" /></div>
+                <div class="field"><label>中文含义</label><input type="text" id="capZh" placeholder="如 D弦三指上弓" /></div>
+                <div class="field"><label>出处风格</label><input type="text" id="capStyle" placeholder="如 马思聪手稿 / 俄版" /></div>
+                <button class="btn primary" id="btnSaveSymbol">收录进符号库</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="row" style="justify-content:space-between;margin-bottom:6px;">
+              <strong>电子乐谱离线渲染（点击小节可精修）</strong>
+              <div class="row" style="gap:6px;align-items:center;">
+                <select id="quickPartSel" style="padding:3px 7px;font-size:12px;"></select>
+                <input type="text" id="quickMeasureInput" placeholder="小节号" style="width:68px;padding:3px 7px;font-size:12px;" />
+                <button class="btn sm" id="btnQuickEdit">精修此小节</button>
+                <button class="btn sm" id="btnScoreUndo">撤销上次修改</button>
+              </div>
+            </div>
+            <div class="preview-box" id="omrSvgHost"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SPLIT SCORE + SPLIT COMBINED PDF -->
+    <section class="panel" id="tab-split">
+      <div class="card">
+        <h2>A. MusicXML 总谱拆分谱（同步排练号/速度 + 智能多小节休止符 + 可拆 div. 双声部）</h2>
+        <div class="row">
+          <div class="field"><label>上传总谱 (.musicxml / .mxl)</label><input type="file" id="splitFile" accept=".musicxml,.xml,.mxl" /></div>
+          <div class="field"><label>只拆指定声部（留空=全拆，如 Violin I, Violin II）</label><input type="text" id="splitFilter" placeholder="留空拆分所有声部" /></div>
+          <label class="check"><input type="checkbox" id="splitDivisi" /> 拆分同谱表 div./a 2 双声部</label>
+          <label class="check"><input type="checkbox" id="splitMultirest" checked /> 自动合并多小节休止符</label>
+          <label class="check"><input type="checkbox" id="splitTurns" checked /> 重新分页，优先在休止处翻谱</label>
+          <button class="btn primary" id="btnSplit">执行拆分</button>
+        </div>
+        <div id="splitActiveHint" class="muted" style="margin-top:8px;"></div>
+      </div>
+      <div class="card" id="splitResultCard" style="display:none;">
+        <div class="row" style="justify-content:space-between;align-items:center;">
+          <h2 style="margin:0;">拆出的分谱列表</h2>
+          <a class="btn primary" id="splitZipLink" href="#">下载全部 ZIP</a>
+        </div>
+        <table style="margin-top:10px;">
+          <thead><tr><th>声部</th><th>小节数</th><th>多小节休止组</th><th>操作</th></tr></thead>
+          <tbody id="splitTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>B. 合订分谱 PDF 按页拆册（专治布里顿 58 页 / 马思聪 10 页合订本）</h2>
+        <div class="row">
+          <div class="field"><label>上传合订 PDF</label><input type="file" id="pdfSplitFile" accept=".pdf" /></div>
+          <div class="field" style="min-width:240px;"><label>或从样本库选择</label><select id="pdfSplitSample"><option value="">-- 使用上传 PDF --</option></select></div>
+          <button class="btn" id="btnAuditPdf">体检页码（找封面/空白页）</button>
+        </div>
+        <div id="pdfAuditOut" class="muted" style="margin:8px 0;"></div>
+        <div class="row">
+          <div class="field" style="min-width:420px;flex:1;">
+            <label>页码拆册规则（格式：<code>声部名:起-止; 声部名:起-止</code>）</label>
+            <input type="text" id="pdfRangesSpec" placeholder="例如：Violin I:1-2; Violin II:3-4; Viola:5-6; Cello:7-8; Bass:9-10" />
+          </div>
+          <button class="btn primary" id="btnSplitPdf">拆分 PDF 并打包 ZIP</button>
+        </div>
+        <div id="pdfSplitResult" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MERGE -->
+    <section class="panel" id="tab-merge">
+      <div class="card">
+        <h2>分谱合总谱（自动剥离 Cue Notes · 标准交响排序与括号 · 记谱/实音总谱切换）</h2>
+        <div class="row">
+          <div class="field" style="min-width:260px;"><label>多选分谱 (.musicxml / .mxl)</label><input type="file" id="mergeFiles" multiple accept=".musicxml,.xml,.mxl" /></div>
+          <div class="field"><label>总谱标题</label><input type="text" id="mergeTitle" value="Orchestral Full Score" /></div>
+          <div class="field">
+            <label>总谱移调模式</label>
+            <select id="mergeMode">
+              <option value="written">记谱总谱（保留移调乐器原记谱）</option>
+              <option value="concert">实音 C 调总谱（自动转为实音）</option>
+            </select>
+          </div>
+          <label class="check"><input type="checkbox" id="mergeStripCues" checked /> 自动剔除 Cue Notes</label>
+          <label class="check"><input type="checkbox" id="mergeSort" checked /> 标准交响编制排序与括号</label>
+          <button class="btn primary" id="btnMerge">合并为总谱</button>
+        </div>
+      </div>
+      <div class="card" id="mergeResultCard" style="display:none;">
+        <div class="row" style="justify-content:space-between;align-items:center;">
+          <h2 id="mergeMetaTitle" style="margin:0;">合并结果</h2>
+          <div class="actions" id="mergeActions"></div>
+        </div>
+        <div class="issue-list" id="mergeIssues"></div>
+        <div class="preview-box" id="mergeSvgHost" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CLEF / TRANSPOSE / MARKINGS / JIANPU -->
+    <section class="panel" id="tab-tools">
+      <div class="split-view">
+        <div class="card">
+          <h2>谱号互转 · 全曲/段落局部移调 · 各国术语注释</h2>
+          <div class="field" style="margin-bottom:10px;">
+            <label>选择 MusicXML（留空则复用当前工作区乐谱，支持连续叠加操作）</label>
+            <input type="file" id="toolFile" accept=".musicxml,.xml,.mxl" />
+          </div>
+
+          <div style="background:var(--paper);padding:10px 12px;border-radius:8px;margin-bottom:12px;">
+            <h3 style="margin:0 0 8px;">高低/中音谱号互转（默认严格原音高不变，可选顺带移八度）</h3>
+            <div class="row">
+              <div class="field" style="min-width:155px;">
+                <label>目标谱号</label>
+                <select id="clefTarget">
+                  <option value="treble">高音谱号 (Treble G2)</option>
+                  <option value="bass">低音谱号 (Bass F4)</option>
+                  <option value="alto">中音谱号 (Alto C3 · 中提琴)</option>
+                  <option value="tenor">次中音谱号 (Tenor C4)</option>
+                  <option value="treble_8va">高八度高音谱号 (G2 +8va)</option>
+                  <option value="treble_8vb">低八度高音谱号 (G2 -8vb)</option>
+                </select>
+              </div>
+              <div class="field" style="min-width:120px;">
+                <label>附带移八度</label>
+                <select id="clefOctave">
+                  <option value="0">原音高不变 (0)</option>
+                  <option value="1">整体移高八度 (+8va)</option>
+                  <option value="-1">整体移低八度 (-8vb)</option>
+                </select>
+              </div>
+              <div class="field" style="min-width:110px;">
+                <label>小节范围（留空=全曲）</label>
+                <input type="text" id="clefRange" placeholder="如 11-14" />
+              </div>
+              <button class="btn primary" id="btnClef">转换谱号</button>
+            </div>
+          </div>
+
+          <div style="background:var(--paper);padding:10px 12px;border-radius:8px;margin-bottom:12px;">
+            <h3 style="margin:0 0 8px;">智能移调（支持全曲移调 或 仅某几小节局部移调，保弓法与泛音）</h3>
+            <div class="row">
+              <div class="field" style="min-width:165px;">
+                <label>移调音程（M2 / -m3 / P8 / -P8 / +2）</label>
+                <input type="text" id="trInterval" value="P8" />
+              </div>
+              <div class="field" style="min-width:125px;">
+                <label>小节范围（留空=全曲）</label>
+                <input type="text" id="trRange" placeholder="如 11-14 (仅B段)" />
+              </div>
+              <button class="btn primary" id="btnTranspose">执行移调</button>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label>各国术语处理（德/法/意/俄）</label>
+              <select id="markMode">
+                <option value="annotate_zh">保留原文 + 附加中文解释</option>
+                <option value="canonical">统一为标准意文术语</option>
+              </select>
+            </div>
+            <button class="btn" id="btnMarkings">处理术语</button>
+          </div>
+          <div class="actions" id="toolActions"></div>
+          <div class="preview-box" id="toolSvgHost" style="margin-top:10px;min-height:260px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>五线谱 ↔ 简谱双向互转 & 简谱图片识谱</h2>
+          <div class="row" style="margin-bottom:10px;">
+            <label for="jpSource">转换声部</label>
+            <select id="jpSource" style="max-width:230px;"><option value="0">第一声部</option></select>
+            <select id="jpMode">
+              <option value="movable">五线谱 → 简谱（首调 1=X）</option>
+              <option value="fixed">五线谱 → 简谱（固定调 1=C）</option>
+            </select>
+            <button class="btn" id="btnToJianpu">从当前/上传乐谱转简谱</button>
+          </div>
+          <div class="row" style="margin-bottom:10px;background:var(--paper);padding:8px;border-radius:7px;">
+            <input type="file" id="jpImgFile" accept=".png,.jpg,.jpeg,.pdf" />
+            <button class="btn" id="btnJpOmr">识别简谱图片 → 五线谱</button>
+          </div>
+          <div class="row" style="margin-bottom:8px;">
+            <label for="jpPartName">转回五线谱的声部名</label>
+            <input id="jpPartName" value="Violin I" />
+          </div>
+          <label class="muted">简谱文本编辑区（可手动修整后一键转 MusicXML 进 MS4）：</label>
+          <textarea id="jpText"># 茉莉花示例片段
+1=G 4/4
+| 3 3_ 5_ 6_ 1'_ 1'_ 6_ | 5 5_ 6_ 5 - | 3 5 6_ 1'_ 6_ 5_ | 5 3_ 2_ 1 - |</textarea>
+          <div class="actions">
+            <button class="btn primary" id="btnFromJianpu">简谱 → MusicXML（可进 MS4）</button>
+            <span id="jpActions"></span>
+          </div>
+          <div class="preview-box" id="jpSvgHost" style="min-height:220px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: THEORY & CUSTOM SYMBOLS -->
+    <section class="panel" id="tab-theory">
+      <div class="card">
+        <h2>个人 / 乐团冷门符号词典（手写怪符号一次标定，永久复用）</h2>
+        <div class="symbol-grid" id="customSymbolGrid"><p class="muted">暂无自定义符号。请在「OMR 识谱」左侧原图拖选框收录。</p></div>
+      </div>
+      <div class="card">
+        <h2>内置交响乐多语种术语对照（德 / 法 / 意 / 俄 / 中 → SMuFL）</h2>
+        <input type="text" id="theorySearch" placeholder="搜索术语（如 Steg / Dämpfer / talon / 泛音 / сурдиной）…" style="width:100%;max-width:420px;margin-bottom:10px;" />
+        <table>
+          <thead><tr><th>标准术语</th><th>中文含义</th><th>类别</th><th>多语种变体</th><th>SMuFL</th></tr></thead>
+          <tbody id="markingsTableBody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>交响乐团标准编制与移调表</h2>
+        <table>
+          <thead><tr><th>排序</th><th>乐器</th><th>中文名</th><th>声部族</th><th>移调半音</th><th>常用谱号</th></tr></thead>
+          <tbody id="instTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      activeJobId: null,
+      activeFilename: null,
+      activeValidation: null,
+      omrPages: [],
+      captureBbox: null,
+      theory: null,
+      ms4Available: false,
+      edPartId: null,
+      edMeasure: null,
+      measureRequest: 0,
+      edNotes: [],
+    };
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function renderSvgs(hostId, renderObj, enableClickEdit = false) {
+      const host = document.getElementById(hostId);
+      if (!renderObj || !renderObj.svgs || !renderObj.svgs.length) {
+        host.innerHTML = `<p class="muted">${escapeHtml(renderObj?.error || '无渲染内容（请下载 MusicXML 在 MuseScore 4 查看）')}</p>`;
+        return;
+      }
+      let html = renderObj.svgs.map((svg, idx) => `<div data-svg-page="${idx + 1}" style="margin-bottom:12px;">${svg}</div>`).join('');
+      if (renderObj.total_pages > renderObj.rendered_pages) {
+        html += `<p class="muted">共 ${renderObj.total_pages} 页，当前预览前 ${renderObj.rendered_pages} 页；完整版请下载或在 MuseScore 4 中打开。</p>`;
+      }
+      host.innerHTML = html;
+
+      if (enableClickEdit) {
+        host.querySelectorAll('g.measure').forEach(g => {
+          const mnum = g.getAttribute('data-n');
+          if (!mnum) return;
+          g.setAttribute('role', 'button');
+          g.setAttribute('tabindex', '0');
+          g.setAttribute('aria-label', '精修第 ' + mnum + ' 小节');
+          g.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openMeasureEditor(document.getElementById('quickPartSel').value || 'P1', mnum);
+            }
+          });
+          g.addEventListener('click', () => {
+            const pid = document.getElementById('quickPartSel').value || 'P1';
+            openMeasureEditor(pid, mnum);
+          });
+        });
+      }
+    }
+
+    function renderIssues(hostId, validation, clickable = false) {
+      const box = document.getElementById(hostId);
+      if (!validation) { box.innerHTML = ''; return; }
+      if (!validation.issues || !validation.issues.length) {
+        box.innerHTML = '<div class="issue info"><span>乐理质检通过：所有小节时值、声部对齐与记谱结构正常。</span></div>';
+        return;
+      }
+      box.innerHTML = validation.issues.map(i => {
+        const jumpBtn = clickable && i.part_id !== '*' && i.measure !== '*'
+          ? `<button class="btn sm" data-score-action="edit" data-part="${escapeHtml(i.part_id)}" data-measure="${escapeHtml(i.measure)}">精修第 ${escapeHtml(i.measure)} 小节</button>`
+          : '';
+        return `<div class="issue ${i.severity}"><span><strong>[${i.severity.toUpperCase()}] ${escapeHtml(i.part_name)} 第 ${escapeHtml(i.measure)} 小节</strong> (${escapeHtml(i.code)})：${escapeHtml(i.message)}</span>${jumpBtn}</div>`;
+      }).join('');
+    }
+
+    function pendingNames() {
+      return new Map(Array.from(document.querySelectorAll('#partManageBar input[data-rename-pid]'))
+        .filter(input => input.value !== input.defaultValue)
+        .map(input => [input.dataset.renamePid, input.value]));
+    }
+
+    function renderPartManager(validation, preserveNames = false) {
+      const drafts = preserveNames ? pendingNames() : new Map();
+      const bar = document.getElementById('partManageBar');
+      const sel = document.getElementById('quickPartSel');
+      const previous = sel.value;
+      const parts = validation?.parts || [];
+      document.getElementById('measureScope').hidden = parts.length < 2;
+      sel.innerHTML = parts.map(p => `<option value="${escapeHtml(p.part_id)}">${escapeHtml(p.part_id)}: ${escapeHtml(p.part_name)} (${p.measure_count}小节)</option>`).join('');
+      if (parts.some(p => p.part_id === previous)) sel.value = previous;
+      if (!parts.length) { bar.innerHTML = ''; return; }
+      bar.innerHTML = '<strong style="font-size:12.5px;">声部管理：</strong>' + parts.map(p =>
+        `<span style="display:inline-flex;align-items:center;gap:4px;background:#fff;padding:3px 7px;border:1px solid var(--border);border-radius:6px;font-size:12px;">
+          <code>${escapeHtml(p.part_id)}</code>
+          <input type="text" data-rename-pid="${escapeHtml(p.part_id)}" value="${escapeHtml(p.part_name)}" style="width:110px;padding:2px 5px;font-size:12px;" />
+          ${parts.length > 1 ? `<button class="btn sm danger" title="删除多余伪声部" data-score-action="remove" data-part="${escapeHtml(p.part_id)}">×</button>` : ''}
+        </span>`
+      ).join('') + `<button class="btn sm" onclick="savePartRenames()">保存声部命名</button>`;
+      for (const input of bar.querySelectorAll('input[data-rename-pid]')) {
+        if (drafts.has(input.dataset.renamePid)) input.value = drafts.get(input.dataset.renamePid);
+      }
+    }
+
+    const resultPanel = document.getElementById('omrResultCard');
+    const loadButton = document.getElementById('btnRunOmr');
+    function measureTarget() {
+      return {part_id: state.edPartId, measure: state.edMeasure};
+    }
+    function showConflict(show) {
+      const panel = document.getElementById('editorConflict');
+      panel.hidden = !show;
+      panel.style.display = show ? 'flex' : 'none';
+      if (show) panel.scrollIntoView({block:'nearest'});
+    }
+    async function writeEditorChange(endpoint, payload = {}) {
+      if (resultPanel.inert || loadButton.disabled) return null;
+      ++state.measureRequest;
+      resultPanel.inert = true;
+      resultPanel.setAttribute('aria-busy', 'true');
+      loadButton.disabled = true;
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({job_id: state.editorJobId, filename: state.editorFilename, revision: state.editorRevision, ...payload}),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (res.status === 409) showConflict(true);
+          alert(data.detail || '编辑失败');
+          return null;
+        }
+        if (data.job_id !== state.editorJobId || data.filename !== state.editorFilename) return null;
+        return data;
+      } catch (error) {
+        alert('未能确认本次编辑结果，请核对当前乐谱。' + error.message);
+        return null;
+      } finally {
+        resultPanel.inert = false;
+        resultPanel.removeAttribute('aria-busy');
+        loadButton.disabled = false;
+      }
+    }
+
+    document.getElementById('btnReloadScore').addEventListener('click', async () => {
+      if (!confirm('重新载入会放弃本窗口未保存的音符、记号和声部名称，并从最新谱面重新记录撤销步骤。继续？')) return;
+      const data = await writeEditorChange('/api/editor/reload');
+      if (!data) return;
+      closeMeasure();
+      state.edPartId = state.edMeasure = null;
+      state.edNotes = [];
+      state.edits = [];
+      document.getElementById('quickMeasureInput').value = '';
+      document.getElementById('omrCrossCheck').replaceChildren();
+      refreshWorkspaceAfterEdit(data, 'reload');
+    });
+
+    async function savePartRenames() {
+      const nameMap = Object.fromEntries(pendingNames());
+      const data = await writeEditorChange('/api/editor/rename-parts', { name_map: nameMap});
+      if (!data) return;
+      refreshWorkspaceAfterEdit(data, 'rename');
+    }
+
+    async function deletePartById(pid) {
+      if (!confirmDiscard()) return;
+      if (!confirm(`确定删除声部 ${pid}？（可撤销）`)) return;
+      const data = await writeEditorChange('/api/editor/delete-part', { part_id: pid});
+      if (!data) return;
+      refreshWorkspaceAfterEdit(data, 'structure');
+      closeMeasure();
+    }
+
+    function selectScore(data) {
+      if (!document.getElementById('splitFile').files.length) clearSplit();
+      state.activeJobId = data.job_id;
+      state.activeFilename = data.filename;
+      state.activeRevision = data.revision;
+      state.activeParts = data.validation?.parts || [];
+      clearToolResult();
+      if (!toolFile.files.length) {
+        invalidateJianpu();
+        setJianpuParts(state.activeParts);
+      }
+      document.getElementById('splitActiveHint').textContent = '当前工作区乐谱 ' + data.filename;
+    }
+
+    function useActiveScore(fd) {
+      fd.append('job_id', state.activeJobId);
+      fd.append('source_filename', state.activeFilename);
+      if (state.activeRevision) fd.append('revision', state.activeRevision);
+    }
+
+    function checkConflict(response, job) {
+      if (response.status === 409 && job === state.editorJobId) showConflict(true);
+    }
+
+    function refreshUndoButtons() {
+      for (const id of ['btnScoreUndo', 'btnEdUndo']) document.getElementById(id).disabled = !state.edits.length;
+    }
+
+    function refreshWorkspaceAfterEdit(data, action = 'edit') {
+      if (data.job_id !== state.editorJobId || data.filename !== state.editorFilename) return;
+      selectScore(data);
+      const actions = document.getElementById('omrActions');
+      const original = actions.querySelector('a.primary');
+      if (original) {
+        // The scan's original MSCZ predates this edit. Export the current
+        // MusicXML on demand, including after undoing a saved revision.
+        actions.innerHTML = makeScoreActionButtons(data.job_id, data.filename, original.href, data.revision);
+      }
+      if (action === 'undo') state.edits.pop();
+      else if (data.changed !== false) state.edits.push(action);
+      state.editorRevision = data.revision;
+      showConflict(false);
+      refreshUndoButtons();
+      const changed = state.edits.includes('structure');
+      document.getElementById('omrCrossCheck').querySelectorAll('button').forEach(button => {
+        button.disabled = changed;
+        button.title = changed ? '结构已修改，原稿小节号可能已变化' : '';
+      });
+      state.activeValidation = data.validation;
+      renderPartManager(data.validation, action !== 'rename' && action !== 'reload');
+      renderIssues('omrIssues', data.validation, true);
+      renderSvgs('omrSvgHost', data.render, true);
+      document.getElementById('omrSummaryTitle').textContent =
+        `已更新 · 声部 ${data.validation.parts.length} · 错误 ${data.validation.error_count} / 警告 ${data.validation.warning_count}`;
+    }
+
+    // Inline Measure Fine-Editor
+    const drawer = document.getElementById('editorDrawer');
+    const markInputs = ['mkRehearsal', 'mkExpr', 'mkDyn'].map(id => document.getElementById(id));
+    let noteBaseline = '[]';
+    drawer.addEventListener('input', () => ++state.measureRequest);
+    drawer.addEventListener('click', event => {
+      if (event.target.closest('#btnEdAddNote, #editorTableBody button')) ++state.measureRequest;
+    });
+    function confirmDiscard() {
+      if (drawer.style.display !== 'block') return true;
+      if (JSON.stringify(state.edNotes) === noteBaseline && markInputs.every(field => !field.value.trim())) return true;
+      return confirm('当前小节有未保存的修改。放弃修改并继续？');
+    }
+    function closeMeasure() {
+      ++state.measureRequest;
+      drawer.style.display = 'none';
+    }
+    document.getElementById('btnEdClose').addEventListener('click', () => {
+      if (confirmDiscard()) closeMeasure();
+    });
+    async function openMeasureEditor(partId, measureNum, confirmed = false) {
+      if (!state.editorJobId || !state.editorFilename || (!confirmed && !confirmDiscard())) return;
+      const request = state.measureRequest = (state.measureRequest || 0) + 1;
+      const job = state.editorJobId;
+      const url = `/api/editor/measure?job_id=${encodeURIComponent(state.editorJobId)}&filename=${encodeURIComponent(state.editorFilename)}&part_id=${encodeURIComponent(partId)}&measure=${encodeURIComponent(measureNum)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (state.measureRequest !== request || job !== state.editorJobId) return;
+      if (!res.ok) { alert('无法读取小节：' + (data.detail || res.statusText)); return; }
+      if (state.editorRevision && data.revision && state.editorRevision !== data.revision) {
+        showConflict(true);
+        alert('谱面已被其他窗口修改。请保留草稿，核对最新乐谱后再继续。');
+        return;
+      }
+      state.edPartId = partId;
+      for (const id of ['mkRehearsal','mkExpr','mkDyn']) document.getElementById(id).value = '';
+      state.edMeasure = String(measureNum);
+      setEditorNotes(data);
+      document.getElementById('editorDrawer').style.display = 'block';
+      const freeTime = data.expected_quarters === null;
+      const meterText = freeTime ? '自由节拍' : '拍号 ' + data.time_sig + '，目标 ' + data.expected_quarters + ' 拍';
+      document.getElementById('editorTitle').textContent = '精修 ' + partId + ' · 第 ' + measureNum + ' 小节（' + meterText + '）';
+      for (const id of ['btnEdAutoPad', 'btnEdInsAfter', 'btnEdMergeNext']) {
+        const button = document.getElementById(id);
+        button.disabled = freeTime;
+        button.title = freeTime ? '自由节拍没有固定小节长度' : '';
+      }
+      document.getElementById('quickPartSel').value = partId;
+      document.getElementById('quickMeasureInput').value = measureNum;
+      renderMeasureMarkings(data);
+      state.expectedQ = data.expected_quarters;
+      renderEditorTable(data.expected_quarters);
+    }
+
+    function renderMeasureMarkings(data) {
+      const curMks = [
+        data.rehearsal ? `[${data.rehearsal}]` : '',
+        ...(data.words || []),
+        ...(data.dynamics || []),
+      ].filter(Boolean).join(' · ');
+      document.getElementById('edExistingMarkings').textContent = curMks ? `已有：${curMks}` : '';
+    }
+
+    const DURATIONS = [
+      ['maxima','大长音符',32], ['long','长音符',16], ['breve','二全音符',8],
+      ['whole','全音符',4], ['half','二分',2], ['quarter','四分',1], ['eighth','八分',0.5],
+      ['16th','十六分',1/4], ['32nd','三十二分',1/8], ['64th','六十四分',1/16],
+      ['128th','128 分',1/32], ['256th','256 分',1/64], ['512th','512 分',1/128], ['1024th','1024 分',1/256]
+    ];
+    const TYPE_Q = Object.fromEntries(DURATIONS.map(([kind,,beats]) => [kind,beats]));
+    const importedTiming = new WeakMap();
+    function setEditorNotes(detail) {
+      state.edNotes = detail.notes || [];
+      noteBaseline = JSON.stringify(state.edNotes);
+      state.measureMoves = detail.movements || [];
+      state.invalidTiming = detail.actual_quarters === null;
+      for (const n of state.edNotes) {
+        importedTiming.set(n, { type: n.type, dotted: n.dotted, duration: n.duration_quarters,
+          voice: n.voice, chord: n.is_chord, index: n.index, ...detail.rhythm?.[n.index] });
+      }
+    }
+    function rhythmLocked(n) {
+      const source = importedTiming.get(n);
+      return n.is_grace || source?.tuplet || source?.dots > 1;
+    }
+    function durationChoices(n) {
+      const src = importedTiming.get(n);
+      const beats = Number((src?.duration || 0).toFixed(6)) + ' 拍';
+      let label = '';
+      if (src?.whole_rest && n.is_rest) label = '整小节休止 · ' + beats;
+      else if (src?.tuplet) label = '连音 · ' + beats;
+      else if (src?.dots > 1) label = (src.dots === 2 ? '双附点' : '多附点') + ' · ' + beats;
+      else if (!Object.hasOwn(TYPE_Q,n.type)) label = '原谱 · ' + beats;
+      const original = label && src && n.type === src.type && n.dotted === src.dotted;
+      const option = original ? '<option selected disabled value="' + escapeHtml(n.type) + '">' + label + '</option>' : '';
+      return option + DURATIONS.map(([kind,title]) => '<option value="' + kind + '" ' +
+        (!original && n.type === kind ? 'selected' : '') + '>' + title + '</option>').join('');
+    }
+    function alterationChoices(n) {
+      const choices = [[-2,'♭♭'],[-1.5,'−1½'],[-1,'♭'],[-0.5,'−½'],[0,'♮'],[0.5,'+½'],[1,'♯'],[1.5,'+1½'],[2,'𝄪']];
+      if (Number.isFinite(n.alter) && !choices.some(([v]) => v === n.alter)) choices.push([n.alter, String(n.alter)]);
+      return choices.map(([value, label]) => `<option value="${value}" ${(n.alter || 0) === value ? 'selected' : ''}>${label}</option>`).join('');
+    }
+
+    function setNoteKind(index, rest) {
+      const note = state.edNotes[index];
+      note.is_rest = rest;
+      if (rest) {
+        Object.assign(note, {is_chord: false, bow: null, fingering: '', tie: null});
+      } else if (!note.step) {
+        note.step = 'C';
+      }
+      renderEditorTable();
+    }
+    function renderEditorTable(expectedQ = null) {
+      const tb = document.getElementById('editorTableBody');
+      tb.innerHTML = state.edNotes.map((n, idx) => `
+        <tr>
+          <td><input type="text" ${n.is_unpitched ? 'disabled' : ''} value="${escapeHtml(n.voice)}" style="width:40px;" onchange="state.edNotes[${idx}].voice=this.value.trim() || '1';updateBeatCounter();" /></td>
+          <td>${n.is_grace ? '<small>倚音</small>' : ''}<select ${n.is_unpitched ? 'disabled' : ''} onchange="setNoteKind(${idx}, this.value==='rest');">
+            <option value="note" ${!n.is_rest ? 'selected' : ''}>${n.is_unpitched ? '无固定音高' : '音符'}</option>
+            <option value="rest" ${n.is_rest ? 'selected' : ''}>休止</option>
+          </select></td>
+          <td><input type="checkbox" title="与前一音符同时发声（双音/和弦）" ${n.is_chord ? 'checked' : ''} ${n.is_rest || n.is_unpitched ? 'disabled' : ''} onchange="state.edNotes[${idx}].is_chord=this.checked;updateBeatCounter();" /></td>
+          <td><select ${n.is_rest || n.is_unpitched ? 'disabled' : ''} onchange="state.edNotes[${idx}].step=this.value">
+            ${n.is_unpitched ? '<option>—</option>' : ['C','D','E','F','G','A','B'].map(s => `<option ${n.step===s?'selected':''}>${s}</option>`).join('')}
+          </select></td>
+          <td><select ${n.is_rest || n.is_unpitched ? 'disabled' : ''} onchange="state.edNotes[${idx}].alter=Number(this.value)">
+            ${n.is_unpitched ? '<option>—</option>' : alterationChoices(n)}
+          </select></td>
+          <td><input type="number" min="0" max="9" value="${n.is_unpitched ? '' : n.octave ?? 4}" ${n.is_rest || n.is_unpitched ? 'disabled' : ''} style="width:50px;" onchange="state.edNotes[${idx}].octave=Number(this.value)" /></td>
+          <td><select ${rhythmLocked(n) ? 'disabled title="特殊时值请在原生画布修改"' : ''} onchange="state.edNotes[${idx}].type=this.value;renderEditorTable();">
+            ${durationChoices(n)}
+          </select></td>
+          <td><input type="checkbox" ${n.dotted ? 'checked' : ''} ${rhythmLocked(n) || !Object.hasOwn(TYPE_Q,n.type) ? 'disabled' : ''} onchange="state.edNotes[${idx}].dotted=this.checked;updateBeatCounter();" /></td>
+          <td><select ${n.is_rest || n.is_unpitched ? 'disabled' : ''} onchange="state.edNotes[${idx}].bow=this.value||null">
+            <option value="">无</option>
+            <option value="down-bow" ${n.bow==='down-bow'?'selected':''}>下弓 ∏</option>
+            <option value="up-bow" ${n.bow==='up-bow'?'selected':''}>上弓 V</option>
+          </select></td>
+          <td><input type="text" value="${escapeHtml(n.fingering||'')}" placeholder="0-4" ${n.is_rest || n.is_unpitched ? 'disabled' : ''} style="width:42px;" onchange="state.edNotes[${idx}].fingering=this.value" /></td>
+          <td><select onchange="state.edNotes[${idx}].articulation=this.value||null">
+            <option value="">无</option>
+            <option value="staccato" ${n.articulation==='staccato'?'selected':''}>跳音</option>
+            <option value="accent" ${n.articulation==='accent'?'selected':''}>重音</option>
+            <option value="strong-accent" ${n.articulation==='strong-accent'?'selected':''}>强重音</option>
+            <option value="tenuto" ${n.articulation==='tenuto'?'selected':''}>保持音</option>
+          </select></td>
+          <td><select ${n.is_rest || n.is_unpitched ? 'disabled' : ''} onchange="state.edNotes[${idx}].tie=this.value||null">
+            <option value="">无</option>
+            <option value="start" ${n.tie==='start'?'selected':''}>起</option>
+            <option value="stop" ${n.tie==='stop'?'selected':''}>止</option>
+            <option value="both" ${n.tie==='both'?'selected':''}>连</option>
+          </select></td>
+          <td><select onchange="state.edNotes[${idx}].slur=this.value||null">
+            <option value="">无</option>
+            <option value="start" ${n.slur==='start'?'selected':''}>起</option>
+            <option value="stop" ${n.slur==='stop'?'selected':''}>止</option>
+          </select></td>
+          <td><input type="checkbox" ${n.is_cue ? 'checked' : ''} onchange="state.edNotes[${idx}].is_cue=this.checked;updateBeatCounter();" /></td>
+          <td><button class="btn sm danger" onclick="state.edNotes.splice(${idx},1);renderEditorTable();">删</button></td>
+        </tr>
+      `).join('');
+      updateBeatCounter(expectedQ);
+    }
+
+    function updateBeatCounter(expectedQ = null) {
+      expectedQ ??= state.expectedQ;
+      const totals = new Map();
+      const moves = state.measureMoves || [];
+      const preserve = state.edNotes.length === JSON.parse(noteBaseline).length &&
+        state.edNotes.every((n, i) => {
+          const src = importedTiming.get(n);
+          return src && src.index === i && src.voice === n.voice && src.chord === n.is_chord;
+        });
+      const label = document.getElementById('editorBeatStatus');
+      const empty = state.edNotes.length === 0;
+      document.getElementById('btnEdSave').disabled = empty;
+      if (empty) {
+        label.textContent = '请添加音符或休止符，或使用删除小节';
+        return;
+      }
+      if (!preserve && moves.some(move => move.resume !== 0)) {
+        label.textContent = '声部起点错开，请在原生画布调整音符顺序或声部';
+        return;
+      }
+      if (state.invalidTiming && JSON.stringify(state.edNotes) === noteBaseline) {
+        label.textContent = '时值或声部起点无效，请核对原谱';
+        return;
+      }
+      let position = 0, nextMove = 0;
+      function voiceState(voice) {
+        if (!totals.has(voice)) totals.set(voice, {cursor:0, onset:0, end:0});
+        return totals.get(voice);
+      }
+      for (let i = 0; i <= state.edNotes.length; i++) {
+        while (preserve && nextMove < moves.length && moves[nextMove].before === i) {
+          const move = moves[nextMove++];
+          if (move.resume != null) {
+            position = move.resume;
+          } else {
+            position += move.forward;
+            const v = voiceState(move.voice);
+            v.end = Math.max(v.end, position);
+          }
+        }
+        const n = state.edNotes[i];
+        if (!n || n.is_grace) continue;
+        const original = importedTiming.get(n);
+        const length = original && n.type === original.type && n.dotted === original.dotted
+          ? original.duration : (TYPE_Q[n.type] || 1) * (n.dotted ? 1.5 : 1);
+        const v = voiceState(String(n.voice || '1'));
+        if (!n.is_chord) {
+          v.onset = preserve ? position : v.cursor;
+          v.cursor = v.onset + length;
+          position = v.cursor;
+        }
+        v.end = Math.max(v.end, v.onset + length);
+      }
+      const status = Array.from(totals, ([key,v]) => '声部 ' + key + ' · ' + Number(v.end.toFixed(6)) + ' 拍');
+      const el = document.getElementById('editorBeatStatus');
+      el.textContent = (status.join('，') || '无计时音符') +
+        (expectedQ !== null ? ' / 目标 ' + expectedQ + ' 拍' : '');
+    }
+
+    document.getElementById('btnEdAddNote').addEventListener('click', () => {
+      state.edNotes.push({ voice: '1', is_rest: false, is_cue: false, is_chord: false, is_grace: false, step: 'A', alter: 0, octave: 4, type: 'quarter', dotted: false, bow: null, fingering: '', articulation: null });
+      renderEditorTable();
+    });
+    document.getElementById('btnEdSave').addEventListener('click', async () => {
+      const data = await writeEditorChange('/api/editor/update-measure', { ...measureTarget(), notes: state.edNotes});
+      if (!data) return;
+      setEditorNotes(data.measure_detail);
+      renderEditorTable(data.measure_detail.expected_quarters);
+      refreshWorkspaceAfterEdit(data);
+    });
+    document.getElementById('btnEdAutoPad').addEventListener('click', async () => {
+      if (JSON.stringify(state.edNotes) !== noteBaseline) { alert('请先保存音符修改，再补休止符'); return; }
+      const data = await writeEditorChange('/api/editor/auto-pad', { ...measureTarget()});
+      if (!data) return;
+      setEditorNotes(data.measure_detail);
+      renderEditorTable(data.measure_detail.expected_quarters);
+      refreshWorkspaceAfterEdit(data);
+    });
+    async function runMeasureStructAction(endpoint, extra = {}) {
+      if (!confirmDiscard()) return;
+      const data = await writeEditorChange(endpoint, { ...measureTarget(), ...extra});
+      if (!data) return;
+      refreshWorkspaceAfterEdit(data, 'structure');
+      closeMeasure();
+    }
+    document.getElementById('btnEdInsBefore').addEventListener('click', () => runMeasureStructAction('/api/editor/insert-measure', { position: 'before' }));
+    document.getElementById('btnEdInsAfter').addEventListener('click', () => runMeasureStructAction('/api/editor/insert-measure', { position: 'after' }));
+    document.getElementById('btnEdMergeNext').addEventListener('click', () => runMeasureStructAction('/api/editor/merge-next'));
+    document.getElementById('btnEdDelMeasure').addEventListener('click', () => {
+      if (confirm(`确定删除第 ${state.edMeasure} 小节？（可撤销）`)) runMeasureStructAction('/api/editor/delete-measure');
+    });
+    document.getElementById('btnEdAddMarking').addEventListener('click', async () => {
+      if (markInputs.every(field => !field.value.trim())) {
+        alert('请填写排练号、演奏术语或力度记号');
+        return;
+      }
+      const data = await writeEditorChange('/api/editor/add-marking', {
+        ...measureTarget(), rehearsal: markInputs[0].value,
+        expression_text: markInputs[1].value, dynamic: markInputs[2].value,
+      });
+      if (!data) return;
+      for (const field of markInputs) field.value = '';
+      refreshWorkspaceAfterEdit(data);
+      renderMeasureMarkings(data.measure_detail);
+    });
+    const scanFile = document.getElementById('omrFile');
+    const scanSample = document.getElementById('omrSampleSelect');
+    const scanEngine = document.getElementById('omrEngine');
+    const scanPages = document.getElementById('omrPages');
+    const pendingScore = document.getElementById('pendingScore');
+    const isScoreFile = file => file && /\.(musicxml|xml|mxl|mscz|mscx)$/i.test(file.name);
+    function setScanControls() {
+      const score = Boolean(isScoreFile(scanFile.files[0]));
+      scanEngine.disabled = scanPages.disabled = score;
+      document.getElementById('scanPartField').style.display = !score && scanEngine.value === 'jianpu' ? 'flex' : 'none';
+      const hasOptions = !score && !['handwritten_tier3','cloud_vlm','jianpu'].includes(scanEngine.value);
+      for (const id of ['omrCleanPencil', 'omrSinglePart', 'omrEnrichText']) {
+        document.getElementById(id).closest('label').style.display = hasOptions ? '' : 'none';
+      }
+      document.getElementById('cloudVlmConfig').style.display = !score && scanEngine.value === 'cloud_vlm' ? 'flex' : 'none';
+    }
+    scanEngine.addEventListener('change', setScanControls);
+    function chooseSource(file, sample, scan) {
+      function changed() {
+        if (!scan) return;
+        scanPages.value = '1';
+        if (scanEngine.value === 'cloud_vlm') scanEngine.value = 'auto';
+        setScanControls();
+        pendingScore.hidden = !state.editorFilename;
+        if (!pendingScore.hidden) {
+          pendingScore.textContent = '输入已更换。下方仍是已载入的 ' + state.editorFilename + '，新谱载入成功后才会切换。';
+        }
+      }
+      file.addEventListener('change', () => {
+        if (file.files.length) sample.value = '';
+        changed();
+      });
+      sample.addEventListener('change', () => {
+        if (sample.value) file.value = '';
+        changed();
+      });
+    }
+    chooseSource(scanFile, scanSample, true);
+    chooseSource(document.getElementById('pdfSplitFile'), document.getElementById('pdfSplitSample'), false);
+
+    document.getElementById('btnScoreUndo').addEventListener('click', () => document.getElementById('btnEdUndo').click());
+    document.getElementById('btnEdUndo').addEventListener('click', async () => {
+      if (!confirmDiscard()) return;
+      const data = await writeEditorChange('/api/editor/undo');
+      if (!data) return;
+      refreshWorkspaceAfterEdit(data, 'undo');
+      if (state.edPartId && state.edMeasure && data.validation.parts.some(p => p.part_id === state.edPartId)) {
+        await openMeasureEditor(state.edPartId, state.edMeasure, true);
+      }
+    });
+    document.getElementById('btnQuickEdit').addEventListener('click', () => {
+      const pid = document.getElementById('quickPartSel').value || 'P1';
+      const m = document.getElementById('quickMeasureInput').value.trim() || '1';
+      openMeasureEditor(pid, m);
+    });
+
+    document.addEventListener('click', async event => {
+      const link = event.target.closest('a[download][data-revision]');
+      if (!link || !link.dataset.revision) return;
+      event.preventDefault();
+      const uri = new URL(link.href);
+      uri.searchParams.set('revision', link.dataset.revision);
+      try {
+        const res = await fetch(uri);
+        if (!res.ok) {
+          checkConflict(res, link.dataset.job);
+          alert((await res.json()).detail || '乐谱下载失败');
+          return;
+        }
+        const temp = URL.createObjectURL(await res.blob());
+        const download = document.createElement('a');
+        download.href = temp;
+        download.download = link.dataset.file;
+        download.click();
+        setTimeout(() => URL.revokeObjectURL(temp), 60000);
+      } catch (error) {
+        alert('乐谱下载失败。' + error.message);
+      }
+    });
+
+    async function openInMs4(jobId, filename, revision, convertMscz = false) {
+      const res = await fetch('/api/open-ms4', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ job_id: jobId, filename, revision, convert_to_mscz: convertMscz }),
+      });
+      const data = await res.json();
+      checkConflict(res, jobId);
+      if (!res.ok) alert('无法启动 MuseScore 4：' + (data.detail || res.statusText));
+    }
+
+    async function downloadExport(jobId, filename, format, revision) {
+      const res = await fetch('/api/export-' + format, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ job_id: jobId, filename, revision }),
+      });
+      const data = await res.json();
+      checkConflict(res, jobId);
+      if (!res.ok) { alert('导出 ' + format.toUpperCase() + ' 失败：' + (data.detail || res.statusText)); return; }
+      const a = document.createElement('a');
+      a.href = data.download_url; a.download = data.filename;
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+
+    // Keep filenames and score IDs as data, including apostrophes in work titles.
+    function makeScoreActionButtons(jobId, filename, downloadUrl, revision, msczUrl = null) {
+      const target = `data-revision="${escapeHtml(revision)}" data-job="${escapeHtml(jobId)}" data-file="${escapeHtml(filename)}"`;
+      let html = `<a class="btn primary" href="${escapeHtml(downloadUrl)}" ${target} download>下载 MusicXML</a>`;
+      html += `<button class="btn" data-score-action="pdf" ${target}>导出高清 PDF</button>`;
+      if (msczUrl) html += `<a class="btn" href="${escapeHtml(msczUrl)}" download>下载 .mscz</a>`;
+      if (state.ms4Available) {
+        if (!msczUrl) html += '<button class="btn" data-score-action="mscz" ' + target + '>下载 .mscz</button>';
+        html += `<button class="btn" data-score-action="open" ${target}>在 MuseScore 4 打开</button>`;
+        html += `<button class="btn" data-score-action="convert" ${target}>转 .mscz 并打开 MS4</button>`;
+      }
+      return html;
+    }
+
+    document.addEventListener('click', async event => {
+      const button = event.target.closest('button[data-score-action]');
+      if (!button || button.disabled) return;
+      const {scoreAction, job, file, part, measure} = button.dataset;
+      const revision = button.dataset.revision || undefined;
+      button.disabled = true;
+      try {
+        if (scoreAction === 'pdf' || scoreAction === 'mscz') await downloadExport(job, file, scoreAction, revision);
+        else if (scoreAction === 'open' || scoreAction === 'convert') await openInMs4(job, file, revision, scoreAction === 'convert');
+        else if (scoreAction === 'edit') await openMeasureEditor(part, measure);
+        else if (scoreAction === 'remove') await deletePartById(part);
+      } catch (error) {
+        alert('乐谱操作失败，请重试。' + error.message);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    // Tabs
+    document.querySelectorAll('nav.tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    async function init() {
+      const [stRes, thRes] = await Promise.all([fetch('/api/status'), fetch('/api/theory')]);
+      const st = await stRes.json();
+      state.theory = await thRes.json();
+      document.getElementById('studioVersion').textContent = 'v' + st.version;
+      document.title = '丝竹雅韵 v' + st.version + ' · 交响乐谱工作台';
+      const eng = st.engines;
+      state.ms4Available = eng.musescore_available;
+
+      document.getElementById('statusBar').innerHTML = [
+        `<span class="pill ${eng.homr_available ? 'ok' : 'warn'}">homr: ${eng.homr_available ? '就绪' : '未装'}</span>`,
+        `<span class="pill ${eng.audiveris_available ? 'ok' : 'warn'}">Audiveris 5.11: ${eng.audiveris_available ? '就绪' : '未装'}</span>`,
+        `<span class="pill ${st.jianpu_omr_available ? 'ok' : 'warn'}">简谱 OCR · ${st.jianpu_omr_available ? '可用' : '不可用'}</span>`,
+        `<span class="pill ${st.offline_verovio ? 'ok' : 'warn'}">离线 Verovio · ${st.offline_verovio ? '可用' : '不可用'}</span>`,
+        `<span class="pill ${eng.musescore_available ? 'ok' : 'warn'}">MuseScore 4: ${eng.musescore_available ? '已检测到' : '未检测到（可导出 MusicXML）'}</span>`,
+      ].join('');
+
+      for (const selId of ['omrSampleSelect', 'pdfSplitSample']) {
+        const sel = document.getElementById(selId);
+        (st.sample_pdfs || []).forEach(rel => {
+          const opt = document.createElement('option');
+          opt.value = rel; opt.textContent = rel;
+          sel.appendChild(opt);
+        });
+      }
+      if (state.theory.dictionary_warning) {
+        const warning = document.createElement('span');
+        warning.className = 'pill warn';
+        warning.textContent = state.theory.dictionary_warning;
+        document.getElementById('statusBar').append(warning);
+      }
+      renderTheoryTables('');
+      renderCustomSymbols(state.theory.custom_symbols || []);
+    }
+
+    function renderTheoryTables(query) {
+      const q = query.trim().toLowerCase();
+      const mrows = (state.theory?.multilingual_markings || []).filter(m =>
+        !q || m.canonical.toLowerCase().includes(q) || m.zh.toLowerCase().includes(q) || m.variants.some(v => v.toLowerCase().includes(q))
+      );
+      document.getElementById('markingsTableBody').innerHTML = mrows.map(m =>
+        `<tr><td><strong>${escapeHtml(m.canonical)}</strong></td><td>${escapeHtml(m.zh)}</td><td>${escapeHtml(m.category)}</td><td class="muted">${escapeHtml(m.variants.join(' / '))}</td><td class="muted">${escapeHtml(m.smufl || '-')}</td></tr>`
+      ).join('');
+      document.getElementById('instTableBody').innerHTML = (state.theory?.instruments || []).map(i =>
+        `<tr><td>${i.score_order}</td><td>${escapeHtml(i.name_en)}</td><td>${escapeHtml(i.name_zh)}</td><td>${escapeHtml(i.family)}</td><td>${i.transposition_semitones}</td><td>${escapeHtml(i.clef)}</td></tr>`
+      ).join('');
+    }
+    document.getElementById('theorySearch').addEventListener('input', e => renderTheoryTables(e.target.value));
+
+    function renderCustomSymbols(entries) {
+      const grid = document.getElementById('customSymbolGrid');
+      if (!entries.length) {
+        grid.innerHTML = '<p class="muted">暂无自定义符号。请在「OMR 识谱」左侧原图拖选框收录。</p>';
+        return;
+      }
+      grid.innerHTML = entries.map(e => {
+        const imgHtml = e.crop_path ? `<img src="/api/symbols/crop/${encodeURIComponent(e.crop_path.split(/[\\/]/).pop())}" alt="crop" />` : '';
+        return `<div class="symbol-item">${imgHtml}<div><strong>${escapeHtml(e.raw_label)}</strong> → ${escapeHtml(e.canonical)}</div><div>${escapeHtml(e.zh_meaning)}</div><div class="muted">${escapeHtml(e.origin_style || e.category)}</div></div>`;
+      }).join('');
+    }
+
+    // OMR / Inspect runner
+    document.getElementById('btnRunOmr').addEventListener('click', async () => {
+      const btn = document.getElementById('btnRunOmr');
+      const file = document.getElementById('omrFile').files[0];
+      const sample = document.getElementById('omrSampleSelect').value;
+      const engine = document.getElementById('omrEngine').value;
+      if (!file && !sample) { alert('请先上传文件，或从样本库选一份乐谱。'); return; }
+
+      if (pendingNames().size && !confirm('当前有未保存的声部命名，放弃这些名称并载入新谱？')) return;
+      if (!confirmDiscard()) return;
+      if (!isScoreFile(file) && engine === 'cloud_vlm') {
+        const target = document.getElementById('vlmBase').value.trim() || '环境变量配置的云端服务';
+        if (!confirm('将把 ' + (file?.name || sample) + ' 的选定谱页发送至 ' + target + '，可能消耗云端额度。继续？')) return;
+      }
+      ++state.measureRequest;
+      resultPanel.inert = true;
+      btn.closest('.card').inert = true;
+      btn.disabled = true; btn.textContent = '处理中…';
+      try {
+        let data;
+        // Direct MusicXML inspection & inline editing
+        if (isScoreFile(file)) {
+          const fd = new FormData();
+          fd.append('file', file);
+          let res = await fetch('/api/inspect', { method: 'POST', body: fd });
+          data = await res.json();
+          if (!res.ok && res.headers.get('X-MusicXML-Recovery') === 'available') {
+            if (!confirm(data.detail + '。恢复后可能缺段。要单独生成并打开修复副本吗？')) return;
+            res = await fetch('/api/repair-xml?preview=true', {method:'POST', body:fd});
+            data = await res.json();
+          }
+          if (!res.ok) throw new Error(data.detail || res.statusText);
+          state.omrPages = [];
+          document.getElementById('scanCol').style.display = 'none';
+          document.getElementById('omrSummaryTitle').textContent =
+            `已载入 ${data.filename} · 声部 ${data.validation.parts.length} · 错误 ${data.validation.error_count}`;
+          const notice = document.getElementById('omrRepairs');
+          notice.textContent = data.recovered_partial
+            ? '仅恢复可读内容，副本可能缺段。请核对声部、小节数和结尾。原文件未修改。'
+            : data.repairs ? '已打开修复副本，请核对时值和记号。原文件未修改。'
+            : '直接打开现有电子乐谱，可点击右侧任意小节精修。';
+          document.getElementById('omrCrossCheck').innerHTML = '';
+        } else if (engine === 'jianpu') {
+          if (!file) throw new Error('简谱识谱请上传简谱图片或 PDF 文件');
+          const instrument = document.getElementById('scanPartName').value.trim();
+          if (!instrument) throw new Error('请填写简谱声部名称');
+          const fd = new FormData();
+          fd.append('file', file);
+          fd.append('pages', document.getElementById('omrPages').value);
+          fd.append('part_name', instrument);
+          const res = await fetch('/api/omr-jianpu', { method: 'POST', body: fd });
+          data = await res.json();
+          if (!res.ok) throw new Error(data.detail || res.statusText);
+          state.omrPages = [];
+          document.getElementById('scanCol').style.display = 'none';
+          const copyDraft = confirmJianpuReplacement();
+          if (copyDraft) loadJianpuDraft(data.jianpu_text, instrument);
+          document.getElementById('omrSummaryTitle').textContent =
+            `简谱识谱完成（1=${data.key_label} · ${data.time_sig} · ${data.measure_count} 小节 · 错误 ${data.validation.error_count}）`;
+          document.getElementById('omrRepairs').textContent = copyDraft
+            ? '已将识别结果填入工具页简谱文本区。'
+            : '已载入新乐谱，工具页保留原来的简谱草稿。';
+          document.getElementById('omrCrossCheck').innerHTML = '';
+        } else {
+          const fd = new FormData();
+          if (file) fd.append('file', file); else fd.append('sample_relpath', sample);
+          fd.append('engine', engine);
+          fd.append('pages', document.getElementById('omrPages').value);
+          fd.append('clean_pencil', document.getElementById('omrCleanPencil').checked);
+          fd.append('force_single_part', document.getElementById('omrSinglePart').checked);
+          fd.append('enrich_text', document.getElementById('omrEnrichText').checked);
+          if (engine === 'cloud_vlm') {
+            fd.append('vlm_api_base', document.getElementById('vlmBase').value);
+            fd.append('vlm_api_key', document.getElementById('vlmKey').value);
+            fd.append('vlm_model', document.getElementById('vlmModel').value);
+          }
+          const res = await fetch('/api/omr', { method: 'POST', body: fd });
+          data = await res.json();
+          if (!res.ok) throw new Error(data.detail || res.statusText);
+          state.omrPages = data.pages || [];
+          document.getElementById('scanCol').style.display = 'block';
+          document.getElementById('omrSummaryTitle').textContent =
+            `识别完成（${data.engine} · ${data.pages.length} 页 · ${data.elapsed_seconds}s · 错误 ${data.validation.error_count} / 警告 ${data.validation.warning_count}）`;
+          document.getElementById('omrRepairs').textContent = data.repairs_applied.length
+            ? '处理记录：' + data.repairs_applied.join('；')
+            : '请对照原稿校对音高、节奏和演奏记号。';
+
+          const cc = data.cross_check;
+          if (cc?.manuscript) {
+            const info = cc.manuscript;
+            const review = document.getElementById('omrCrossCheck');
+            review.replaceChildren();
+            review.append('手写谱草稿，共 ' + info.measures + ' 小节。请核对反复、弓指法、力度与速度。');
+            if (info.meter_inferred) review.append(' 续页拍号为推断值，请复核调号及双音。');
+            if (info.review.length) review.append(' 重点校对小节 ');
+            for (const bar of info.review) {
+              const button = document.createElement('button');
+              button.type = 'button';
+              button.className = 'badge-chip';
+              button.textContent = String(bar);
+              button.onclick = () => {
+                const idx = info.page_starts.findLastIndex(start => start <= bar);
+                const picker = document.getElementById('omrPagePicker');
+                if (idx >= 0 && idx !== picker.selectedIndex) {
+                  picker.selectedIndex = idx;
+                  picker.dispatchEvent(new Event('change'));
+                }
+                openMeasureEditor('P1', String(bar));
+              };
+              review.append(button);
+            }
+          } else if (cc && 'audiveris_errors' in cc) {
+            const review = document.getElementById('omrCrossCheck');
+            review.replaceChildren();
+            if (cc.audiveris_errors == null || cc.homr_errors == null) {
+              review.textContent = '双引擎校对未完成，当前仅有单引擎结果。请逐页核对原稿。';
+            } else {
+              const info = cc.printed || {};
+              const checks = info.checks || [];
+              const count = (cc.disagreed_measures || []).length;
+              review.append('双引擎交叉校验 · HOMR 错误 ' + cc.homr_errors +
+                ' · Audiveris 错误 ' + cc.audiveris_errors +
+                (count ? ' · 读数分歧 ' + count + ' 处，请对照原稿核对。' : ' · 未发现音符读数分歧。'));
+              if (count > checks.length) review.append(' 部分声部或小节缺失，无法直接定位。');
+              for (const check of checks) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'badge-chip';
+                button.textContent = check.part_name + ' · 第 ' + check.number + ' 小节';
+                button.onclick = () => {
+                  const idx = (info.page_starts || []).findLastIndex(start => start <= check.bar);
+                  const picker = document.getElementById('omrPagePicker');
+                  if (idx >= 0 && idx < picker.options.length && idx !== picker.selectedIndex) {
+                    picker.selectedIndex = idx;
+                    picker.dispatchEvent(new Event('change'));
+                  }
+                  openMeasureEditor(check.part_id, check.number);
+                };
+                review.append(button);
+              }
+            }
+          } else {
+            document.getElementById('omrCrossCheck').innerHTML = '';
+          }
+
+          const picker = document.getElementById('omrPagePicker');
+          picker.innerHTML = state.omrPages.map((p, idx) => `<option value="${idx}">第 ${p.page} 页 (${p.width}×${p.height})</option>`).join('');
+          if (state.omrPages.length) document.getElementById('scanImg').src = state.omrPages[0].url;
+        }
+
+        resetCapture();
+        pendingScore.hidden = true;
+        pendingScore.textContent = '';
+        showConflict(false);
+        state.editorJobId = data.job_id;
+        state.editorFilename = data.filename;
+        selectScore(data);
+        state.activeValidation = data.validation;
+        state.edPartId = state.edMeasure = null;
+        state.edNotes = [];
+        state.edits = [];
+        state.editorRevision = data.revision;
+        refreshUndoButtons();
+        document.getElementById('quickMeasureInput').value = '';
+        document.getElementById('splitActiveHint').textContent = `当前工作区乐谱：${data.filename}（可不重复上传直接拆分或移调）`;
+        document.getElementById('omrResultCard').style.display = 'block';
+        closeMeasure();
+        document.getElementById('omrActions').innerHTML = makeScoreActionButtons(data.job_id, data.filename, data.download_url, data.revision, data.mscz_url);
+        renderPartManager(data.validation);
+        renderIssues('omrIssues', data.validation, true);
+        renderSvgs('omrSvgHost', data.render, true);
+      } catch (err) {
+        alert('处理失败：' + err.message);
+      } finally {
+        resultPanel.inert = false;
+        btn.closest('.card').inert = false;
+        btn.disabled = false; btn.textContent = '开始识别 / 载入';
+      }
+    });
+
+    function resetCapture() {
+      state.captureBbox = null;
+      document.getElementById('selRect').style.display = 'none';
+      document.getElementById('captureBox').style.display = 'none';
+      for (const id of ['capRaw', 'capCanon', 'capZh', 'capStyle']) document.getElementById(id).value = '';
+    }
+
+    document.getElementById('omrPagePicker').addEventListener('change', e => {
+      resetCapture();
+      const p = state.omrPages[Number(e.target.value)];
+      if (p) document.getElementById('scanImg').src = p.url;
+    });
+
+    // Interactive drag-box capture on scan image
+    (function setupScanCapture() {
+      const wrap = document.getElementById('scanWrap');
+      const img = document.getElementById('scanImg');
+      const rect = document.getElementById('selRect');
+      let dragging = false, sx = 0, sy = 0;
+
+      wrap.addEventListener('mousedown', e => {
+        if (e.button !== 0 || !img.complete || !img.naturalWidth) return;
+        e.preventDefault();
+        resetCapture();
+        const r = img.getBoundingClientRect();
+        sx = e.clientX - r.left; sy = e.clientY - r.top;
+        dragging = true;
+        rect.style.display = 'block';
+        rect.style.left = sx + 'px'; rect.style.top = sy + 'px';
+        rect.style.width = '0px'; rect.style.height = '0px';
+      });
+      window.addEventListener('mousemove', e => {
+        if (!dragging) return;
+        const r = img.getBoundingClientRect();
+        const cx = Math.max(0, Math.min(r.width, e.clientX - r.left));
+        const cy = Math.max(0, Math.min(r.height, e.clientY - r.top));
+        rect.style.left = Math.min(sx, cx) + 'px'; rect.style.top = Math.min(sy, cy) + 'px';
+        rect.style.width = Math.abs(cx - sx) + 'px'; rect.style.height = Math.abs(cy - sy) + 'px';
+      });
+      window.addEventListener('mouseup', e => {
+        if (!dragging) return;
+        dragging = false;
+        const r = img.getBoundingClientRect();
+        const cx = Math.max(0, Math.min(r.width, e.clientX - r.left));
+        const cy = Math.max(0, Math.min(r.height, e.clientY - r.top));
+        if (Math.abs(cx - sx) < 10 || Math.abs(cy - sy) < 10) { rect.style.display = 'none'; return; }
+        const scaleX = img.naturalWidth / r.width;
+        const scaleY = img.naturalHeight / r.height;
+        state.captureBbox = [
+          Math.round(Math.min(sx, cx) * scaleX), Math.round(Math.min(sy, cy) * scaleY),
+          Math.round(Math.max(sx, cx) * scaleX), Math.round(Math.max(sy, cy) * scaleY),
+        ];
+        document.getElementById('captureBox').style.display = 'block';
+      });
+    })();
+
+    document.getElementById('btnSaveSymbol').addEventListener('click', async () => {
+      const pIdx = Number(document.getElementById('omrPagePicker').value || 0);
+      const pg = state.omrPages[pIdx];
+      if (!pg || !state.captureBbox) return;
+      if (!document.getElementById('capRaw').value.trim() || !document.getElementById('capCanon').value.trim()) {
+        alert('请填写手写形态和对应的标准术语。');
+        return;
+      }
+      const payload = {
+        raw_label: document.getElementById('capRaw').value || 'Unknown',
+        canonical: document.getElementById('capCanon').value || 'custom',
+        zh_meaning: document.getElementById('capZh').value || '待注',
+        origin_style: document.getElementById('capStyle').value || '',
+        job_id: state.editorJobId, image_filename: pg ? pg.filename : null, bbox: state.captureBbox,
+      };
+      const button = document.getElementById('btnSaveSymbol');
+      button.disabled = true;
+      try {
+        const res = await fetch('/api/symbols', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+        const entry = await res.json();
+        if (!res.ok) { alert(entry.detail || '保存失败'); return; }
+        state.theory.custom_symbols.push(entry);
+        renderCustomSymbols(state.theory.custom_symbols);
+        if (payload.bbox === state.captureBbox && payload.job_id === state.editorJobId &&
+            payload.raw_label === document.getElementById('capRaw').value &&
+            payload.canonical === document.getElementById('capCanon').value &&
+            payload.zh_meaning === (document.getElementById('capZh').value || '待注') &&
+            payload.origin_style === document.getElementById('capStyle').value) resetCapture();
+        alert('已收录进个人符号库！');
+      } catch (error) {
+        alert('保存符号失败。' + error.message);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    // Late responses must not replace results for a different file or set of options.
+    function bindResult(buttonId, inputs, clear, run) {
+      const button = document.getElementById(buttonId);
+      let revision = 0;
+      function invalidate() {
+        revision++;
+        clear();
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+      }
+      for (const id of inputs) document.getElementById(id).addEventListener('input', invalidate);
+      button.addEventListener('click', async () => {
+        invalidate();
+        const mine = revision;
+        const current = () => mine === revision;
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+        try {
+          await run(current);
+        } catch (error) {
+          if (current()) {
+            clear();
+            alert('操作失败，请检查本地工作台连接后重试。' + error.message);
+          }
+        } finally {
+          if (current()) {
+            button.disabled = false;
+            button.removeAttribute('aria-busy');
+          }
+        }
+      });
+      return invalidate;
+    }
+
+    // Split MusicXML
+    const clearSplit = bindResult('btnSplit', ['splitFile', 'splitFilter', 'splitDivisi', 'splitMultirest', 'splitTurns'], () => {
+      document.getElementById('splitResultCard').style.display = 'none';
+      document.getElementById('splitZipLink').removeAttribute('href');
+      document.getElementById('splitTableBody').replaceChildren();
+    }, async current => {
+      const fd = new FormData();
+      const f = document.getElementById('splitFile').files[0];
+      if (f) fd.append('file', f);
+      else if (state.activeJobId) useActiveScore(fd);
+      else { alert('请上传总谱 MusicXML，或先运行 OMR'); return; }
+      fd.append('parts', document.getElementById('splitFilter').value);
+      fd.append('split_divisi', document.getElementById('splitDivisi').checked);
+      fd.append('add_multirest', document.getElementById('splitMultirest').checked);
+      fd.append('optimize_page_turns', document.getElementById('splitTurns').checked);
+      const res = await fetch('/api/split', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!current()) return;
+      checkConflict(res, fd.get('job_id'));
+      if (!res.ok) { alert('拆分失败：' + (data.detail || res.statusText)); return; }
+      document.getElementById('splitResultCard').style.display = 'block';
+      document.getElementById('splitZipLink').href = data.zip_url;
+      document.getElementById('splitTableBody').innerHTML = data.parts.map(p =>
+        `<tr><td><strong>${escapeHtml(p.part_name)}</strong></td><td>${p.measure_count}</td><td>${p.multimeasure_rest_groups}</td><td>${makeScoreActionButtons(data.job_id, p.filename, p.download_url, p.revision)}</td></tr>`
+      ).join('');
+    });
+
+    // Audit & Split Combined PDF
+    bindResult('btnAuditPdf', ['pdfSplitFile', 'pdfSplitSample'], () => {
+      document.getElementById('pdfAuditOut').textContent = '';
+    }, async current => {
+      const fd = new FormData();
+      const f = document.getElementById('pdfSplitFile').files[0];
+      const s = document.getElementById('pdfSplitSample').value;
+      if (f) fd.append('file', f); else if (s) fd.append('sample_relpath', s);
+      else { alert('请上传 PDF 或从样本库选择'); return; }
+      const out = document.getElementById('pdfAuditOut');
+      out.textContent = '体检扫描中…';
+      const res = await fetch('/api/audit-pdf', { method: 'POST', body: fd });
+      const d = await res.json();
+      if (!current()) return;
+      if (!res.ok) { out.textContent = '体检失败：' + d.detail; return; }
+      const skips = (d.skipped_pages || []).map(x => `第${x.page}页(${x.kind})`).join('、') || '无';
+      out.textContent = `总计 ${d.page_count} 页（${d.pdf_type}），有效乐谱页 ${d.music_pages.length} 页；检测到封面/空白页：${skips}`;
+    });
+
+    bindResult('btnSplitPdf', ['pdfSplitFile', 'pdfSplitSample', 'pdfRangesSpec'], () => {
+      document.getElementById('pdfSplitResult').replaceChildren();
+    }, async current => {
+      const fd = new FormData();
+      const f = document.getElementById('pdfSplitFile').files[0];
+      const s = document.getElementById('pdfSplitSample').value;
+      if (f) fd.append('file', f); else if (s) fd.append('sample_relpath', s);
+      else { alert('请先选择 PDF'); return; }
+      fd.append('ranges_spec', document.getElementById('pdfRangesSpec').value);
+      const res = await fetch('/api/split-pdf', { method: 'POST', body: fd });
+      const d = await res.json();
+      if (!current()) return;
+      if (!res.ok) { alert('拆册失败：' + (d.detail || res.statusText)); return; }
+      document.getElementById('pdfSplitResult').innerHTML =
+        `<a class="btn primary" href="${d.zip_url}" download>下载全部拆册 PDF (ZIP)</a> ` +
+        d.files.map(x => `<a class="btn sm" href="${x.download_url}" download>${escapeHtml(x.label)} (${x.pages}页)</a>`).join(' ');
+    });
+
+    // Merge
+    bindResult('btnMerge', ['mergeFiles', 'mergeTitle', 'mergeMode', 'mergeStripCues', 'mergeSort'], () => {
+      document.getElementById('mergeResultCard').style.display = 'none';
+      for (const id of ['mergeActions', 'mergeIssues', 'mergeSvgHost']) document.getElementById(id).replaceChildren();
+    }, async current => {
+      const files = document.getElementById('mergeFiles').files;
+      if (files.length < 2) { alert('请选择至少 2 个分谱 MusicXML 文件'); return; }
+      const fd = new FormData();
+      for (const f of files) fd.append('files', f);
+      fd.append('title', document.getElementById('mergeTitle').value);
+      fd.append('score_mode', document.getElementById('mergeMode').value);
+      fd.append('strip_cues', document.getElementById('mergeStripCues').checked);
+      fd.append('orchestral_sort', document.getElementById('mergeSort').checked);
+      const res = await fetch('/api/merge', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!current()) return;
+      if (!res.ok) { alert('合并失败（声部对齐校验拦截）：\n' + (data.detail || res.statusText)); return; }
+      selectScore(data);
+      document.getElementById('mergeResultCard').style.display = 'block';
+      document.getElementById('mergeMetaTitle').textContent =
+        `已合成 ${data.meta.part_count} 声部总谱（${data.meta.measure_count} 小节 · 剔除 ${data.meta.cues_stripped} 个 Cue 音符）`;
+      document.getElementById('mergeActions').innerHTML = makeScoreActionButtons(data.job_id, data.filename, data.download_url, data.revision);
+      renderIssues('mergeIssues', data.validation, false);
+      renderSvgs('mergeSvgHost', data.render, false);
+    });
+
+    // Transpose & Markings
+    const toolButtons = ['btnClef', 'btnTranspose', 'btnMarkings'].map(id => document.getElementById(id));
+    let toolRevision = 0;
+    function setToolBusy(busy) {
+      for (const button of toolButtons) button.disabled = busy;
+    }
+    function clearToolResult() {
+      ++toolRevision;
+      setToolBusy(false);
+      document.getElementById('toolActions').replaceChildren();
+      document.getElementById('toolSvgHost').replaceChildren();
+    }
+    for (const id of ['clefTarget', 'clefOctave', 'clefRange', 'trInterval', 'trRange', 'markMode']) {
+      document.getElementById(id).addEventListener('input', () => {
+        if (toolButtons.some(button => button.disabled)) clearToolResult();
+      });
+    }
+    async function runTool(endpoint, extraFields) {
+      const fd = new FormData();
+      const f = toolFile.files[0];
+      if (f) fd.append('file', f);
+      else if (state.activeJobId) useActiveScore(fd);
+      else { alert('请上传 MusicXML 或先在前面生成一份乐谱'); return null; }
+      for (const [k, v] of Object.entries(extraFields)) fd.append(k, v);
+      const revision = ++toolRevision;
+      setToolBusy(true);
+      try {
+        const res = await fetch(endpoint, { method: 'POST', body: fd });
+        const data = await res.json();
+        if (revision !== toolRevision || toolFile.files[0] !== f) return null;
+        checkConflict(res, fd.get('job_id'));
+      if (!res.ok) { alert('操作失败：' + (data.detail || res.statusText)); return null; }
+        toolFile.value = '';
+        selectScore(data);
+        document.getElementById('toolActions').innerHTML = makeScoreActionButtons(data.job_id, data.filename, data.download_url, data.revision);
+        renderSvgs('toolSvgHost', data.render, false);
+        return data;
+      } catch (error) {
+        if (revision === toolRevision) alert('乐谱操作失败，请重试。' + error.message);
+        return null;
+      } finally {
+        if (revision === toolRevision) setToolBusy(false);
+      }
+    }
+
+    document.getElementById('btnClef').addEventListener('click', async () => {
+      await runTool('/api/clef', {
+        target_clef: document.getElementById('clefTarget').value,
+        octave_shift: document.getElementById('clefOctave').value,
+        measure_range: document.getElementById('clefRange').value,
+      });
+    });
+
+    document.getElementById('btnTranspose').addEventListener('click', async () => {
+      await runTool('/api/transpose', {
+        interval: document.getElementById('trInterval').value,
+        measure_range: document.getElementById('trRange').value,
+      });
+    });
+    document.getElementById('btnMarkings').addEventListener('click', async () => {
+      const data = await runTool('/api/markings', { mode: document.getElementById('markMode').value });
+      if (data) {
+        alert(`已处理 ${data.changes.length} 处外文演奏法术语。`);
+      }
+    });
+
+    // Jianpu
+    const jpSource = document.getElementById('jpSource');
+    const jpName = document.getElementById('jpPartName');
+    const jpDraft = document.getElementById('jpText');
+    const toolFile = document.getElementById('toolFile');
+    let draftRequest = 0;
+    let previousDraft = jpDraft.value;
+    function confirmJianpuReplacement() {
+      return jpDraft.value === previousDraft || !jpDraft.value.trim() ||
+        confirm('工具页有未保存的简谱草稿。要用新结果替换吗？取消将保留原草稿。');
+    }
+    function loadJianpuDraft(text, name) {
+      jpDraft.value = text;
+      jpName.value = name;
+      previousDraft = text;
+    }
+    function invalidateJianpu() {
+      ++draftRequest;
+      document.getElementById('jpSvgHost').replaceChildren();
+      document.getElementById('jpActions').replaceChildren();
+    }
+    function setJianpuParts(parts) {
+      jpSource.replaceChildren(...parts.map((part, i) =>
+        new Option((i + 1) + '. ' + (part.part_name || part.part_id), String(i))));
+      if (!parts.length) jpSource.add(new Option('第一声部', '0'));
+      jpSource.disabled = parts.length <= 1;
+      document.getElementById('btnToJianpu').disabled = false;
+    }
+    for (const field of [jpSource, jpDraft, jpName, document.getElementById('jpMode'), document.getElementById('jpImgFile')])
+      field.addEventListener('input', invalidateJianpu);
+    toolFile.addEventListener('change', async () => {
+      clearToolResult();
+      invalidateJianpu();
+      const file = toolFile.files[0];
+      if (!file) { setJianpuParts(state.activeParts || []); return; }
+      jpSource.disabled = true;
+      jpSource.replaceChildren(new Option('读取声部中…', ''));
+      document.getElementById('btnToJianpu').disabled = true;
+      const fd = new FormData();
+      fd.append('file', file);
+      try {
+        const response = await fetch('/api/jianpu/parts', {method: 'POST', body: fd});
+        const result = await response.json();
+        if (file !== toolFile.files[0]) return;
+        if (!response.ok) throw new Error(result.detail || response.statusText);
+        setJianpuParts(result.parts);
+      } catch (error) {
+        if (file !== toolFile.files[0]) return;
+        jpSource.replaceChildren(new Option('读取声部失败，请重新选择文件', ''));
+      }
+    });
+    document.getElementById('btnToJianpu').addEventListener('click', async () => {
+      invalidateJianpu();
+      const request = draftRequest;
+      const fd = new FormData();
+      const f = document.getElementById('toolFile').files[0];
+      if (f) fd.append('file', f);
+      else if (state.activeJobId) useActiveScore(fd);
+      else { alert('请先上传或生成一份 MusicXML'); return; }
+      fd.append('mode', document.getElementById('jpMode').value);
+      fd.append('part_index', jpSource.value);
+      const res = await fetch('/api/jianpu/from-musicxml', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (request !== draftRequest) return;
+      checkConflict(res, fd.get('job_id'));
+      if (!res.ok) { alert('转换失败：' + (data.detail || res.statusText)); return; }
+      if (!confirmJianpuReplacement()) return;
+      loadJianpuDraft(data.text, data.part_name);
+      document.getElementById('jpSvgHost').innerHTML = data.svg;
+    });
+
+    document.getElementById('btnJpOmr').addEventListener('click', async () => {
+      const f = document.getElementById('jpImgFile').files[0];
+      if (!f) { alert('请先选择简谱图片或 PDF'); return; }
+      const fd = new FormData();
+      fd.append('file', f);
+      invalidateJianpu();
+      const request = draftRequest;
+      fd.append('part_name', jpName.value.trim() || 'Violin I');
+      const res = await fetch('/api/omr-jianpu', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (request !== draftRequest) return;
+      if (!res.ok) { alert('简谱识谱失败：' + (data.detail || res.statusText)); return; }
+      if (!confirmJianpuReplacement()) return;
+      selectScore(data);
+      loadJianpuDraft(data.jianpu_text, data.validation.parts[0]?.part_name || jpName.value);
+      document.getElementById('jpActions').innerHTML = makeScoreActionButtons(data.job_id, data.filename, data.download_url, data.revision);
+      renderSvgs('jpSvgHost', data.render, false);
+    });
+
+    document.getElementById('btnFromJianpu').addEventListener('click', async () => {
+      invalidateJianpu();
+      const request = draftRequest;
+      const res = await fetch('/api/jianpu/to-musicxml', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ text: jpDraft.value, part_name: jpName.value.trim() || 'Violin I' }),
+      });
+      const data = await res.json();
+      if (request !== draftRequest) return;
+      if (!res.ok) { alert('简谱解析失败：' + (data.detail || res.statusText)); return; }
+      selectScore(data);
+      document.getElementById('jpActions').innerHTML = makeScoreActionButtons(data.job_id, data.filename, data.download_url, data.revision);
+      renderSvgs('jpSvgHost', data.render, false);
+    });
+
+    init();
+  </script>
+</body>
+</html>

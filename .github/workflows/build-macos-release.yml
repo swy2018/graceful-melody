@@ -1,0 +1,137 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Reproducible macOS (Apple Silicon arm64) native build, verification & DMG packaging
+# for 丝竹雅韵 · Graceful Melody (strict feature/UI/logic/I/O parity with Windows).
+
+name: Build macOS Release (.dmg)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version string (e.g. 1.0.0)"
+        required: true
+        default: "1.0.0-beta1"
+      musescore_ref:
+        description: "Upstream MuseScore git tag/ref matching local Windows build"
+        required: true
+        default: "v4.7.8"
+
+concurrency:
+  group: macos-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos-arm64:
+    name: Build & Verify macOS arm64 (.app + .dmg)
+    runs-on: macos-15
+    timeout-minutes: 90
+    env:
+      GM_VERSION: ${{ inputs.version || '1.0.0-beta1' }}
+      GM_MUSESCORE_REF: ${{ inputs.musescore_ref || 'v4.7.8' }}
+      GM_ARCH: arm64
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
+
+    steps:
+      - name: Checkout Graceful Melody repository
+        uses: actions/checkout@v4
+        with:
+          path: symphony-score-studio
+
+      - name: Install build prerequisites (Ninja, CMake, wget, 7zip, uv)
+        run: |
+          brew install ninja cmake wget p7zip
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Build Rust symscore_rs native core & run Rust unit tests
+        working-directory: symphony-score-studio/rust_core
+        run: |
+          cargo test --release
+          cargo build --release
+          ./target/release/symscore_rs health
+
+      - name: Provision Python 3.12 runtime & run Python test suite
+        working-directory: symphony-score-studio
+        run: |
+          uv python install 3.12
+          uv venv --python 3.12 .venv
+          uv pip install --python .venv/bin/python -e . --group dev
+          .venv/bin/pytest -q -k "not musescore_cli"
+
+      - name: Clone MuseScore & fetch official Qt 6.10.2 + precompiled macOS deps
+        run: |
+          git clone --depth 1 --branch "${GM_MUSESCORE_REF}" \
+            https://github.com/musescore/MuseScore.git musescore_src
+          bash musescore_src/buildscripts/ci/macos/install_qt.sh
+          bash musescore_src/buildscripts/ci/macos/download_dependencies.sh
+
+      - name: Apply Graceful Melody unified native fusion patches (macOS + 10-language i18n)
+        run: |
+          GM_MUSESCORE_SRC="$PWD/musescore_src" \
+            symphony-score-studio/.venv/bin/python symphony-score-studio/native_studio/apply_fusion_patches.py
+
+      - name: Compile, deploy Qt frameworks & install native GracefulMelody.app (Release arm64)
+        working-directory: musescore_src
+        run: |
+          MUSESCORE_MACOS_DEPS_PATH="$HOME/musescore_deps_macos" \
+          CMAKE_OSX_ARCHITECTURES="arm64" \
+          MUSESCORE_INSTALL_DIR="$PWD/../musescore_install" \
+          MUSE_APP_BUILD_MODE="release" \
+          MUSESCORE_BUILD_NUMBER="${GITHUB_RUN_NUMBER:-1}" \
+          MUSESCORE_REVISION="$(git rev-parse --short=7 HEAD)" \
+          MUSESCORE_BUILD_CRASHPAD_CLIENT="OFF" \
+          MUSESCORE_RUN_LRELEASE="ON" \
+          MUSESCORE_DOWNLOAD_SOUNDFONT="ON" \
+          MUSESCORE_BUILD_UNIT_TESTS="OFF" \
+          bash ./ninja_build.sh -t install -j "$(sysctl -n hw.ncpu)"
+
+          APP_PATH="$PWD/../musescore_install/GracefulMelody.app"
+          test -d "${APP_PATH}"
+          if [ -d "$PWD/../musescore_install/mscore.app" ]; then
+            echo "ERROR: Unexpected split install into mscore.app!" >&2
+            exit 1
+          fi
+
+          # Locate macdeployqt from install_qt.sh installation and bundle Qt frameworks/plugins/QML
+          MACDEPLOYQT="$(command -v macdeployqt || find "$HOME/Qt" /Users/runner/Qt -maxdepth 5 -name macdeployqt -type f 2>/dev/null | head -n 1)"
+          test -x "${MACDEPLOYQT}"
+          APPEX_BIN="${APP_PATH}/Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex/Contents/MacOS/MuseScoreQuickLookPreviewExtension"
+          EXTRA_ARGS=()
+          if [ -x "${APPEX_BIN}" ]; then
+            EXTRA_ARGS+=(-executable="${APPEX_BIN}")
+          fi
+          "${MACDEPLOYQT}" "${APP_PATH}" -verbose=1 -qmldir="$PWD" "${EXTRA_ARGS[@]}"
+          find "${APP_PATH}/Contents" -type d -name "*.dSYM" -exec rm -rf {} +
+          if [ -d "${APP_PATH}/Contents/Resources/qml" ]; then
+            rm -rf "${APP_PATH}/Contents/Resources/qml_mu"
+            mv "${APP_PATH}/Contents/Resources/qml" "${APP_PATH}/Contents/Resources/qml_mu"
+            if [ -f "${APP_PATH}/Contents/Resources/qt.conf" ]; then
+              sed -i '' 's:Resources/qml:Resources/qml_mu:g' "${APP_PATH}/Contents/Resources/qt.conf"
+            fi
+          fi
+          ls -la "$PWD/../musescore_install/" "${APP_PATH}/Contents/Frameworks/" "${APP_PATH}/Contents/Resources/"
+
+      - name: Package & verify GracefulMelody macOS arm64 .dmg
+        env:
+          GM_NATIVE_APP: ${{ github.workspace }}/musescore_install/GracefulMelody.app
+          GM_VENV_SITE: ${{ github.workspace }}/symphony-score-studio/.venv/lib/python3.12/site-packages
+          GM_RUST_BIN: ${{ github.workspace }}/symphony-score-studio/rust_core/target/release/symscore_rs
+          GM_ENTITLEMENTS: ${{ github.workspace }}/musescore_src/buildscripts/packaging/macOS/entitlements.plist
+          GM_APPEX_ENTITLEMENTS: ${{ github.workspace }}/musescore_src/src/macos_integration/entitlements.plist
+        run: |
+          PY_HOME=$(symphony-score-studio/.venv/bin/python -c 'import sys; print(sys.base_prefix)')
+          GM_PYTHON_HOME="$PY_HOME" bash symphony-score-studio/installer/macos/build_macos_dmg.sh
+          MUSESCORE_EXE="$PWD/symphony-score-studio/installer/stage_macos/GracefulMelody.app/Contents/MacOS/GracefulMelody" \
+            symphony-score-studio/.venv/bin/pytest -q symphony-score-studio/tests/test_i18n_completeness.py symphony-score-studio/tests/test_macos_parity.py
+
+      - name: Upload verified macOS .dmg and .sha256 artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: GracefulMelody-${{ env.GM_VERSION }}-macOS-arm64
+          path: |
+            symphony-score-studio/dist/GracefulMelody-${{ env.GM_VERSION }}-macOS-arm64.dmg
+            symphony-score-studio/dist/GracefulMelody-${{ env.GM_VERSION }}-macOS-arm64.dmg.sha256
+          if-no-files-found: error

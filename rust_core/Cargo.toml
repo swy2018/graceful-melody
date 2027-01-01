@@ -1,0 +1,20 @@
+[package]
+name = "symscore_rs"
+version = "1.0.0-beta1"
+edition = "2021"
+license = "GPL-3.0-only"
+description = "Native Rust core engine for Graceful Melody (丝竹雅韵): fast lossless MusicXML validation/inspection/clef/transpose and OMR image preprocessing."
+
+[dependencies]
+clap = { version = "4.5", features = ["derive"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+roxmltree = "0.20"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

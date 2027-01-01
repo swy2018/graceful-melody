@@ -1,0 +1,23 @@
+﻿丝竹雅韵 (Graceful Melody) v1.0.0-beta1 — 开源软件许可协议（GNU GPL v3.0）
+Copyright (C) 2026 Wanyan Su · 苏晚颜软件工作室出品
+
+一、开源协议与产品架构说明
+丝竹雅韵（Graceful Melody）桌面工作台基于 GNU General Public License v3.0（GPL-3.0）协议开源免费发布，面向职业交响乐团指挥、谱务、演奏家及音乐从业者提供完整制谱精修、总谱分谱拆合、乐团谱务台、五线谱/简谱互转与本地开源基础识谱（HOMR）。
+全部电子谱编辑、拆合、弓法传递、勘误比对及本地 HOMR 识谱均在本地离线执行；若按需启用独立闭源授权的 GracefulOMR Pro 专有光学乐谱识别引擎，仅临时处理您指定的待识别页码并在返回结果后即刻销毁。
+
+官方网站：https://swy2018.github.io/graceful-melody-site/
+官方爱发电：https://afdian.com/a/swy2026
+
+二、内置开源组件与协议致谢
+  1. MuseScore Studio 4.7.8 核心（单进程原生 C++20/Qt6 制谱画布、.mscz 读写与音频回放）— GNU GPL v3.0
+  2. Verovio 6.4.1（C++ 离线矢量制谱渲染）— GNU LGPL v3.0
+  3. HOMR / ONNX Runtime / PyMuPDF / FastAPI — MIT / Apache-2.0 / AGPL
+  4. Rust Native Core（拍号与乐理实时校验引擎）— MIT / Apache-2.0
+  5. Noto Serif SC / Noto Sans SC 字体 — SIL Open Font License 1.1
+
+三、数据存储与正规卸载
+- 程序本体安装于只读程序目录（默认 C:\Program Files\Graceful Melody）。
+- 用户工作区、偏好设置与个人符号词典存放于 %LOCALAPPDATA%\GracefulMelody\UserData，覆盖升级不会清除个人数据。
+- 可随时通过 Windows「设置 → 应用」或「开始菜单 → 卸载 Graceful Melody」完整卸载，并自主选择是否保留用户数据。
+
+点击「我同意此协议」并继续，即表示您已了解并接受 GNU GPL v3.0 及上述说明。

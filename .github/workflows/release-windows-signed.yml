@@ -1,0 +1,107 @@
+name: Windows Build & Open-Source Code Signing (SignPath / Unsigned Fallback)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.4.0)"
+        required: false
+        default: ""
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-backend-and-rust:
+    name: Verify Python Backend & Rust Core (Windows x64)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12 & uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend dependencies
+        run: uv sync --frozen
+
+      - name: Build and test Rust theory & image core
+        working-directory: rust_core
+        run: |
+          cargo test --quiet
+          cargo build --release
+
+      - name: Run full pytest suite
+        run: uv run --frozen pytest tests -q -ra
+
+      - name: Upload verified Rust binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: symscore_rs-win-x64
+          path: rust_core/target/release/symscore_rs.exe
+
+  signpath-oss-signing:
+    name: Sign Release Installer via SignPath Foundation (Free OSS)
+    needs: verify-backend-and-rust
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_REPO: ${{ github.repository }}
+      RELEASE_TAG: ${{ github.ref_name }}
+      INPUT_TAG: ${{ inputs.tag }}
+    if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ENABLED == 'true'
+    runs-on: windows-latest
+    steps:
+      - name: Download release installer from GitHub Release
+        id: dl
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = $env:RELEASE_TAG
+          if ($env:INPUT_TAG -and $env:INPUT_TAG -ne $tag) { throw "Select the matching tag ref" }
+          if ($tag -cnotmatch '^v\d+\.\d+\.\d+(-[a-z0-9.]+)?$') { throw "Unexpected release tag" }
+          $name = "GracefulMelody-$($tag.Substring(1))-Setup-x64.exe"
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          gh release download $tag --pattern $name --pattern "$name.sha256" --dir dist
+          if ($LASTEXITCODE) { throw "Missing release assets for $tag" }
+          $checksum = ((Get-Content -LiteralPath "dist/$name.sha256" -Raw).Trim() -split '\s+')[0]
+          if ((Get-FileHash -LiteralPath "dist/$name" -Algorithm SHA256).Hash -ne $checksum) { throw "Unsigned checksum mismatch" }
+          "exe_name=$name" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Upload installer for signing
+        id: unsigned
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-installer
+          path: dist/${{ steps.dl.outputs.exe_name }}
+          if-no-files-found: error
+
+      - name: Submit unsigned installer to SignPath Foundation OSS
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORG_ID }}
+          project-slug: graceful-melody
+          signing-policy-slug: release-signing
+          artifact-configuration-slug: windows-installer
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dist/signed
+
+      - name: Recompute SHA-256 and replace Release asset with signed binary
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXE_NAME: ${{ steps.dl.outputs.exe_name }}
+        run: |
+          $tag = $env:RELEASE_TAG
+          $signed = Get-Item -LiteralPath "dist/signed/$env:EXE_NAME" -ErrorAction Stop
+          if ((Get-AuthenticodeSignature -LiteralPath $signed.FullName).Status -ne 'Valid') { throw "Invalid Authenticode signature" }
+          $hash = (Get-FileHash $signed.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $($signed.Name)" | Set-Content "$($signed.FullName).sha256" -Encoding ASCII
+          gh release upload $tag $signed.FullName "$($signed.FullName).sha256" --clobber

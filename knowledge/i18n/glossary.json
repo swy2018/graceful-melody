@@ -1,0 +1,221 @@
+{
+  "_meta": {
+    "description": "Authoritative Conservatory & Orchestral Musicology 10-Language Terminology Glossary for 丝竹雅韵 · Graceful Melody",
+    "languages": [
+      { "code": "zh_CN", "native": "简体中文", "short": "简中", "english": "Simplified Chinese", "cjk": true },
+      { "code": "zh_TW", "native": "繁體中文", "short": "繁中", "english": "Traditional Chinese", "cjk": true },
+      { "code": "en", "native": "English", "short": "EN", "english": "English", "cjk": false },
+      { "code": "ja", "native": "日本語", "short": "日本語", "english": "Japanese", "cjk": true },
+      { "code": "ko", "native": "한국어", "short": "한국어", "english": "Korean", "cjk": true },
+      { "code": "fr", "native": "Français", "short": "FR", "english": "French", "cjk": false },
+      { "code": "de", "native": "Deutsch", "short": "DE", "english": "German", "cjk": false },
+      { "code": "it", "native": "Italiano", "short": "IT", "english": "Italian", "cjk": false },
+      { "code": "es", "native": "Español", "short": "ES", "english": "Spanish", "cjk": false },
+      { "code": "ru", "native": "Русский", "short": "RU", "english": "Russian", "cjk": false }
+    ],
+    "rules": {
+      "zh_TW": "Strict Traditional Chinese (Taiwan/Conservatory standard: 預設/檔案/匯入/匯出/最佳化/軟體/授權/儲存/復原/重做/檢視/設定/記憶體/剪貼簿/連結). Zero Simplified Chinese characters or PRC IT terms.",
+      "ja": "Standard Japanese conservatory & engraving terminology (総譜/パート譜/小節/音部記号/ト音記号/ヘ音記号/アルト記号/テノール記号/調号/拍子記号/移調/実音表記/キュー音符/長休符/練習番号/ボウイング/譜めくり/異名同音/数字譜/原典版).",
+      "ko": "Standard Korean conservatory & engraving terminology (총보/파트보/마디/음자리표/높은음자리표/낮은음자리표/가온음자리표/테너음자리표/조표/박자표/이조/실음 기보/큐 음표/장쉼표/연습 기호/보잉/악보 넘김/딴이름한소리/숫자보/원전판).",
+      "fr": "Standard French conservatory (Conservatoire de Paris) terminology (Partition d'orchestre/Partie séparée/Mesure/Clé de sol/Clé de fa/Clé d'ut 3e/Clé d'ut 4e/Armure/Chiffrage de mesure/Transposer/Sons réels/Répliques/Mesures à compter/Repère/Coups d'archet/Tournes de pages/Enharmonie/Liaison/Notation chiffrée).",
+      "de": "Standard German conservatory & Bärenreiter/Henle engraving terminology (Partitur/Stimme/Takt/Violinschlüssel/Bassschlüssel/Altschlüssel/Tenorschlüssel/Vorzeichen/Taktart/Transponieren/Klingende Notation/Stichnoten/Mehrtaktpause/Studienziffer/Strichbezeichnung/Wendestellen/Enharmonik/Bindebogen/Urtext).",
+      "it": "Standard Italian conservatory (Ricordi) terminology (Partitura/Parte/Battuta/Chiave di violino/Chiave di basso/Chiave di contralto/Chiave di tenore/Armatura di chiave/Indicazione di tempo/Trasporre/Suoni reali/Note guida/Pause multiple/Lettera di chiamata/Arcate/Voltata di pagina/Enarmonia/Legatura).",
+      "es": "Standard Spanish conservatory terminology (Partitura general/Particella/Compás/Clave de sol/Clave de fa/Clave de do en 3.ª/Clave de do en 4.ª/Armadura/Compás/Transportar/Sonido real/Notas guía/Compases de espera/Letra de ensayo/Arcos/Pasos de página/Enarmonía/Ligadura).",
+      "ru": "Standard Russian conservatory (Muzgiz/Moscow Conservatory) terminology (Партитура/Партия/Такт/Скрипичный ключ/Басовый ключ/Альтовый ключ/Теноровый ключ/Ключевые знаки/Размер/Транспонировать/В строе C/Реплики/Многотактовая пауза/Цифра ориентировки/Штрихи смычка/Перевороты страниц/Энгармонизм/Лига)."
+    }
+  },
+  "brand": {
+    "zh_CN": "丝竹雅韵",
+    "zh_TW": "絲竹雅韻",
+    "en": "Graceful Melody",
+    "ja": "絲竹雅韻 · Graceful Melody",
+    "ko": "사죽아운 · Graceful Melody",
+    "fr": "Graceful Melody",
+    "de": "Graceful Melody",
+    "it": "Graceful Melody",
+    "es": "Graceful Melody",
+    "ru": "Graceful Melody"
+  },
+  "terms": {
+    "full_score": {
+      "zh_CN": "总谱", "zh_TW": "總譜", "en": "Full Score", "ja": "総譜", "ko": "총보",
+      "fr": "Partition d'orchestre", "de": "Partitur", "it": "Partitura", "es": "Partitura general", "ru": "Партитура"
+    },
+    "part": {
+      "zh_CN": "分谱", "zh_TW": "分譜", "en": "Part", "ja": "パート譜", "ko": "파트보",
+      "fr": "Partie séparée", "de": "Stimme", "it": "Parte", "es": "Particella", "ru": "Партия"
+    },
+    "voice_part": {
+      "zh_CN": "声部", "zh_TW": "聲部", "en": "Part", "ja": "パート", "ko": "파트",
+      "fr": "Voix / Pupitre", "de": "Stimme", "it": "Parte", "es": "Voz / Parte", "ru": "Партия"
+    },
+    "measure": {
+      "zh_CN": "小节", "zh_TW": "小節", "en": "Measure", "ja": "小節", "ko": "마디",
+      "fr": "Mesure", "de": "Takt", "it": "Battuta", "es": "Compás", "ru": "Такт"
+    },
+    "pickup_measure": {
+      "zh_CN": "弱起小节", "zh_TW": "弱起小節", "en": "Pickup Measure", "ja": "弱起小節", "ko": "못갖춘마디",
+      "fr": "Anacrouse", "de": "Auftakt", "it": "Anacrusi", "es": "Anacrusa", "ru": "Затакт"
+    },
+    "clef": {
+      "zh_CN": "谱号", "zh_TW": "譜號", "en": "Clef", "ja": "音部記号", "ko": "음자리표",
+      "fr": "Clé", "de": "Schlüssel", "it": "Chiave", "es": "Clave", "ru": "Ключ"
+    },
+    "treble_clef": {
+      "zh_CN": "高音谱号", "zh_TW": "高音譜號", "en": "Treble Clef", "ja": "ト音記号", "ko": "높은음자리표",
+      "fr": "Clé de sol", "de": "Violinschlüssel", "it": "Chiave di violino", "es": "Clave de sol", "ru": "Скрипичный ключ"
+    },
+    "bass_clef": {
+      "zh_CN": "低音谱号", "zh_TW": "低音譜號", "en": "Bass Clef", "ja": "ヘ音記号", "ko": "낮은음자리표",
+      "fr": "Clé de fa", "de": "Bassschlüssel", "it": "Chiave di basso", "es": "Clave de fa", "ru": "Басовый ключ"
+    },
+    "alto_clef": {
+      "zh_CN": "中音谱号", "zh_TW": "中音譜號", "en": "Alto Clef", "ja": "アルト記号", "ko": "가온음자리표",
+      "fr": "Clé d'ut 3e", "de": "Altschlüssel", "it": "Chiave di contralto", "es": "Clave de do en 3.ª", "ru": "Альтовый ключ"
+    },
+    "tenor_clef": {
+      "zh_CN": "次中音谱号", "zh_TW": "次中音譜號", "en": "Tenor Clef", "ja": "テノール記号", "ko": "테너음자리표",
+      "fr": "Clé d'ut 4e", "de": "Tenorschlüssel", "it": "Chiave di tenore", "es": "Clave de do en 4.ª", "ru": "Теноровый ключ"
+    },
+    "transpose": {
+      "zh_CN": "移调", "zh_TW": "移調", "en": "Transpose", "ja": "移調", "ko": "이조",
+      "fr": "Transposer", "de": "Transponieren", "it": "Trasporre", "es": "Transportar", "ru": "Транспонировать"
+    },
+    "concert_pitch": {
+      "zh_CN": "实音记谱", "zh_TW": "實音記譜", "en": "Concert Pitch", "ja": "実音表記", "ko": "실음 기보",
+      "fr": "Sons réels", "de": "Klingende Notation", "it": "Suoni reali", "es": "Sonido real", "ru": "В строе C"
+    },
+    "transposed_pitch": {
+      "zh_CN": "移调记谱", "zh_TW": "移調記譜", "en": "Transposed Pitch", "ja": "移調表記", "ko": "이조 기보",
+      "fr": "Sons transposés", "de": "Transponierte Notation", "it": "Suoni trasposti", "es": "Sonido transportado", "ru": "Транспонированная запись"
+    },
+    "key_signature": {
+      "zh_CN": "调号", "zh_TW": "調號", "en": "Key Signature", "ja": "調号", "ko": "조표",
+      "fr": "Armure", "de": "Vorzeichen", "it": "Armatura di chiave", "es": "Armadura", "ru": "Ключевые знаки"
+    },
+    "time_signature": {
+      "zh_CN": "拍号", "zh_TW": "拍號", "en": "Time Signature", "ja": "拍子記号", "ko": "박자표",
+      "fr": "Chiffrage de mesure", "de": "Taktart", "it": "Indicazione di tempo", "es": "Indicación de compás", "ru": "Размер"
+    },
+    "cue_notes": {
+      "zh_CN": "提示音", "zh_TW": "提示音", "en": "Cue Notes", "ja": "キュー音符", "ko": "큐 음표",
+      "fr": "Répliques", "de": "Stichnoten", "it": "Note guida", "es": "Notas guía", "ru": "Реплики"
+    },
+    "multirest": {
+      "zh_CN": "多小节休止", "zh_TW": "多小節休止", "en": "Multimeasure Rest", "ja": "長休符", "ko": "장쉼표",
+      "fr": "Mesures à compter", "de": "Mehrtaktpause", "it": "Pause multiple", "es": "Compases de espera", "ru": "Многотактовая пауза"
+    },
+    "rehearsal_mark": {
+      "zh_CN": "排练号", "zh_TW": "排練號", "en": "Rehearsal Mark", "ja": "練習番号", "ko": "연습 기호",
+      "fr": "Repère", "de": "Studienziffer", "it": "Lettera di chiamata", "es": "Letra de ensayo", "ru": "Цифра ориентировки"
+    },
+    "bowing": {
+      "zh_CN": "弓法", "zh_TW": "弓法", "en": "Bowing", "ja": "ボウイング", "ko": "보잉",
+      "fr": "Coups d'archet", "de": "Strichbezeichnung", "it": "Arcate", "es": "Arcos", "ru": "Штрихи смычка"
+    },
+    "down_bow": {
+      "zh_CN": "下弓", "zh_TW": "下弓", "en": "Down-bow", "ja": "ダウン・ボウ", "ko": "내림활",
+      "fr": "Tiré", "de": "Abstrich", "it": "Arcata in giù", "es": "Arco abajo", "ru": "Смычок вниз"
+    },
+    "up_bow": {
+      "zh_CN": "上弓", "zh_TW": "上弓", "en": "Up-bow", "ja": "アップ・ボウ", "ko": "올림활",
+      "fr": "Poussé", "de": "Aufstrich", "it": "Arcata in su", "es": "Arco arriba", "ru": "Смычок вверх"
+    },
+    "divisi": {
+      "zh_CN": "分奏 (divisi)", "zh_TW": "分奏 (divisi)", "en": "Divisi", "ja": "ディヴィジ (divisi)", "ko": "디비지 (divisi)",
+      "fr": "Divisi", "de": "Divisi (geteilt)", "it": "Divisi", "es": "Divisi", "ru": "Divisi"
+    },
+    "page_turns": {
+      "zh_CN": "翻页优化", "zh_TW": "翻頁最佳化", "en": "Page Turns", "ja": "譜めくり最適化", "ko": "악보 넘김 최적화",
+      "fr": "Tournes de pages", "de": "Wendestellen", "it": "Voltate di pagina", "es": "Pasos de página", "ru": "Перевороты страниц"
+    },
+    "enharmonic": {
+      "zh_CN": "等音", "zh_TW": "等音", "en": "Enharmonic", "ja": "異名同音", "ko": "딴이름한소리",
+      "fr": "Enharmonie", "de": "Enharmonik", "it": "Enarmonia", "es": "Enarmonía", "ru": "Энгармонизм"
+    },
+    "slur": {
+      "zh_CN": "连线", "zh_TW": "圓滑線", "en": "Slur", "ja": "スラー", "ko": "이음줄",
+      "fr": "Liaison d'expression", "de": "Bindebogen", "it": "Legatura di portamento", "es": "Ligadura de expresión", "ru": "Лига"
+    },
+    "tie": {
+      "zh_CN": "延音线", "zh_TW": "連結線", "en": "Tie", "ja": "タイ", "ko": "붙임줄",
+      "fr": "Liaison de prolongation", "de": "Haltebogen", "it": "Legatura di valore", "es": "Ligadura de prolongación", "ru": "Залиговка"
+    },
+    "articulation": {
+      "zh_CN": "奏法", "zh_TW": "奏法", "en": "Articulation", "ja": "アーティキュレーション", "ko": "아티큘레이션",
+      "fr": "Articulation", "de": "Artikulation", "it": "Articolazione", "es": "Articulación", "ru": "Артикуляция"
+    },
+    "dynamics": {
+      "zh_CN": "力度", "zh_TW": "力度", "en": "Dynamics", "ja": "強弱記号", "ko": "셈여림",
+      "fr": "Nuances", "de": "Dynamik", "it": "Dinamica", "es": "Dinámica", "ru": "Динамика"
+    },
+    "fingering": {
+      "zh_CN": "指法", "zh_TW": "指法", "en": "Fingering", "ja": "運指", "ko": "운지법",
+      "fr": "Doigtés", "de": "Fingersatz", "it": "Diteggiatura", "es": "Digitación", "ru": "Аппликатура"
+    },
+    "urtext": {
+      "zh_CN": "原典版", "zh_TW": "原典版", "en": "Urtext", "ja": "原典版 (Urtext)", "ko": "원전판 (Urtext)",
+      "fr": "Urtext", "de": "Urtext", "it": "Urtext", "es": "Urtext", "ru": "Уртекст"
+    },
+    "errata": {
+      "zh_CN": "勘误表", "zh_TW": "勘誤表", "en": "Errata", "ja": "正誤表", "ko": "정오표",
+      "fr": "Errata", "de": "Errata", "it": "Errata corrige", "es": "Fe de erratas", "ru": "Список исправлений"
+    },
+    "jianpu": {
+      "zh_CN": "简谱", "zh_TW": "簡譜", "en": "Jianpu", "ja": "数字譜（簡譜）", "ko": "숫자보(간보)",
+      "fr": "Notation chiffrée (Jianpu)", "de": "Ziffernnotation (Jianpu)", "it": "Notazione numerica (Jianpu)", "es": "Notación cifrada (Jianpu)", "ru": "Цифровая нотация (Цзяньпу)"
+    },
+    "movable_do": {
+      "zh_CN": "首调", "zh_TW": "首調", "en": "Movable-do", "ja": "移動ド", "ko": "이동도",
+      "fr": "Do mobile", "de": "Relatives Do", "it": "Do mobile", "es": "Do móvil", "ru": "Релятивная сольмизация"
+    },
+    "fixed_do": {
+      "zh_CN": "固定调", "zh_TW": "固定調", "en": "Fixed-do", "ja": "固定ド", "ko": "고정도",
+      "fr": "Do fixe", "de": "Absolutes Do", "it": "Do fisso", "es": "Do fijo", "ru": "Абсолютная сольмизация"
+    },
+    "condense_winds": {
+      "zh_CN": "管乐并谱", "zh_TW": "管樂併譜", "en": "Condense Winds", "ja": "管楽器の段統合", "ko": "관악기 합보",
+      "fr": "Condenser les vents", "de": "Bläser zusammenfassen", "it": "Condensa i fiati", "es": "Condensar vientos", "ru": "Объединить духовые"
+    },
+    "explode_winds": {
+      "zh_CN": "并谱拆分", "zh_TW": "併譜拆分", "en": "Explode Staves", "ja": "統合パート分離", "ko": "합보 분리",
+      "fr": "Éclater les portées", "de": "Stimmen aufteilen", "it": "Separa i righi", "es": "Separar pentagramas", "ru": "Разделить партии"
+    },
+    "piano_reduction": {
+      "zh_CN": "钢琴缩谱", "zh_TW": "鋼琴縮譜", "en": "Piano Reduction", "ja": "ピアノリダクション", "ko": "피아노 축소보",
+      "fr": "Réduction pour piano", "de": "Klavierauszug", "it": "Riduzione per pianoforte", "es": "Reducción para piano", "ru": "Клавир (переложение)"
+    },
+    "saddle_booklet": {
+      "zh_CN": "骑马钉册子", "zh_TW": "騎馬釘冊子", "en": "Saddle-Stitch Booklet", "ja": "中綴じ製本", "ko": "중철 제본",
+      "fr": "Cahier piqûre à cheval", "de": "Rückstichheftung", "it": "Fascicolo a punto metallico", "es": "Cuadernillo grapado", "ru": "Брошюровка внакидку"
+    },
+    "click_track": {
+      "zh_CN": "节拍音轨", "zh_TW": "節拍音軌", "en": "Click Track", "ja": "クリックトラック", "ko": "클릭 트랙",
+      "fr": "Piste de clic", "de": "Klickspur", "it": "Traccia click", "es": "Pista de claqueta", "ru": "Клик-трек"
+    },
+    "soundfont": {
+      "zh_CN": "音色库", "zh_TW": "音色庫", "en": "SoundFont", "ja": "サウンドフォント", "ko": "사운드폰트",
+      "fr": "Banque de sons (SoundFont)", "de": "SoundFont-Bibliothek", "it": "Libreria SoundFont", "es": "Banco SoundFont", "ru": "Банк звуков SoundFont"
+    },
+    "palettes": {
+      "zh_CN": "符号面板", "zh_TW": "符號面板", "en": "Palettes", "ja": "パレット", "ko": "팔레트",
+      "fr": "Palettes", "de": "Paletten", "it": "Tavolozze", "es": "Paletas", "ru": "Палитры"
+    },
+    "mixer": {
+      "zh_CN": "混音", "zh_TW": "混音器", "en": "Mixer", "ja": "ミキサー", "ko": "믹서",
+      "fr": "Table de mixage", "de": "Mischpult", "it": "Mixer", "es": "Mezclador", "ru": "Микшер"
+    },
+    "undo": {
+      "zh_CN": "撤销", "zh_TW": "復原", "en": "Undo", "ja": "元に戻す", "ko": "실행 취소",
+      "fr": "Annuler", "de": "Rückgängig", "it": "Annulla", "es": "Deshacer", "ru": "Отменить"
+    },
+    "redo": {
+      "zh_CN": "重做", "zh_TW": "重做", "en": "Redo", "ja": "やり直す", "ko": "다시 실행",
+      "fr": "Rétablir", "de": "Wiederherstellen", "it": "Ripristina", "es": "Rehacer", "ru": "Повторить"
+    },
+    "omr": {
+      "zh_CN": "光学识谱 (OMR)", "zh_TW": "光學識譜 (OMR)", "en": "Optical Music Recognition (OMR)", "ja": "楽譜認識 (OMR)", "ko": "악보 인식 (OMR)",
+      "fr": "Reconnaissance optique (OMR)", "de": "Notenerkennung (OMR)", "it": "Riconoscimento ottico (OMR)", "es": "Reconocimiento óptico (OMR)", "ru": "Распознавание нот (OMR)"
+    }
+  }
+}

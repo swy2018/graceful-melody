@@ -1,0 +1,174 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Reproducible macOS (Apple Silicon arm64 / Universal2) .app & .dmg packager for
+# 丝竹雅韵 · Graceful Melody (Open-Source Studio, GNU GPL v3.0).
+#
+# Mirrors installer/build_installer_v2.py security & cleanliness guarantees:
+#   - Bundles native Qt6/MuseScore GracefulMelody.app + Rust symscore_rs + Python 3.12 runtime
+#   - Bundles official W3C MusicXML 4.0 XSD schemas (src/symscore/schema/*.xsd)
+#   - Enforces strict negative leak guards (ZERO private models, GGUF, cloud_training, custom_symbols)
+#   - Optional Apple Developer ID codesigning + notarytool notarization + stapling
+#   - Emits GracefulMelody-<VERSION>-macOS-<ARCH>.dmg + .sha256 receipt
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+
+VERSION="${GM_VERSION:-1.0.0-beta1}"
+ARCH="${GM_ARCH:-arm64}" # arm64 | x86_64 | universal
+NATIVE_APP="${GM_NATIVE_APP:-${REPO_ROOT}/../gm_v2_native/install_release/GracefulMelody.app}"
+PYTHON_HOME_SRC="${GM_PYTHON_HOME:-$(python3 -c 'import sys; print(sys.base_prefix)')}"
+VENV_SITE="${GM_VENV_SITE:-${REPO_ROOT}/.venv/lib/python3.12/site-packages}"
+RUST_BIN="${GM_RUST_BIN:-${REPO_ROOT}/rust_core/target/release/symscore_rs}"
+STAGE_ROOT="${REPO_ROOT}/installer/stage_macos"
+DIST_DIR="${REPO_ROOT}/dist"
+DMG_NAME="GracefulMelody-${VERSION}-macOS-${ARCH}.dmg"
+DMG_PATH="${DIST_DIR}/${DMG_NAME}"
+
+echo "==> [1/6] Preflight checks (version=${VERSION}, arch=${ARCH})..."
+[[ -d "${NATIVE_APP}" ]] || { echo "ERROR: Missing native app bundle: ${NATIVE_APP}" >&2; exit 1; }
+[[ -x "${RUST_BIN}" ]] || { echo "ERROR: Missing Rust release binary: ${RUST_BIN}" >&2; exit 1; }
+[[ -d "${VENV_SITE}" ]] || { echo "ERROR: Missing Python site-packages: ${VENV_SITE}" >&2; exit 1; }
+[[ -f "${REPO_ROOT}/src/symscore/schema/musicxml.xsd" ]] || { echo "ERROR: Missing bundled musicxml.xsd" >&2; exit 1; }
+
+echo "==> [2/6] Staging GracefulMelody.app into ${STAGE_ROOT}..."
+rm -rf "${STAGE_ROOT}"
+mkdir -p "${STAGE_ROOT}" "${DIST_DIR}"
+APP_DST="${STAGE_ROOT}/GracefulMelody.app"
+RES_DIR="${APP_DST}/Contents/Resources"
+ditto "${NATIVE_APP}" "${APP_DST}"
+
+echo "==> [3/6] Embedding Rust symscore_rs & Python 3.12 runtime + official MusicXML 4.0 XSD..."
+mkdir -p "${RES_DIR}/runtime/rust" "${RES_DIR}/runtime/python" "${RES_DIR}/runtime/app/src" "${RES_DIR}/runtime/app/knowledge" "${RES_DIR}/runtime/app/assets"
+cp -f "${RUST_BIN}" "${RES_DIR}/runtime/rust/symscore_rs"
+chmod +x "${RES_DIR}/runtime/rust/symscore_rs"
+
+# Copy portable Python runtime (excluding test suites, tcl/tk, caches)
+rsync -a \
+  --exclude='__pycache__' --exclude='*.pyc' --exclude='test' --exclude='idlelib' \
+  --exclude='tkinter' --exclude='turtledemo' --exclude='ensurepip' \
+  "${PYTHON_HOME_SRC}/" "${RES_DIR}/runtime/python/"
+
+SITE_DST="${RES_DIR}/runtime/python/lib/python3.12/site-packages"
+mkdir -p "${SITE_DST}"
+rsync -a \
+  --exclude='__pycache__' --exclude='*.pyc' --exclude='pytest*' --exclude='_pytest*' \
+  --exclude='hypothesis*' --exclude='ruff*' --exclude='pip*' --exclude='setuptools*' \
+  --exclude='wheel*' --exclude='matplotlib*' --exclude='scipy*' --exclude='sklearn*' \
+  --exclude='music21/corpus' \
+  "${VENV_SITE}/" "${SITE_DST}/"
+
+# Copy symscore backend (including src/symscore/schema/*.xsd and knowledge/i18n/*!)
+rsync -a --exclude='__pycache__' --exclude='*.pyc' \
+  "${REPO_ROOT}/src/symscore/" "${RES_DIR}/runtime/app/src/symscore/"
+cp -f "${REPO_ROOT}/pyproject.toml" "${RES_DIR}/runtime/app/pyproject.toml"
+cp -f "${REPO_ROOT}/knowledge/orchestral_theory.json" "${RES_DIR}/runtime/app/knowledge/"
+if [[ -d "${REPO_ROOT}/knowledge/i18n" ]]; then
+  mkdir -p "${RES_DIR}/runtime/app/knowledge/i18n"
+  rsync -a "${REPO_ROOT}/knowledge/i18n/" "${RES_DIR}/runtime/app/knowledge/i18n/"
+fi
+mkdir -p "${RES_DIR}/assets"
+[[ -f "${REPO_ROOT}/assets/brand/app_logo.png" ]] && cp -f "${REPO_ROOT}/assets/brand/app_logo.png" "${RES_DIR}/assets/"
+for f in demo_canon.musicxml demo_canon.mscz; do
+  if [[ -f "${REPO_ROOT}/assets/${f}" ]]; then
+    cp -f "${REPO_ROOT}/assets/${f}" "${RES_DIR}/runtime/app/assets/"
+    cp -f "${REPO_ROOT}/assets/${f}" "${RES_DIR}/assets/"
+  fi
+done
+
+echo "==> [4/6] Running strict negative leak guards & isolated health checks..."
+for forbidden in "${RES_DIR}/models" "${RES_DIR}/runtime/app/models" "${RES_DIR}/runtime/app/cloud_training" "${RES_DIR}/runtime/app/knowledge/custom_symbols.json"; do
+  if [[ -e "${forbidden}" ]]; then
+    echo "ERROR: Forbidden private artifact found in macOS staging: ${forbidden}" >&2
+    exit 1
+  fi
+done
+if find "${APP_DST}" -type f \( -iname '*.gguf' -o -iname '*tier4*' -o -iname '*local_real*' -o -iname 'custom_symbols.json' \) | grep -q .; then
+  echo "ERROR: Forbidden private model/symbol file found inside staged .app!" >&2
+  exit 1
+fi
+[[ -f "${RES_DIR}/runtime/app/src/symscore/schema/musicxml.xsd" ]] || { echo "ERROR: Missing staged musicxml.xsd" >&2; exit 1; }
+[[ -f "${RES_DIR}/runtime/app/knowledge/i18n/ui_strings.json" ]] || { echo "ERROR: Missing staged knowledge/i18n/ui_strings.json" >&2; exit 1; }
+[[ -d "${APP_DST}/Contents/Frameworks/QtCore.framework" ]] || { echo "ERROR: Missing QtCore.framework (did macdeployqt run?)" >&2; exit 1; }
+[[ -f "${RES_DIR}/locale/musescore_zh_CN.qm" ]] || { echo "ERROR: Missing MuseScore locale/musescore_zh_CN.qm inside GracefulMelody.app" >&2; exit 1; }
+find "${RES_DIR}/sound" -maxdepth 2 -name '*.sf3' | grep -q . || { echo "ERROR: Missing bundled SoundFont (.sf3) inside GracefulMelody.app/Contents/Resources/sound" >&2; exit 1; }
+
+"${RES_DIR}/runtime/rust/symscore_rs" health | grep -q '"ready"'
+
+sign_macho_tree() {
+  local ident="$1"
+  shift
+  local sign_flags=("$@")
+  # Sign loose Mach-O executables/libraries inside runtime/, PlugIns/, and top-level Frameworks/*.dylib
+  # (never sign raw inner binaries inside *.framework bundles without signing the outer .framework bundle!)
+  while IFS= read -r -d '' f; do
+    if file -b "${f}" | grep -q "Mach-O"; then
+      codesign --force ${sign_flags[@]+"${sign_flags[@]}"} --sign "${ident}" "${f}"
+    fi
+  done < <(find "${RES_DIR}/runtime" "${APP_DST}/Contents/PlugIns" -type f \( -name '*.dylib' -o -name '*.so' -o -perm -111 \) -print0 2>/dev/null)
+
+  while IFS= read -r -d '' dylib; do
+    if file -b "${dylib}" | grep -q "Mach-O"; then
+      codesign --force ${sign_flags[@]+"${sign_flags[@]}"} --sign "${ident}" "${dylib}"
+    fi
+  done < <(find "${APP_DST}/Contents/Frameworks" -maxdepth 1 -type f -name '*.dylib' -print0 2>/dev/null)
+
+  # Sign every .framework bundle cleanly from inside-out
+  while IFS= read -r -d '' fw; do
+    codesign --force ${sign_flags[@]+"${sign_flags[@]}"} --sign "${ident}" "${fw}"
+  done < <(find "${APP_DST}/Contents/Frameworks" -maxdepth 1 -type d -name '*.framework' -print0 2>/dev/null)
+}
+
+APP_ENTITLEMENTS="${GM_ENTITLEMENTS:-}"
+APPEX_ENTITLEMENTS="${GM_APPEX_ENTITLEMENTS:-}"
+if [[ -n "${APPLE_CODESIGN_IDENTITY:-}" ]]; then
+  echo "==> [5/6] Codesigning GracefulMelody.app inside-out with Hardened Runtime (${APPLE_CODESIGN_IDENTITY})..."
+  sign_macho_tree "${APPLE_CODESIGN_IDENTITY}" --options runtime --timestamp
+  APPEX_PATH="${APP_DST}/Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex"
+  if [[ -d "${APPEX_PATH}" ]]; then
+    if [[ -n "${APPEX_ENTITLEMENTS}" && -f "${APPEX_ENTITLEMENTS}" ]]; then
+      codesign --force --options runtime --timestamp --entitlements "${APPEX_ENTITLEMENTS}" --sign "${APPLE_CODESIGN_IDENTITY}" "${APPEX_PATH}"
+    else
+      codesign --force --options runtime --timestamp --sign "${APPLE_CODESIGN_IDENTITY}" "${APPEX_PATH}"
+    fi
+  fi
+  if [[ -n "${APP_ENTITLEMENTS}" && -f "${APP_ENTITLEMENTS}" ]]; then
+    codesign --force --options runtime --timestamp --entitlements "${APP_ENTITLEMENTS}" --sign "${APPLE_CODESIGN_IDENTITY}" "${APP_DST}"
+  else
+    codesign --force --options runtime --timestamp --sign "${APPLE_CODESIGN_IDENTITY}" "${APP_DST}"
+  fi
+  codesign --verify --deep --strict --verbose=2 "${APP_DST}"
+else
+  echo "==> [5/6] APPLE_CODESIGN_IDENTITY not set — applying inside-out ad-hoc signature..."
+  sign_macho_tree -
+  APPEX_PATH="${APP_DST}/Contents/PlugIns/MuseScoreQuickLookPreviewExtension.appex"
+  if [[ -d "${APPEX_PATH}" ]]; then
+    codesign --force --sign - "${APPEX_PATH}"
+  fi
+  codesign --force --sign - "${APP_DST}"
+  codesign --verify --deep --strict "${APP_DST}"
+fi
+
+echo "==> [6/6] Building compressed APFS/UDZO disk image: ${DMG_PATH}..."
+DMG_SRC="${STAGE_ROOT}/dmg_root"
+rm -rf "${DMG_SRC}"
+mkdir -p "${DMG_SRC}"
+ditto "${APP_DST}" "${DMG_SRC}/GracefulMelody.app"
+ln -s /Applications "${DMG_SRC}/Applications"
+
+rm -f "${DMG_PATH}" "${DMG_PATH}.sha256"
+hdiutil create -volname "Graceful Melody ${VERSION}" -srcfolder "${DMG_SRC}" -ov -format UDZO -imagekey zlib-level=9 "${DMG_PATH}"
+
+if [[ -n "${APPLE_CODESIGN_IDENTITY:-}" ]]; then
+  codesign --force --timestamp --sign "${APPLE_CODESIGN_IDENTITY}" "${DMG_PATH}"
+fi
+if [[ -n "${APPLE_NOTARY_PROFILE:-}" ]]; then
+  echo "==> Submitting ${DMG_NAME} for Apple notarization (profile=${APPLE_NOTARY_PROFILE})..."
+  xcrun notarytool submit "${DMG_PATH}" --keychain-profile "${APPLE_NOTARY_PROFILE}" --wait
+  xcrun stapler staple "${DMG_PATH}"
+fi
+
+(cd "${DIST_DIR}" && shasum -a 256 "${DMG_NAME}" > "${DMG_NAME}.sha256")
+echo "DONE: ${DMG_PATH}"
+cat "${DMG_PATH}.sha256"
