@@ -51,6 +51,39 @@ SKIP_SITE_PREFIXES = (
 )
 
 
+FLUID_SF3_NAME = "FluidR3Mono_GM.sf3"
+FLUID_SF3_SHA256 = "2aacd036d7058d40a371846ef2f5dc5f130d648ab3837fe2626591ba49a71254"
+FLUID_SF3_URL = "https://github.com/musescore/MuseScore/raw/v3.6.2/share/sound/FluidR3Mono_GM.sf3"
+
+
+def _ensure_bundled_fluid_soundfont() -> Path:
+    """Locate or fetch verified official FluidR3Mono_GM.sf3 (~22.6 MB) for built-in bundling."""
+    import urllib.request
+
+    candidates: list[Path] = []
+    local_app = os.environ.get("LOCALAPPDATA", "").strip()
+    if local_app:
+        candidates.append(Path(local_app) / "GracefulMelody" / "UserData" / "soundfonts" / FLUID_SF3_NAME)
+    candidates.append(PROJECT_ROOT / "dist_extensions" / FLUID_SF3_NAME)
+    candidates.append(NATIVE_INSTALL / "sound" / FLUID_SF3_NAME)
+
+    for cand in candidates:
+        if cand.is_file() and hashlib.sha256(cand.read_bytes()).hexdigest() == FLUID_SF3_SHA256:
+            return cand
+
+    cache_dst = PROJECT_ROOT / "dist_extensions" / FLUID_SF3_NAME
+    cache_dst.parent.mkdir(parents=True, exist_ok=True)
+    print(f"  Downloading verified {FLUID_SF3_NAME} from official MuseScore v3.6.2...")
+    req = urllib.request.Request(FLUID_SF3_URL, headers={"User-Agent": "GracefulMelody/1.0.0-beta2"})
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        data = resp.read()
+    got = hashlib.sha256(data).hexdigest()
+    if got != FLUID_SF3_SHA256:
+        raise RuntimeError(f"{FLUID_SF3_NAME} SHA-256 mismatch: expected {FLUID_SF3_SHA256}, got {got}")
+    cache_dst.write_bytes(data)
+    return cache_dst
+
+
 def _find_base_python() -> Path:
     cfg = PROJECT_ROOT / ".venv" / "pyvenv.cfg"
     for line in cfg.read_text(encoding="utf-8").splitlines():
@@ -162,7 +195,7 @@ def verify_staged() -> None:
 
     # Test native GracefulMelody.exe CLI version / conversion without GUI
     v_chk = subprocess.run([str(exe), "--version"], capture_output=True, text=True, timeout=20)
-    if v_chk.returncode or "1.0.0-beta1" not in (v_chk.stdout + v_chk.stderr):
+    if v_chk.returncode or "1.0.0-beta2" not in (v_chk.stdout + v_chk.stderr):
         raise RuntimeError("Unexpected native version")
     print("  Native binary --version rc=", v_chk.returncode, v_chk.stdout.strip() or v_chk.stderr.strip())
 
@@ -216,8 +249,10 @@ def verify_staged() -> None:
         _check_native_engines(status["engines"])
         print("  Sidecar health: V2_SIDECAR_OK", status["import_ms"], "ms")
 
+    if not (STAGE_DIR / "sound" / FLUID_SF3_NAME).is_file():
+        raise RuntimeError(f"Missing built-in {FLUID_SF3_NAME} in staged sound/ directory")
     total_mb = sum(f.stat().st_size for f in STAGE_DIR.rglob("*") if f.is_file()) / (1024**2)
-    print(f"Staged lightweight v1.0.0-beta1 bundle verified cleanly: {total_mb:.1f} MB uncompressed -> {STAGE_DIR}")
+    print(f"Staged lightweight v1.0.0-beta2 bundle verified cleanly: {total_mb:.1f} MB uncompressed -> {STAGE_DIR}")
 
 
 def stage_bundle() -> None:
@@ -256,6 +291,11 @@ def stage_bundle() -> None:
         dst_dll = STAGE_DIR / "bin" / dll
         if src_dll.is_file() and not dst_dll.is_file():
             shutil.copy2(src_dll, dst_dll)
+
+    # Bundle verified FluidR3Mono_GM.sf3 alongside MS Basic.sf3 so both are auto-loaded in Mixer out of the box!
+    fluid_src = _ensure_bundled_fluid_soundfont()
+    (STAGE_DIR / "sound").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(fluid_src, STAGE_DIR / "sound" / FLUID_SF3_NAME)
 
     # Ensure verified zh_CN / zh_TW / en locales + languages.json + qt_zh_CN.qm + demo score are installed!
     print("[2/6] Staging verified Chinese & English Qt/MuseScore locales + demo score...")
@@ -407,14 +447,14 @@ def compile_installer() -> Path:
         _ensure_utf8_bom(txt)
 
     DIST_DIR.mkdir(parents=True, exist_ok=True)
-    print("Compiling Graceful Melody v1.0.0-beta1 lightweight commercial Inno Setup installer...")
+    print("Compiling Graceful Melody v1.0.0-beta2 lightweight commercial Inno Setup installer...")
     res = subprocess.run([str(ISCC_EXE), str(ISS_PATH)], capture_output=True, text=True)
     if res.returncode != 0:
         print(res.stdout)
         print(res.stderr, file=sys.stderr)
         raise RuntimeError(f"ISCC failed with code {res.returncode}")
 
-    installer_exe = DIST_DIR / "GracefulMelody-1.0.0-beta1-Setup-x64.exe"
+    installer_exe = DIST_DIR / "GracefulMelody-1.0.0-beta2-Setup-x64.exe"
     if not installer_exe.is_file():
         raise RuntimeError("Installer exe was not produced")
 

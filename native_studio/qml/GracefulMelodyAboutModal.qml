@@ -21,7 +21,7 @@ Rectangle {
     onVisibleChanged: {
         if (visible) {
             forceActiveFocus()
-            if (!gm.checkingUpdate && gm.updateInfo.latestVersion === undefined && gm.updateInfo.error === undefined) {
+            if (!gm.checkingUpdate && gm.updateInfo.latestVersion === undefined && gm.updateInfo.error === undefined && gm.updateInfo.noReleaseInChannel !== true) {
                 gm.checkForUpdates(root.updateChannel)
             }
         }
@@ -35,7 +35,8 @@ Rectangle {
     }
 
     objectName: "aboutOverlay"
-    readonly property string updateChannel: gm.updateInfo.channel || "stable"
+    readonly property bool isPrereleaseBuild: String(gm.appVersion || "").indexOf("-") >= 0
+    readonly property string updateChannel: gm.updateInfo.channel || (isPrereleaseBuild ? "beta" : "stable")
     readonly property bool canCheck: !gm.checkingUpdate && !gm.downloadingUpdate
 
     readonly property string lang: gm.langCode || (gm.isZhLang ? "zh_CN" : "en")
@@ -72,9 +73,10 @@ Rectangle {
 
     Rectangle {
         anchors.centerIn: parent
-        width: Math.min(parent.width - 80, 640)
-        implicitHeight: aboutBox.implicitHeight + 40
+        width: Math.min(parent.width - 64, 680)
+        implicitHeight: aboutBox.implicitHeight + 44
         radius: 12
+        clip: true
         color: root.cardBg
         border.width: 1
         border.color: root.lineCol
@@ -85,7 +87,9 @@ Rectangle {
 
         ColumnLayout {
             id: aboutBox
-            anchors.fill: parent
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
             anchors.margins: 22
             spacing: 14
 
@@ -94,7 +98,8 @@ Rectangle {
                 spacing: 14
 
                 Rectangle {
-                    width: 68; height: 68; radius: 12
+                    Layout.preferredWidth: 68; Layout.preferredHeight: 68; Layout.alignment: Qt.AlignTop
+                    radius: 12
                     color: "#FAF6EE"
                     border.width: 1; border.color: root.lineCol
                     Image {
@@ -107,18 +112,25 @@ Rectangle {
 
                 ColumnLayout {
                     Layout.fillWidth: true
+                    Layout.minimumWidth: 0
                     spacing: 4
                     Text {
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
                         text: "丝竹雅韵 · Graceful Melody"
                         font.family: root.uiFont; font.pixelSize: 20; font.bold: true
                         color: root.textPrimary
                     }
                     Text {
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
                         text: root.tr("苏晚颜软件工作室出品 · Wanyan Su  ·  灵感源自《燕云十六声》丝竹雅韵", "Produced by Wanyan Su Software Studio (Wanyan Su)  ·  Inspired by Where Winds Meet")
                         font.family: root.uiFont; font.pixelSize: 13
                         color: root.textSecondary
                     }
                     Text {
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
                         text: "v" + gm.appVersion + (root.tr("  |  单进程 C++20/Qt6 原生融合版 (MuseScore 4.7.8 核心 + Rust + 离线 OMR)", "  |  Single-Process Native C++20/Qt6 Fusion"))
                         font.family: root.uiFont; font.pixelSize: 12; font.bold: true
                         color: root.accentCol
@@ -126,7 +138,8 @@ Rectangle {
                 }
 
                 Rectangle {
-                    implicitWidth: 32; height: 32; radius: 16
+                    Layout.preferredWidth: 32; Layout.preferredHeight: 32; Layout.alignment: Qt.AlignTop
+                    radius: 16
                     color: root.chipBg
                     Text { anchors.centerIn: parent; text: "✕"; font.pixelSize: 14; color: root.textPrimary }
                     MouseArea { objectName: "aboutX"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: gm.showAboutModal = false }
@@ -136,6 +149,7 @@ Rectangle {
             // GitHub Releases Updater Box
             Rectangle {
                 Layout.fillWidth: true
+                Layout.minimumWidth: 0
                 implicitHeight: updBox.implicitHeight + 24
                 radius: 8
                 color: root.fieldBg
@@ -143,7 +157,9 @@ Rectangle {
 
                 ColumnLayout {
                     id: updBox
-                    anchors.fill: parent
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
                     anchors.margins: 12
                     spacing: 10
 
@@ -153,16 +169,19 @@ Rectangle {
 
                         Text {
                             Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            elide: Text.ElideRight
                             text: root.tr("官方发行通道更新 (GitHub Releases)", "Official Releases Updater")
                             font.family: root.uiFont; font.pixelSize: 14; font.bold: true
                             color: root.textPrimary
                         }
 
                         Rectangle {
-                            implicitWidth: 64; height: 28; radius: 5
+                            Layout.preferredWidth: Math.max(64, chStableTxt.implicitWidth + 16); height: 28; radius: 5
                             opacity: root.canCheck ? 1 : 0.55
                             color: root.updateChannel === "stable" ? root.accentCol : root.chipBg
                             Text {
+                                id: chStableTxt
                                 anchors.centerIn: parent
                                 text: root.tr("正式版", "Stable")
                                 font.family: root.uiFont; font.pixelSize: 12
@@ -178,10 +197,11 @@ Rectangle {
                         }
 
                         Rectangle {
-                            implicitWidth: 64; height: 28; radius: 5
+                            Layout.preferredWidth: Math.max(64, chBetaTxt.implicitWidth + 16); height: 28; radius: 5
                             opacity: root.canCheck ? 1 : 0.55
                             color: root.updateChannel === "beta" ? root.accentCol : root.chipBg
                             Text {
+                                id: chBetaTxt
                                 anchors.centerIn: parent
                                 text: root.tr("测试版", "Beta")
                                 font.family: root.uiFont; font.pixelSize: 12
@@ -197,10 +217,11 @@ Rectangle {
                         }
 
                         Rectangle {
-                            implicitWidth: 88; height: 28; radius: 5
+                            Layout.preferredWidth: Math.max(88, chkUpdTxt.implicitWidth + 18); height: 28; radius: 5
                             opacity: root.canCheck ? 1 : 0.55
                             color: root.chipBg; border.width: 1; border.color: root.accentCol
                             Text {
+                                id: chkUpdTxt
                                 anchors.centerIn: parent
                                 text: gm.checkingUpdate ? "…" : (root.tr("检查更新", "Check"))
                                 font.family: root.uiFont; font.pixelSize: 12; font.bold: true
@@ -211,12 +232,17 @@ Rectangle {
                     }
 
                     Text {
-                        visible: gm.updateInfo.latestVersion !== undefined || gm.updateInfo.error !== undefined
+                        visible: gm.updateInfo.latestVersion !== undefined || gm.updateInfo.error !== undefined || gm.updateInfo.noReleaseInChannel === true
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                         text: {
                             if (gm.updateInfo.error) {
                                 return (root.tr("检查更新失败：", "Error: ")) + gm.updateInfo.error
+                            }
+                            if (gm.updateInfo.noReleaseInChannel === true) {
+                                return root.updateChannel === "stable"
+                                    ? root.tr("暂无正式版发布，可切换「测试版」获取公开测试更新", "No stable release yet — switch to Beta for preview updates")
+                                    : root.tr("此频道暂无已发布的版本", "No releases published in this channel yet")
                             }
                             if (gm.updateInfo.localAhead)
                                 return (root.tr("本机版本高于此频道最新版本 ", "Local version is newer than the latest release ")) + gm.updateInfo.latestVersion

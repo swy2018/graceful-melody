@@ -15,7 +15,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
-VERSION="${GM_VERSION:-1.0.0-beta1}"
+VERSION="${GM_VERSION:-1.0.0-beta2}"
 ARCH="${GM_ARCH:-arm64}" # arm64 | x86_64 | universal
 NATIVE_APP="${GM_NATIVE_APP:-${REPO_ROOT}/../gm_v2_native/install_release/GracefulMelody.app}"
 PYTHON_HOME_SRC="${GM_PYTHON_HOME:-$(python3 -c 'import sys; print(sys.base_prefix)')}"
@@ -77,6 +77,20 @@ for f in demo_canon.musicxml demo_canon.mscz; do
   fi
 done
 
+# Bundle verified FluidR3Mono_GM.sf3 alongside MS Basic.sf3 so both are auto-loaded in Mixer out of the box
+FLUID_SF3_DST="${RES_DIR}/sound/FluidR3Mono_GM.sf3"
+FLUID_SF3_SHA="2aacd036d7058d40a371846ef2f5dc5f130d648ab3837fe2626591ba49a71254"
+mkdir -p "${RES_DIR}/sound"
+if [[ ! -f "${FLUID_SF3_DST}" ]] || [[ "$(shasum -a 256 "${FLUID_SF3_DST}" | awk '{print $1}')" != "${FLUID_SF3_SHA}" ]]; then
+  echo "  Downloading verified FluidR3Mono_GM.sf3 from official MuseScore v3.6.2..."
+  curl -fsSL "https://github.com/musescore/MuseScore/raw/v3.6.2/share/sound/FluidR3Mono_GM.sf3" -o "${FLUID_SF3_DST}"
+  GOT_SHA="$(shasum -a 256 "${FLUID_SF3_DST}" | awk '{print $1}')"
+  if [[ "${GOT_SHA}" != "${FLUID_SF3_SHA}" ]]; then
+    echo "ERROR: FluidR3Mono_GM.sf3 SHA-256 mismatch: expected ${FLUID_SF3_SHA}, got ${GOT_SHA}" >&2
+    exit 1
+  fi
+fi
+
 echo "==> [4/6] Running strict negative leak guards & isolated health checks..."
 for forbidden in "${RES_DIR}/models" "${RES_DIR}/runtime/app/models" "${RES_DIR}/runtime/app/cloud_training" "${RES_DIR}/runtime/app/knowledge/custom_symbols.json"; do
   if [[ -e "${forbidden}" ]]; then
@@ -92,7 +106,8 @@ fi
 [[ -f "${RES_DIR}/runtime/app/knowledge/i18n/ui_strings.json" ]] || { echo "ERROR: Missing staged knowledge/i18n/ui_strings.json" >&2; exit 1; }
 [[ -d "${APP_DST}/Contents/Frameworks/QtCore.framework" ]] || { echo "ERROR: Missing QtCore.framework (did macdeployqt run?)" >&2; exit 1; }
 [[ -f "${RES_DIR}/locale/musescore_zh_CN.qm" ]] || { echo "ERROR: Missing MuseScore locale/musescore_zh_CN.qm inside GracefulMelody.app" >&2; exit 1; }
-find "${RES_DIR}/sound" -maxdepth 2 -name '*.sf3' | grep -q . || { echo "ERROR: Missing bundled SoundFont (.sf3) inside GracefulMelody.app/Contents/Resources/sound" >&2; exit 1; }
+[[ -f "${RES_DIR}/sound/MS Basic.sf3" ]] || { echo "ERROR: Missing built-in MS Basic.sf3 inside GracefulMelody.app/Contents/Resources/sound" >&2; exit 1; }
+[[ -f "${RES_DIR}/sound/FluidR3Mono_GM.sf3" ]] || { echo "ERROR: Missing built-in FluidR3Mono_GM.sf3 inside GracefulMelody.app/Contents/Resources/sound" >&2; exit 1; }
 
 "${RES_DIR}/runtime/rust/symscore_rs" health | grep -q '"ready"'
 

@@ -273,7 +273,7 @@ public:
     QString langShortLabel() const;
     QVariantList availableLanguages() const;
     QString uiFontFamily() const;
-    QString appVersion() const { return QStringLiteral("1.0.0-beta1"); }
+    QString appVersion() const { return QStringLiteral("1.0.0-beta2"); }
     bool isPlaying() const;
     bool isNoteInput() const { return m_isNoteInput; }
     bool scoreModified() const { return m_scoreModified; }
@@ -565,6 +565,7 @@ public:
 
     // Modular In-App Extension & Model Center (Zero-PyTorch Tier 3 GGUF, Audiveris, Orchestral SF2)
     Q_INVOKABLE void refreshExtensionPacks();
+    Q_INVOKABLE void openSoundFontsFolder();
     Q_INVOKABLE void refreshOmrProviderStatus();
     Q_INVOKABLE void warmupOmrProvider();
     Q_INVOKABLE void activateOmrLicense(const QString& endpoint, const QString& licenseKey);

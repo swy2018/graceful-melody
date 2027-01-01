@@ -264,7 +264,14 @@ Rectangle {
                                     implicitWidth: okLbl.implicitWidth + 12; height: 20; radius: 10
                                     color: root.dark ? "#1E4A35" : "#E3F5EC"
                                     border.width: 1; border.color: root.dark ? "#358A60" : "#8ED3B0"
-                                    Text { id: okLbl; anchors.centerIn: parent; text: root.tr("✓ 已就绪", "✓ Ready"); font.family: root.uiFont; font.pixelSize: 11; font.bold: true; color: root.dark ? "#6EE7AA" : "#156E42" }
+                                    Text {
+                                        id: okLbl; anchors.centerIn: parent
+                                        text: pkCard.modelData.bundled === true
+                                              ? root.tr("✓ 已内置", "✓ Built-in")
+                                              : root.tr("✓ 已就绪", "✓ Ready")
+                                        font.family: root.uiFont; font.pixelSize: 11; font.bold: true
+                                        color: root.dark ? "#6EE7AA" : "#156E42"
+                                    }
                                 }
                             }
 
@@ -326,10 +333,16 @@ Rectangle {
                 Layout.fillWidth: true
                 spacing: 8
                 Rectangle {
-                    implicitWidth: 104; height: 32; radius: 6
+                    implicitWidth: Math.max(104, refExtTxt.implicitWidth + 20); height: 32; radius: 6
                     color: root.chipBg; border.width: 1; border.color: root.lineCol
-                    Text { anchors.centerIn: parent; text: root.tr("刷新状态", "Refresh"); font.family: root.uiFont; font.pixelSize: 13; color: root.textPrimary }
+                    Text { id: refExtTxt; anchors.centerIn: parent; text: root.tr("刷新状态", "Refresh"); font.family: root.uiFont; font.pixelSize: 13; color: root.textPrimary }
                     MouseArea { objectName: "refreshExtensions"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: gm.refreshExtensionPacks() }
+                }
+                Rectangle {
+                    implicitWidth: Math.max(128, sfDirTxt.implicitWidth + 20); height: 32; radius: 6
+                    color: root.chipBg; border.width: 1; border.color: root.lineCol
+                    Text { id: sfDirTxt; anchors.centerIn: parent; text: root.tr("打开音色库目录", "SoundFonts Folder"); font.family: root.uiFont; font.pixelSize: 13; color: root.textPrimary }
+                    MouseArea { objectName: "openSoundFontsFolderBtn"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: gm.openSoundFontsFolder() }
                 }
                 Item { Layout.fillWidth: true }
                 Rectangle {

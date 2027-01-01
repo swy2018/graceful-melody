@@ -10,7 +10,7 @@ on:
       version:
         description: "Release version string (e.g. 1.0.0)"
         required: true
-        default: "1.0.0-beta1"
+        default: "1.0.0-beta2"
       musescore_ref:
         description: "Upstream MuseScore git tag/ref matching local Windows build"
         required: true
@@ -29,7 +29,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 90
     env:
-      GM_VERSION: ${{ inputs.version || '1.0.0-beta1' }}
+      GM_VERSION: ${{ inputs.version || '1.0.0-beta2' }}
       GM_MUSESCORE_REF: ${{ inputs.musescore_ref || 'v4.7.8' }}
       GM_ARCH: arm64
       MACOSX_DEPLOYMENT_TARGET: "12.0"
@@ -93,6 +93,7 @@ jobs:
           MUSESCORE_BUILD_NUMBER="${GITHUB_RUN_NUMBER:-1}" \
           MUSESCORE_REVISION="$(git rev-parse --short=7 HEAD)" \
           MUSESCORE_BUILD_CRASHPAD_CLIENT="OFF" \
+          MUSESCORE_BUILD_VST_MODULE="ON" \
           MUSESCORE_RUN_LRELEASE="ON" \
           MUSESCORE_DOWNLOAD_SOUNDFONT="ON" \
           MUSESCORE_BUILD_UNIT_TESTS="OFF" \

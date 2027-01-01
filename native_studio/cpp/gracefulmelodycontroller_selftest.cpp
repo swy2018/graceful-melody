@@ -1444,14 +1444,20 @@ void GracefulMelodyController::runNativeSelfTest(const QString& outDir)
             checks["save_first"] = click("downloadUpdate") && waitFor("error") && text().contains("保存") && !m_downloadingUpdate;
             checks["undo"] = click("aboutClose") && click("uMa") && !m_scoreModified;
             checks["return"] = click("openAbout") && click("downloadUpdate") && waitFor("downloading");
-            auto* beta = itemByName("channel_beta");
-            report["channelDisabled"] = beta && !beta->property("enabled").toBool();
-            report["parentEnabled"] = beta && beta->isEnabled();
+            const QString defaultCh = appVersion().contains(QLatin1Char('-'))
+                ? QStringLiteral("beta")
+                : QStringLiteral("stable");
+            const QString otherBtnName = (defaultCh == QStringLiteral("beta"))
+                ? QStringLiteral("channel_stable")
+                : QStringLiteral("channel_beta");
+            auto* otherChBtn = itemByName(otherBtnName);
+            report["channelDisabled"] = otherChBtn && !otherChBtn->property("enabled").toBool();
+            report["parentEnabled"] = otherChBtn && otherChBtn->isEnabled();
             report["hidden"] = !itemByName("downloadUpdate");
             grabPng("busy.png");
-            report["clickWhileBusy"] = clickItem(beta);
-            checks["busy"] = beta && report["channelDisabled"].toBool() && report["hidden"].toBool()
-                             && m_downloadingUpdate && !m_checkingUpdate && m_updateInfo.value("channel").toString() == "stable";
+            report["clickWhileBusy"] = clickItem(otherChBtn);
+            checks["busy"] = otherChBtn && report["channelDisabled"].toBool() && report["hidden"].toBool()
+                             && m_downloadingUpdate && !m_checkingUpdate && m_updateInfo.value("channel").toString() == defaultCh;
             checks["cancel"] = click("cancelUpdate") && waitFor("cancelled") && !m_downloadingUpdate;
             checks["verify"] = click("downloadUpdate") && waitFor("verifying") && text().contains("SHA-256");
             checks["cancel_verify"] = click("cancelUpdate") && waitFor("cancelled") && !m_downloadingUpdate;
@@ -1486,7 +1492,8 @@ void GracefulMelodyController::runNativeSelfTest(const QString& outDir)
             report["reply_" + channel] = QJsonObject::fromVariantMap(m_updateInfo);
             return !m_checkingUpdate && m_updateInfo.value("channel").toString() == channel
                 && (!m_updateInfo.value("latestVersion").toString().isEmpty()
-                    || !m_updateInfo.value("error").toString().isEmpty());
+                    || !m_updateInfo.value("error").toString().isEmpty()
+                    || m_updateInfo.value("noReleaseInChannel").toBool());
         };
         checks["extensions"] = click("openExtensions") && m_showExtensionsModal;
         const QString path = userDataRoot() + "/soundfonts/FluidR3Mono_GM.sf3";
@@ -1510,10 +1517,17 @@ void GracefulMelodyController::runNativeSelfTest(const QString& outDir)
         checks["extensions_x"] = click("openExtensions") && m_showExtensionsModal
             && click("extensionsX") && !m_showExtensionsModal;
         checks["about"] = click("openAbout") && m_showAboutModal;
-        checks["stable"] = waitChannel("stable");
-        checks["beta"] = click("channel_beta") && waitChannel("beta");
-        checks["switch_back"] = click("channel_stable") && waitChannel("stable");
-        checks["check"] = click("checkUpdate") && waitChannel("stable");
+        const bool isPre = appVersion().contains(QLatin1Char('-'));
+        if (isPre) {
+            checks["beta"] = waitChannel("beta");
+            checks["stable"] = click("channel_stable") && waitChannel("stable");
+            checks["switch_back"] = click("channel_beta") && waitChannel("beta");
+        } else {
+            checks["stable"] = waitChannel("stable");
+            checks["beta"] = click("channel_beta") && waitChannel("beta");
+            checks["switch_back"] = click("channel_stable") && waitChannel("stable");
+        }
+        checks["check"] = click("checkUpdate") && waitChannel(isPre ? QStringLiteral("beta") : QStringLiteral("stable"));
         checks["diagnostics"] = click("exportSummary") && !m_lastDiagnosticsNotice.isEmpty();
         checks["snapshot"] = grabPng("about.png");
         auto* summary = itemByName("workspaceMessage");

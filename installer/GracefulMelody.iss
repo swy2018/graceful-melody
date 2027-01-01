@@ -4,7 +4,7 @@
 
 #define MyAppName "Graceful Melody"
 #define MyAppDisplayNameZh "丝竹雅韵 (Graceful Melody)"
-#define MyAppVersion "1.0.0-beta1"
+#define MyAppVersion "1.0.0-beta2"
 #define MyAppPublisher "Wanyan Su"
 #define MyAppURL "https://swy2018.github.io/graceful-melody-site/"
 #define MyAppExeRel "bin\GracefulMelody.exe"
@@ -22,12 +22,12 @@ AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL=https://afdian.com/a/swy2026
-AppUpdatesURL=https://github.com/swy2018/graceful-melody-site/releases
-VersionInfoVersion=0.9.99.12
+AppUpdatesURL=https://github.com/swy2018/graceful-melody/releases
+VersionInfoVersion=0.9.99.13
 VersionInfoTextVersion={#MyAppVersion}
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoProductName={#MyAppName}
-VersionInfoProductVersion=0.9.99.12
+VersionInfoProductVersion=0.9.99.13
 VersionInfoProductTextVersion={#MyAppVersion}
 VersionInfoDescription={#MyAppName} Native Studio Installer (x64)
 VersionInfoCopyright=Copyright (C) 2026 Wanyan Su — 苏晚颜软件工作室出品 (GNU GPL v3.0)
@@ -40,7 +40,7 @@ PrivilegesRequiredOverridesAllowed=dialog
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\dist
-OutputBaseFilename=GracefulMelody-1.0.0-beta1-Setup-x64
+OutputBaseFilename=GracefulMelody-1.0.0-beta2-Setup-x64
 SetupIconFile=assets\app_icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeRel}
 UninstallDisplayName={#MyAppDisplayNameZh}

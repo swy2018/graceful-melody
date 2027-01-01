@@ -12,7 +12,7 @@
     "es",
     "ru"
   ],
-  "count": 1034,
+  "count": 1094,
   "entries": [
     {
       "id": 0,
@@ -14007,6 +14007,174 @@
       "it": "Prodotto da Wanyan Su Software Studio (Wanyan Su)  ·  Ispirato a Where Winds Meet",
       "es": "Producido por Wanyan Su Software Studio (Wanyan Su)  ·  Inspirado en Where Winds Meet",
       "ru": "Разработано Wanyan Su Software Studio (Wanyan Su)  ·  Вдохновлено Where Winds Meet"
+    },
+    {
+      "zh_CN": "内部永久密钥",
+      "zh_TW": "內部永久金鑰",
+      "en": "Owner Permanent Key",
+      "ja": "開発者永久キー",
+      "ko": "개발자 영구 키",
+      "fr": "Clé permanente propriétaire",
+      "de": "Dauerhafter Inhaberschlüssel",
+      "it": "Chiave permanente proprietario",
+      "es": "Clave permanente del propietario",
+      "ru": "Постоянный ключ владельца"
+    },
+    {
+      "zh_CN": "永久有效 · 不限绑定设备",
+      "zh_TW": "永久有效 · 不限綁定裝置",
+      "en": "Permanent · Unlimited workstations",
+      "ja": "無期限 · 端末数無制限",
+      "ko": "영구 유효 · 기기 수 제한 없음",
+      "fr": "Permanent · Postes illimités",
+      "de": "Dauerhaft · Unbegrenzte Arbeitsplätze",
+      "it": "Permanente · Postazioni illimitate",
+      "es": "Permanente · Equipos ilimitados",
+      "ru": "Бессрочно · Без ограничения устройств"
+    },
+    {
+      "zh_CN": "剩余 %1 小时",
+      "zh_TW": "剩餘 %1 小時",
+      "en": "%1h remaining",
+      "ja": "残り %1 時間",
+      "ko": "%1시간 남음",
+      "fr": "%1 h restantes",
+      "de": "Noch %1 Std.",
+      "it": "%1 ore rimanenti",
+      "es": "Quedan %1 h",
+      "ru": "Осталось %1 ч"
+    },
+    {
+      "zh_CN": "剩余 %1 天",
+      "zh_TW": "剩餘 %1 天",
+      "en": "%1d remaining",
+      "ja": "残り %1 日",
+      "ko": "%1일 남음",
+      "fr": "%1 j restants",
+      "de": "Noch %1 Tage",
+      "it": "%1 giorni rimanenti",
+      "es": "Quedan %1 días",
+      "ru": "Осталось %1 дн."
+    },
+    {
+      "zh_CN": "到期 %1",
+      "zh_TW": "到期日 %1",
+      "en": "Expires %1",
+      "ja": "有効期限 %1",
+      "ko": "만료일 %1",
+      "fr": "Expire le %1",
+      "de": "Gültig bis %1",
+      "it": "Scade il %1",
+      "es": "Caduca el %1",
+      "ru": "Действует до %1"
+    },
+    {
+      "zh_CN": "首次云端识谱时开始计时",
+      "zh_TW": "首次雲端辨譜時開始計時",
+      "en": "Starts on first cloud OMR",
+      "ja": "初回クラウド譜面認識時に開始",
+      "ko": "첫 클라우드 악보 인식 시 시작",
+      "fr": "Démarre lors de la première OMR cloud",
+      "de": "Beginnt bei der ersten Cloud-OMR",
+      "it": "Inizia al primo riconoscimento OMR cloud",
+      "es": "Comienza en el primer OMR en la nube",
+      "ru": "Отсчёт начнётся при первом облачном OMR"
+    },
+    {
+      "zh_CN": "已绑定 %1/%2 台设备",
+      "zh_TW": "已綁定 %1/%2 台裝置",
+      "en": "%1/%2 workstations bound",
+      "ja": "%1/%2 台の端末を紐付け済み",
+      "ko": "%1/%2대 기기 연결됨",
+      "fr": "%1/%2 postes associés",
+      "de": "%1/%2 Arbeitsplätze gebunden",
+      "it": "%1/%2 postazioni associate",
+      "es": "%1/%2 equipos vinculados",
+      "ru": "Привязано устройств: %1/%2"
+    },
+    {
+      "zh_CN": "▸ 续费 / 更换激活码",
+      "zh_TW": "▸ 續約 / 更換啟用碼",
+      "en": "▸ Renew / Switch Code",
+      "ja": "▸ 更新・キーを変更",
+      "ko": "▸ 연장 / 인증 코드 변경",
+      "fr": "▸ Renouveler / Changer de code",
+      "de": "▸ Verlängern / Schlüssel wechseln",
+      "it": "▸ Rinnova / Cambia codice",
+      "es": "▸ Renovar / Cambiar código",
+      "ru": "▸ Продлить / Сменить ключ"
+    },
+    {
+      "zh_CN": "▾ 收起续费 / 换码",
+      "zh_TW": "▾ 收合續約 / 換碼",
+      "en": "▾ Hide Renew / Switch",
+      "ja": "▾ 更新・キー変更を閉じる",
+      "ko": "▾ 연장 / 코드 변경 접기",
+      "fr": "▾ Masquer le renouvellement",
+      "de": "▾ Verlängern ausblenden",
+      "it": "▾ Nascondi rinnovo / cambio",
+      "es": "▾ Ocultar renovación / cambio",
+      "ru": "▾ Скрыть продление / смену"
+    },
+    {
+      "zh_CN": "暂无正式版发布，可切换「测试版」获取公开测试更新",
+      "zh_TW": "暫無正式版發佈，可切換「測試版」取得公開測試更新",
+      "en": "No stable release yet — switch to Beta for preview updates",
+      "ja": "安定版はまだ公開されていません。「ベータ版」へ切り替えると公開テスト更新を取得できます",
+      "ko": "아직 정식 버전이 출시되지 않았습니다. '베타' 채널로 전환해 공개 테스트 업데이트를 확인하세요",
+      "fr": "Aucune version stable publiée — basculez sur « Bêta » pour les mises à jour préliminaires",
+      "de": "Noch keine stabile Version verfügbar — wechseln Sie zu „Beta“ für Vorschau-Updates",
+      "it": "Nessuna versione stabile pubblicata — passa a «Beta» per gli aggiornamenti in anteprima",
+      "es": "Aún no hay versión estable — cambia a «Beta» para obtener actualizaciones preliminares",
+      "ru": "Стабильный выпуск ещё не опубликован — переключитесь на «Бета» для обновлений тестирования"
+    },
+    {
+      "zh_CN": "此频道暂无已发布的版本",
+      "zh_TW": "此頻道暫無已發佈的版本",
+      "en": "No releases published in this channel yet",
+      "ja": "このチャンネルには公開済みのバージョンがありません",
+      "ko": "이 채널에 아직 출시된 버전이 없습니다",
+      "fr": "Aucune version publiée sur ce canal pour le moment",
+      "de": "In diesem Kanal wurden noch keine Versionen veröffentlicht",
+      "it": "Nessuna versione pubblicata in questo canale",
+      "es": "Aún no hay versiones publicadas en este canal",
+      "ru": "В этом канале пока нет опубликованных версий"
+    },
+    {
+      "zh_CN": "✓ 已内置",
+      "zh_TW": "✓ 已內建",
+      "en": "✓ Built-in",
+      "ja": "✓ 内蔵済み",
+      "ko": "✓ 기본 내장",
+      "fr": "✓ Intégré",
+      "de": "✓ Integriert",
+      "it": "✓ Integrato",
+      "es": "✓ Integrado",
+      "ru": "✓ Встроен"
+    },
+    {
+      "zh_CN": "打开音色库目录",
+      "zh_TW": "開啟音色庫目錄",
+      "en": "SoundFonts Folder",
+      "ja": "サウンドフォントフォルダを開く",
+      "ko": "사운드폰트 폴더 열기",
+      "fr": "Dossier des banques sonores",
+      "de": "SoundFont-Ordner öffnen",
+      "it": "Cartella SoundFont",
+      "es": "Carpeta de SoundFonts",
+      "ru": "Папка SoundFont"
+    },
+    {
+      "zh_CN": "免费开源管弦乐团 SF3 音色库，已随安装包内置并自动加载（与默认 MS Basic 音色库共同在「混音」中即开即用）。",
+      "zh_TW": "免費開源管弦樂團 SF3 音色庫，已隨安裝程式內建並自動載入（與預設 MS Basic 音色庫共同於「混音器」中即開即用）。",
+      "en": "Built-in open-source orchestral SF3 SoundFont, preloaded alongside MS Basic in the Mixer out of the box.",
+      "ja": "オープンソースのオーケストラ用 SF3 サウンドフォントを標準内蔵し自動読込（MS Basic と共にミキサーからすぐ使用可能）。",
+      "ko": "오픈소스 오케스트라 SF3 사운드폰트가 기본 내장되어 자동 로드됩니다(MS Basic과 함께 믹서에서 바로 사용 가능).",
+      "fr": "Banque sonore orchestrale SF3 open source intégrée et préchargée aux côtés de MS Basic dans le mélangeur.",
+      "de": "Integrierter Open-Source-Orchester-SF3-SoundFont, sofort einsatzbereit neben MS Basic im Mixer.",
+      "it": "SoundFont orchestrale SF3 open source integrato e precaricato accanto a MS Basic nel Mixer.",
+      "es": "SoundFont orquestal SF3 de código abierto integrado y precargado junto a MS Basic en el mezclador.",
+      "ru": "Встроенный оркестровый SF3 SoundFont с открытым кодом, автоматически доступный в микшере наряду с MS Basic."
     }
   ]
 }

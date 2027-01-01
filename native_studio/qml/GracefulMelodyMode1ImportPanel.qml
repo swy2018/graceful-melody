@@ -115,6 +115,7 @@ Flickable {
                     implicitHeight: proOmrCol.implicitHeight + 18
                     radius: 9
                     property bool pendingLicenseActivation: false
+                    property bool showLicenseSwitchForm: false
                     property string lastSyncedEndpoint: ""
                     property string selectedPlan: "month"
                     readonly property bool selected: mode1Root.studio.omrEngine === "external_provider"
@@ -133,6 +134,28 @@ Flickable {
                     }
                     readonly property string pMode: String(pSt.mode || (mode1Root.studio.controller.externalOmrReady ? "ready" : "unconfigured"))
                     readonly property bool isLicensed: Boolean(pSt.valid) && (pMode === "licensed" || pMode === "unrestricted")
+                    readonly property bool isPermanentPlan: String(pSt.plan || "") === "operator" || pMode === "unrestricted"
+                    readonly property bool showBuyAndInput: selected && (!isLicensed || showLicenseSwitchForm)
+                    readonly property string activatedValidityText: {
+                        if (isPermanentPlan) {
+                            return mode1Root.studio.tr("永久有效 · 不限绑定设备", "Permanent · Unlimited workstations")
+                        }
+                        const rd = Number(pSt.remaining_days || 0)
+                        const expRaw = String(pSt.expires_at || "")
+                        const expDate = expRaw.length >= 10 ? expRaw.slice(0, 10) : ""
+                        let rem = ""
+                        if (rd > 0 && rd < 2) {
+                            rem = mode1Root.studio.trFmt("剩余 %1 小时", "%1h remaining", [Math.max(1, Math.round(rd * 24))])
+                        } else if (rd >= 2) {
+                            rem = mode1Root.studio.trFmt("剩余 %1 天", "%1d remaining", [Math.ceil(rd)])
+                        }
+                        if (rem.length > 0 && expDate.length > 0) {
+                            return rem + " · " + mode1Root.studio.trFmt("到期 %1", "Expires %1", [expDate])
+                        }
+                        if (rem.length > 0) return rem
+                        if (expDate.length > 0) return mode1Root.studio.trFmt("到期 %1", "Expires %1", [expDate])
+                        return mode1Root.studio.tr("首次云端识谱时开始计时", "Starts on first cloud OMR")
+                    }
                     readonly property bool isTrial: pMode === "trial" && Number(pSt.trial_remaining !== undefined ? pSt.trial_remaining : 3) > 0
                     readonly property bool canWarmup: selected && (isLicensed || isTrial) && Boolean(pSt.configured) && String(mode1Root.studio.controller.omrInputFilePath || "").length > 0
                     onCanWarmupChanged: if (canWarmup) mode1Root.studio.controller.warmupOmrProvider()
@@ -241,9 +264,62 @@ Flickable {
                             }
                         }
 
+                        // Clean Activated License Status Card (replaces Afdian sales banner when licensed!)
+                        Rectangle {
+                            id: activatedLicenseCard
+                            objectName: "activatedLicenseCard"
+                            visible: proOmrCard.selected && proOmrCard.isLicensed
+                            Layout.fillWidth: true
+                            implicitHeight: actLicCol.implicitHeight + 14
+                            radius: 6
+                            color: mode1Root.studio.okBg
+                            border.width: 1; border.color: mode1Root.studio.okBorder
+
+                            ColumnLayout {
+                                id: actLicCol
+                                anchors.fill: parent; anchors.margins: 7
+                                spacing: 3
+
+                                Text {
+                                    Layout.fillWidth: true; wrapMode: Text.WordWrap
+                                    text: {
+                                        const actLbl = mode1Root.studio.tr("已激活", "Activated")
+                                        const planLbl = proOmrCard.pMode === "unrestricted"
+                                            ? mode1Root.studio.tr("内部免密模式", "Unrestricted")
+                                            : (String(proOmrCard.pSt.plan_label_zh || "").length > 0 || String(proOmrCard.pSt.plan_label_en || "").length > 0
+                                               ? mode1Root.studio.tr(String(proOmrCard.pSt.plan_label_zh || ""), String(proOmrCard.pSt.plan_label_en || ""))
+                                               : "")
+                                        const segs = ["✓ " + actLbl]
+                                        if (planLbl.length > 0 && planLbl !== actLbl) segs.push(planLbl)
+                                        segs.push(proOmrCard.activatedValidityText)
+                                        return segs.join(" · ")
+                                    }
+                                    font.family: mode1Root.studio.uiFont; font.pixelSize: 11; font.bold: true
+                                    color: mode1Root.studio.okText
+                                }
+
+                                Text {
+                                    visible: String(proOmrCard.pSt.masked_key || "").length > 0 || (!proOmrCard.isPermanentPlan && Number(proOmrCard.pSt.max_devices || 0) > 0)
+                                    Layout.fillWidth: true; wrapMode: Text.WordWrap
+                                    text: {
+                                        let parts = []
+                                        if (String(proOmrCard.pSt.masked_key || "").length > 0) {
+                                            parts.push(mode1Root.studio.tr("当前激活码：", "Active code: ") + String(proOmrCard.pSt.masked_key || ""))
+                                        }
+                                        if (!proOmrCard.isPermanentPlan && Number(proOmrCard.pSt.max_devices || 0) > 0) {
+                                            parts.push(mode1Root.studio.trFmt("已绑定 %1/%2 台设备", "%1/%2 workstations bound", [Number(proOmrCard.pSt.bound_devices || 0), Number(proOmrCard.pSt.max_devices || 2)]))
+                                        }
+                                        return parts.join(" · ")
+                                    }
+                                    font.family: mode1Root.studio.uiFont; font.pixelSize: 10
+                                    color: mode1Root.studio.textSecondary
+                                }
+                            }
+                        }
+
                         // Pricing Reference Strip (Day ¥28 · Month ¥58 · Year ¥598)
                         RowLayout {
-                            visible: proOmrCard.selected
+                            visible: proOmrCard.showBuyAndInput
                             Layout.fillWidth: true; spacing: 5
                             Repeater {
                                 model: [
@@ -275,7 +351,7 @@ Flickable {
 
                         // Official Afdian Activation-Code Store CTA (opens https://afdian.com/a/swy2026)
                         Rectangle {
-                            visible: proOmrCard.selected
+                            visible: proOmrCard.showBuyAndInput
                             Layout.fillWidth: true; height: 32; radius: 6
                             color: afdianStoreMa.containsMouse ? mode1Root.studio.accentHover : mode1Root.studio.accentCol
                             scale: afdianStoreMa.pressed ? 0.985 : 1.0
@@ -296,7 +372,7 @@ Flickable {
                         }
 
                         Text {
-                            visible: proOmrCard.selected
+                            visible: proOmrCard.showBuyAndInput
                             Layout.fillWidth: true; wrapMode: Text.WordWrap
                             text: mode1Root.studio.tr("发电后爱发电自动回复下发激活码，粘贴至下方即刻生效（每码支持 2 台设备；月卡赞助会员另享单购各档 9 折礼遇）。", "Your activation code arrives automatically via Afdian auto-reply. Paste below to activate (up to 2 workstations).")
                             font.family: mode1Root.studio.uiFont; font.pixelSize: 10
@@ -309,7 +385,7 @@ Flickable {
                             Layout.fillWidth: true; spacing: 6
 
                             Text {
-                                visible: String(proOmrCard.pSt.masked_key || "").length > 0
+                                visible: !proOmrCard.isLicensed && String(proOmrCard.pSt.masked_key || "").length > 0
                                 Layout.fillWidth: true; elide: Text.ElideRight
                                 text: (mode1Root.studio.tr("当前激活码：", "Active code: ")) + String(proOmrCard.pSt.masked_key || "")
                                 font.family: mode1Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode1Root.studio.textPrimary
@@ -343,6 +419,7 @@ Flickable {
                             }
 
                             RowLayout {
+                                visible: proOmrCard.showBuyAndInput || (proOmrCard.selected && mode1Root.studio.showEndpointConfig)
                                 Layout.fillWidth: true; spacing: 5
                                 QQC.TextField {
                                     id: licenseKeyField; objectName: "licenseKeyField"
@@ -397,9 +474,10 @@ Flickable {
                                             providerEndpointField.text = syncedEp
                                         }
                                     }
-                                    if (proOmrCard.pendingLicenseActivation && mode1Root.studio.controller.omrProviderStatus && mode1Root.studio.controller.omrProviderStatus.valid === true && mode1Root.studio.controller.omrProviderStatus.mode === "licensed") {
+                                    if (proOmrCard.pendingLicenseActivation && mode1Root.studio.controller.omrProviderStatus && mode1Root.studio.controller.omrProviderStatus.valid === true && (mode1Root.studio.controller.omrProviderStatus.mode === "licensed" || mode1Root.studio.controller.omrProviderStatus.mode === "unrestricted")) {
                                         licenseKeyField.text = ""
                                         proOmrCard.pendingLicenseActivation = false
+                                        proOmrCard.showLicenseSwitchForm = false
                                     }
                                 }
                                 function onSidecarStateChanged() {
@@ -407,6 +485,24 @@ Flickable {
                                         proOmrCard.pendingLicenseActivation = false
                                     }
                                 }
+                            }
+
+                            RowLayout {
+                                visible: proOmrCard.isLicensed
+                                Layout.fillWidth: true; spacing: 6
+                                Text {
+                                    text: proOmrCard.showLicenseSwitchForm
+                                          ? mode1Root.studio.tr("▾ 收起续费 / 换码", "▾ Hide Renew / Switch")
+                                          : mode1Root.studio.tr("▸ 续费 / 更换激活码", "▸ Renew / Switch Code")
+                                    font.family: mode1Root.studio.uiFont; font.pixelSize: 11
+                                    color: proOmrCard.showLicenseSwitchForm ? mode1Root.studio.accentCol : mode1Root.studio.textSecondary
+                                    MouseArea {
+                                        objectName: "toggleLicenseSwitchBtn"
+                                        anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                        onClicked: proOmrCard.showLicenseSwitchForm = !proOmrCard.showLicenseSwitchForm
+                                    }
+                                }
+                                Item { Layout.fillWidth: true }
                             }
 
                             RowLayout {

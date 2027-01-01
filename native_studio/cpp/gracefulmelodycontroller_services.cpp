@@ -224,24 +224,38 @@ void GracefulMelodyController::refreshExtensionPacks()
                               || (!rt.isEmpty() && QFileInfo::exists(rt + QStringLiteral("/audiveris/Audiveris/bin/Audiveris")));
 #endif
 
-    // 3. High-Quality Orchestral SoundFont Pack
+    // 3. High-Quality Orchestral SoundFont Pack (bundled in app sound/ on v1.0.0-beta2+, fallback to user soundfonts/)
     const QString sfDir = ud + QStringLiteral("/soundfonts");
-    const bool sfInstalled = QFileInfo::exists(sfDir + QStringLiteral("/FluidR3Mono_GM.sf3"));
+    const QString appDir = QCoreApplication::applicationDirPath();
+#ifdef Q_OS_MAC
+    const QString bundledSf = QDir::cleanPath(appDir + QStringLiteral("/../Resources/sound/FluidR3Mono_GM.sf3"));
+#else
+    const QString bundledSf = QDir::cleanPath(appDir + QStringLiteral("/../sound/FluidR3Mono_GM.sf3"));
+#endif
+    const bool isolatedExtQa = qEnvironmentVariableIsSet("GM_QA_EXT_MOCK") || qEnvironmentVariableIsSet("GM_QA_SUPPORT");
+    const bool sfBundled = !isolatedExtQa && QFileInfo::exists(bundledSf);
+    const bool sfUserInstalled = QFileInfo::exists(sfDir + QStringLiteral("/FluidR3Mono_GM.sf3"));
+    const bool sfInstalled = sfBundled || sfUserInstalled;
 
-    // Open-Core GPL-3.0 Extension Center: only open-source SoundFont packs (proprietary OMR connects via GracefulOMR Pro API)
+    // Open-Core GPL-3.0 Extension Center: open-source SoundFont packs (proprietary OMR connects via GracefulOMR Pro API)
     QVariantList packs;
     {
         QVariantMap p;
         p[QStringLiteral("id")] = QStringLiteral("orchestral_soundfont");
         p[QStringLiteral("nameZh")] = QStringLiteral("管弦乐团增强音色库 (FluidR3Mono GM)");
         p[QStringLiteral("nameEn")] = QStringLiteral("Orchestral Enhanced SoundFont (FluidR3Mono GM)");
-        p[QStringLiteral("descZh")] = QStringLiteral("免费开源高品质管弦乐团 SF3 音色库，显著提升弦乐/木管/铜管实时试听质感，下载后可在「混音」中即时选用。");
-        p[QStringLiteral("descEn")] = QStringLiteral("Open-source orchestral SF3 SoundFont for richer live string, woodwind, and brass playback.");
+        p[QStringLiteral("descZh")] = sfBundled
+            ? QStringLiteral("免费开源管弦乐团 SF3 音色库，已随安装包内置并自动加载（与默认 MS Basic 音色库共同在「混音」中即开即用）。")
+            : QStringLiteral("免费开源高品质管弦乐团 SF3 音色库，显著提升弦乐/木管/铜管实时试听质感，下载后可在「混音」中即时选用。");
+        p[QStringLiteral("descEn")] = sfBundled
+            ? QStringLiteral("Built-in open-source orchestral SF3 SoundFont, preloaded alongside MS Basic in the Mixer out of the box.")
+            : QStringLiteral("Open-source orchestral SF3 SoundFont for richer live string, woodwind, and brass playback.");
         p[QStringLiteral("sizeLabel")] = QStringLiteral("~19 MB");
         p[QStringLiteral("assetPrefix")] = QStringLiteral("GracefulMelody-Ext-OrchestralSF");
-        p[QStringLiteral("installDir")] = sfDir;
+        p[QStringLiteral("installDir")] = sfBundled ? QFileInfo(bundledSf).absolutePath() : sfDir;
+        p[QStringLiteral("bundled")] = sfBundled;
         p[QStringLiteral("installed")] = sfInstalled;
-        p[QStringLiteral("canUninstall")] = sfInstalled;
+        p[QStringLiteral("canUninstall")] = sfUserInstalled && !sfBundled;
         packs.append(p);
     }
 
@@ -307,6 +321,14 @@ void GracefulMelodyController::refreshExtensionPacks()
     m_extensionPacks = packs;
     emit extensionsStateChanged();
     if (m_inited) broadcastStateToAllInstances(this);
+}
+
+void GracefulMelodyController::openSoundFontsFolder()
+{
+    ensureUserSoundFontDirRegistered();
+    const QString sfDir = QDir::cleanPath(userDataRoot() + QStringLiteral("/soundfonts"));
+    QDir().mkpath(sfDir);
+    QDesktopServices::openUrl(QUrl::fromLocalFile(sfDir));
 }
 
 bool GracefulMelodyController::hasCliExternalOmr() const
@@ -1545,7 +1567,7 @@ void GracefulMelodyController::checkForUpdates(const QString& channel)
 
             if (!bestVer.valid) {
                 info[QStringLiteral("updateAvailable")] = false;
-                info["error"] = trText(QStringLiteral("此频道暂无可识别的版本"), QStringLiteral("No matching release in this channel"));
+                info[QStringLiteral("noReleaseInChannel")] = true;
                 m_updateInfo = info;
                 emit updateStateChanged();
                 broadcastStateToAllInstances(this);
