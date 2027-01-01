@@ -143,7 +143,7 @@ Rectangle {
                         color: root.textPrimary
                     }
                     Text {
-                        text: root.tr("制谱核心、乐理校验与开源 HOMR 基础识谱已内置；旗舰 GracefulOMR Pro 密钥可在「进谱与识谱」栏直接激活。", "Engraving, validation, and built-in HOMR OMR are included. Activate GracefulOMR Pro keys in Score Intake.")
+                        text: root.tr("制谱核心、乐理校验与离线基础识谱已内置；GracefulOMR Pro 激活码可在「进谱与识谱」栏输入。", "Engraving, theory validation, and offline basic OMR are built in. Activate GracefulOMR Pro in Score Intake.")
                         font.family: root.uiFont; font.pixelSize: 12
                         color: root.textSecondary
                         wrapMode: Text.WordWrap
@@ -201,9 +201,9 @@ Rectangle {
                         }
                         Rectangle {
                             visible: gm.downloadingExtension && gm.extensionProgress.state !== "extracting"
-                            implicitWidth: 64; height: 26; radius: 5
+                            implicitWidth: Math.max(64, extCancelTxt.implicitWidth + 16); height: 26; radius: 5
                             color: root.chipBg; border.width: 1; border.color: root.lineCol
-                            Text { anchors.centerIn: parent; text: root.tr("取消", "Cancel"); font.family: root.uiFont; font.pixelSize: 12; color: root.textPrimary }
+                            Text { id: extCancelTxt; anchors.centerIn: parent; text: root.tr("取消", "Cancel"); font.family: root.uiFont; font.pixelSize: 12; color: root.textPrimary }
                             MouseArea { objectName: "extCancel"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: gm.cancelExtensionDownload() }
                         }
                     }
@@ -290,10 +290,11 @@ Rectangle {
 
                             Rectangle {
                                 visible: !pkCard.isInst
-                                implicitWidth: 106; height: 34; radius: 6
+                                implicitWidth: Math.max(106, insBtnTxt.implicitWidth + 20); height: 34; radius: 6
                                 opacity: gm.downloadingExtension ? 0.55 : 1.0
                                 color: insMa.containsMouse && !gm.downloadingExtension ? root.accentHover : root.accentCol
                                 Text {
+                                    id: insBtnTxt
                                     anchors.centerIn: parent
                                     text: pkCard.isBusyThis ? (root.tr("下载中…", "Installing…")) : (root.tr("一键下载安装", "Install"))
                                     font.family: root.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF"
@@ -307,9 +308,9 @@ Rectangle {
 
                             Rectangle {
                                 visible: pkCard.isInst && pkCard.modelData.canUninstall === true
-                                implicitWidth: 88; height: 30; radius: 6
+                                implicitWidth: Math.max(88, uninsBtnTxt.implicitWidth + 18); height: 30; radius: 6
                                 color: root.chipBg; border.width: 1; border.color: root.lineCol
-                                Text { anchors.centerIn: parent; text: root.tr("卸载释放", "Uninstall"); font.family: root.uiFont; font.pixelSize: 12; color: root.textPrimary }
+                                Text { id: uninsBtnTxt; anchors.centerIn: parent; text: root.tr("卸载释放", "Uninstall"); font.family: root.uiFont; font.pixelSize: 12; color: root.textPrimary }
                                 MouseArea {
                                     anchors.fill: parent; enabled: !gm.downloadingExtension && !gm.sidecarBusy; cursorShape: Qt.PointingHandCursor
                                     objectName: "uninstall_" + pkCard.modelData.id
@@ -346,10 +347,10 @@ Rectangle {
                 }
                 Item { Layout.fillWidth: true }
                 Rectangle {
-                    implicitWidth: 86; height: 32; radius: 6
+                    implicitWidth: Math.max(78, extCloseTxt.implicitWidth + 24); height: 32; radius: 6
                     opacity: gm.downloadingExtension ? 0.45 : 1.0
                     color: root.accentCol
-                    Text { anchors.centerIn: parent; text: root.tr("关闭", "Close"); font.family: root.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
+                    Text { id: extCloseTxt; anchors.centerIn: parent; text: root.tr("关闭", "Close"); font.family: root.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
                     MouseArea { objectName: "extensionsClose"; anchors.fill: parent; enabled: !gm.downloadingExtension; cursorShape: Qt.PointingHandCursor; onClicked: gm.showExtensionsModal = false }
                 }
             }

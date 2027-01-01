@@ -3328,7 +3328,7 @@ void GracefulMelodyController::runRustTheoryCheck()
     const QString rustExe = findRustBinary();
     if (rustExe.isEmpty()) {
         m_validationPassed = false;
-        m_validationSummary = trText(QStringLiteral("未找到内置 Rust 乐理引擎"), QStringLiteral("Bundled Rust engine not found"));
+        m_validationSummary = trText(QStringLiteral("乐理校验组件未就绪"), QStringLiteral("Theory validator unavailable"));
         emit validationChanged();
         return;
     }
@@ -3370,7 +3370,7 @@ void GracefulMelodyController::runRustTheoryCheck()
             if (!isCurrent) return;
             m_rustValidating = false;
             m_validationPassed = false;
-            m_validationSummary = trText(QStringLiteral("无法启动 Rust 乐理引擎"), QStringLiteral("Failed to launch Rust engine"));
+            m_validationSummary = trText(QStringLiteral("无法启动乐理校验组件"), QStringLiteral("Failed to launch theory validator"));
             emit validationChanged();
             broadcastStateToAllInstances(this);
         }
@@ -3441,8 +3441,8 @@ void GracefulMelodyController::runRustTheoryCheck()
             if (obj.contains(QStringLiteral("elapsed_ms"))) {
                 m_rustElapsedMs = obj.value(QStringLiteral("elapsed_ms")).toDouble(m_rustElapsedMs);
             }
-            m_validationSummary = trText(QStringLiteral("Rust 校验：%1 错误 · %2 警告 (%3 ms)"),
-                                         QStringLiteral("Rust check: %1 errors · %2 warnings (%3 ms)"))
+            m_validationSummary = trText(QStringLiteral("乐理校验：%1 错误 · %2 警告 (%3 ms)"),
+                                         QStringLiteral("Theory check: %1 errors · %2 warnings (%3 ms)"))
                                       .arg(errCount)
                                       .arg(warnCount)
                                       .arg(m_rustElapsedMs, 0, 'f', 1);
@@ -4464,7 +4464,7 @@ bool GracefulMelodyController::ensureSidecarRunning(QString* outError)
 
     if (pyExe.isEmpty()) {
         if (outError) {
-            *outError = trText(QStringLiteral("未找到内置 OMR/拆合 Python 引擎"), QStringLiteral("Bundled OMR/Split Python engine not found"));
+            *outError = trText(QStringLiteral("本地谱务服务组件未就绪"), QStringLiteral("Local score service unavailable"));
         }
         return false;
     }
@@ -6023,7 +6023,7 @@ void GracefulMelodyController::runRehearsalLayerOnCurrent(const QString& action,
                     const double ms = doc.object().value(QStringLiteral("elapsed_ms")).toDouble(0.0);
                     m_rehearsalLayerCount = cnt;
                     m_sidecarError.clear();
-                    m_sidecarMessage = trText(QStringLiteral("Rust 检视：当前总谱包含 %1 处排练铅笔层标记 (%2 ms)"), QStringLiteral("Rust scan: %1 rehearsal pencil-layer markings (%2 ms)")).arg(cnt).arg(ms, 0, 'f', 1);
+                    m_sidecarMessage = trText(QStringLiteral("排练层检视：当前总谱包含 %1 处排练批注 (%2 ms)"), QStringLiteral("Rehearsal scan: %1 rehearsal markings (%2 ms)")).arg(cnt).arg(ms, 0, 'f', 1);
                     setStatusBanner(m_sidecarMessage, ms);
                     emit sidecarStateChanged();
                     broadcastStateToAllInstances(this);

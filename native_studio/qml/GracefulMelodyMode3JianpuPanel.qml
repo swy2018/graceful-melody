@@ -76,17 +76,17 @@ Flickable {
                 RowLayout {
                     Layout.fillWidth: true; spacing: 6
                     Rectangle {
-                        Layout.fillWidth: true; height: 34; radius: 6
+                        Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: Math.max(34, jpMovTxt.implicitHeight + 10); radius: 6; clip: true
                         opacity: mode3Root.studio.controller.hasScore && !mode3Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: jpMovMa.containsMouse ? mode3Root.studio.accentHover : mode3Root.studio.accentCol
-                        Text { anchors.centerIn: parent; text: mode3Root.studio.tr("生成首调简谱", "Movable-Do"); font.family: mode3Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
+                        Text { id: jpMovTxt; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.leftMargin: 6; anchors.rightMargin: 6; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: mode3Root.studio.tr("生成首调简谱", "Movable-Do"); font.family: mode3Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
                         MouseArea { id: jpMovMa; objectName: "convertJianpu"; anchors.fill: parent; hoverEnabled: true; enabled: mode3Root.studio.controller.hasScore && !mode3Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode3Root.studio.generateJianpu("movable") }
                     }
                     Rectangle {
-                        Layout.fillWidth: true; height: 34; radius: 6
+                        Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: Math.max(34, jpFixTxt.implicitHeight + 10); radius: 6; clip: true
                         opacity: mode3Root.studio.controller.hasScore && !mode3Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: jpFixMa.containsMouse ? mode3Root.studio.chipHover : mode3Root.studio.chipBg; border.width: 1; border.color: mode3Root.studio.lineCol
-                        Text { anchors.centerIn: parent; text: mode3Root.studio.tr("生成固定调简谱", "Fixed-Do"); font.family: mode3Root.studio.uiFont; font.pixelSize: 13; color: mode3Root.studio.textPrimary }
+                        Text { id: jpFixTxt; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.leftMargin: 6; anchors.rightMargin: 6; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: mode3Root.studio.tr("生成固定调简谱", "Fixed-Do"); font.family: mode3Root.studio.uiFont; font.pixelSize: 13; color: mode3Root.studio.textPrimary }
                         MouseArea { id: jpFixMa; objectName: "jpFixMa"; anchors.fill: parent; hoverEnabled: true; enabled: mode3Root.studio.controller.hasScore && !mode3Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode3Root.studio.generateJianpu("fixed") }
                     }
                 }
@@ -115,7 +115,7 @@ Flickable {
                     }
                 }
 
-                Text { text: mode3Root.studio.tr("简谱草稿（仅主声部，可转回五线谱）", "Jianpu draft (primary voice only)"); font.family: mode3Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: mode3Root.studio.textPrimary }
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: mode3Root.studio.tr("简谱草稿（仅主声部，可转回五线谱）", "Jianpu draft (primary voice only)"); font.family: mode3Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: mode3Root.studio.textPrimary }
                 Text {
                     visible: mode3Root.studio.generatedText && !mode3Root.studio.matchingJianpu
                     Layout.fillWidth: true
@@ -141,17 +141,17 @@ Flickable {
 
                 Rectangle {
                     visible: mode3Root.studio.matchingJianpu && mode3Root.studio.controller.lastJianpuPdfPath.length > 0 && !mode3Root.studio.controller.sidecarBusy
-                    Layout.fillWidth: true; height: 36; radius: 6
+                    Layout.fillWidth: true; implicitHeight: Math.max(36, jpPdfTxt.implicitHeight + 12); radius: 6; clip: true
                     color: jpPdfMa.containsMouse ? "#2E7D54" : "#246644"
-                    Text { anchors.centerIn: parent; text: mode3Root.studio.tr("导出简谱 A4 高清矢量 PDF", "Export Jianpu A4 Vector PDF"); font.family: mode3Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
+                    Text { id: jpPdfTxt; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.leftMargin: 8; anchors.rightMargin: 8; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: mode3Root.studio.tr("导出简谱矢量 PDF", "Export Jianpu PDF"); font.family: mode3Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
                     MouseArea { id: jpPdfMa; objectName: "jpPdfMa"; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mode3Root.studio.controller.exportJianpuPdf() }
                 }
 
                 Rectangle {
-                    Layout.fillWidth: true; height: 36; radius: 6
+                    Layout.fillWidth: true; implicitHeight: Math.max(36, jpToTxt.implicitHeight + 12); radius: 6; clip: true
                     opacity: mode3Root.studio.canLoadJianpu ? 1.0 : 0.45
                     color: jpToMa.containsMouse ? mode3Root.studio.accentHover : mode3Root.studio.accentCol
-                    Text { anchors.centerIn: parent; text: mode3Root.studio.tr("转为标准五线谱并载入中央画布", "Convert to Staff & Open"); font.family: mode3Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
+                    Text { id: jpToTxt; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.leftMargin: 8; anchors.rightMargin: 8; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: mode3Root.studio.tr("转为五线谱并打开", "Convert to Staff"); font.family: mode3Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
                     MouseArea {
                         id: jpToMa; objectName: "jpToMa"; anchors.fill: parent; hoverEnabled: true; enabled: mode3Root.studio.canLoadJianpu; cursorShape: Qt.PointingHandCursor
                         onClicked: { mode3Root.studio.controller.runJianpuToScore(jpEdit.text, mode3Root.studio.generatedJianpuPart >= 0 ? mode3Root.studio.controller.scoreTitle : "Jianpu Conversion", mode3Root.studio.selectedJianpuPartIndex); mode3Root.studio.releaseEditorFocus() }

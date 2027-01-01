@@ -79,8 +79,8 @@ ColumnLayout {
                     Keys.onEscapePressed: mode4Root.studio.releaseEditorFocus()
                 }
                 Rectangle {
-                    implicitWidth: 68; height: 30; radius: 5; color: addSymMa.containsMouse ? mode4Root.studio.accentHover : mode4Root.studio.accentCol
-                    Text { anchors.centerIn: parent; text: mode4Root.studio.tr("+ 录入", "+ Add"); font.family: mode4Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF" }
+                    implicitWidth: Math.max(68, addSymTxt.implicitWidth + 16); height: 30; radius: 5; color: addSymMa.containsMouse ? mode4Root.studio.accentHover : mode4Root.studio.accentCol
+                    Text { id: addSymTxt; anchors.centerIn: parent; text: mode4Root.studio.tr("+ 录入", "+ Add"); font.family: mode4Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF" }
                     MouseArea {
                         id: addSymMa; objectName: "addSymMa"; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onClicked: csCard.submitCustomSymbol()
@@ -119,9 +119,9 @@ ColumnLayout {
                                     font.family: mode4Root.studio.uiFont; font.pixelSize: 12; color: mode4Root.studio.textPrimary; elide: Text.ElideRight
                                 }
                                 Rectangle {
-                                    implicitWidth: 40; height: 22; radius: 4; color: mode4Root.studio.accentCol
+                                    implicitWidth: Math.max(40, csUseTxt.implicitWidth + 12); height: 22; radius: 4; color: mode4Root.studio.accentCol
                                     opacity: mode4Root.studio.controller.hasScore ? 1.0 : 0.45
-                                    Text { anchors.centerIn: parent; text: mode4Root.studio.tr("写入", "Add"); font.family: mode4Root.studio.uiFont; font.pixelSize: 11; color: "#FFFFFF" }
+                                    Text { id: csUseTxt; anchors.centerIn: parent; text: mode4Root.studio.tr("写入", "Add"); font.family: mode4Root.studio.uiFont; font.pixelSize: 11; color: "#FFFFFF" }
                                     MouseArea { objectName: "use_" + csRow.modelData.rawLabel; anchors.fill: parent; enabled: mode4Root.studio.controller.hasScore; cursorShape: Qt.PointingHandCursor; onClicked: { mode4Root.studio.controller.insertQuickMarking(csRow.modelData.canonical); mode4Root.studio.releaseEditorFocus() } }
                                 }
                                 Rectangle {
@@ -182,9 +182,9 @@ ColumnLayout {
                     Text { text: td.modelData.aliases; font.family: mode4Root.studio.uiFont; font.pixelSize: 11; color: mode4Root.studio.textSecondary; elide: Text.ElideRight; Layout.fillWidth: true }
                 }
                 Rectangle {
-                    implicitWidth: 58; height: 28; radius: 5; color: mode4Root.studio.accentCol
+                    implicitWidth: Math.max(58, termAddTxt.implicitWidth + 16); height: 28; radius: 5; color: mode4Root.studio.accentCol
                     opacity: mode4Root.studio.controller.hasScore ? 1.0 : 0.45
-                    Text { anchors.centerIn: parent; text: mode4Root.studio.tr("写入", "Add"); font.family: mode4Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF" }
+                    Text { id: termAddTxt; anchors.centerIn: parent; text: mode4Root.studio.tr("写入", "Add"); font.family: mode4Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF" }
                     MouseArea { objectName: "term_" + td.modelData.term; anchors.fill: parent; enabled: mode4Root.studio.controller.hasScore; cursorShape: Qt.PointingHandCursor; onClicked: { mode4Root.studio.controller.insertQuickMarking(td.modelData.term); mode4Root.studio.releaseEditorFocus() } }
                 }
             }

@@ -43,6 +43,7 @@
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QRegularExpression>
+#include <QTextOption>
 #include <QSaveFile>
 #include <QScopedValueRollback>
 #include <QSet>

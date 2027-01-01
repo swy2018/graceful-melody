@@ -120,14 +120,14 @@ Flickable {
                         Layout.fillWidth: true; height: 34; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: spCma.containsMouse ? mode2Root.studio.accentHover : mode2Root.studio.accentCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("拆分当前总谱", "Split Current"); font.family: mode2Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("拆分当前总谱", "Split Current"); font.family: mode2Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
                         MouseArea { id: spCma; objectName: "splitCurrent"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runSplitCurrentScore(dvChk.checked, mrChk.checked, ptChk.checked, cueChk.checked, duplexChk.checked) }
                     }
                     Rectangle {
                         Layout.fillWidth: true; height: 34; radius: 6
                         opacity: !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: spFma.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("选外部总谱…", "Pick Score…"); font.family: mode2Root.studio.uiFont; font.pixelSize: 13; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("选外部总谱…", "Pick Score…"); font.family: mode2Root.studio.uiFont; font.pixelSize: 13; color: mode2Root.studio.textPrimary }
                         MouseArea {
                             id: spFma; objectName: "spFma"; anchors.fill: parent; hoverEnabled: true; enabled: !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor
                             onClicked: {
@@ -144,7 +144,7 @@ Flickable {
                     Layout.fillWidth: true; height: 36; radius: 6
                     opacity: !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.5
                     color: batPdfMa.containsMouse ? "#2E7D54" : "#246644"
-                    Text { anchors.centerIn: parent; text: mode2Root.studio.trFmt("一键批量导出全部 %1 份声部 PDF", "Batch Export All %1 Parts to PDF", [mode2Root.studio.controller.splitPartItems.length]); font.family: mode2Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
+                    Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.trFmt("批量导出 %1 份分谱 PDF", "Export %1 Parts (PDF)", [mode2Root.studio.controller.splitPartItems.length]); font.family: mode2Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
                     MouseArea { id: batPdfMa; objectName: "batPdfMa"; anchors.fill: parent; hoverEnabled: true; enabled: !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.batchExportSplitPartsPdf() }
                 }
 
@@ -157,7 +157,7 @@ Flickable {
                         opacity: !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.5
                         color: batMsczMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg
                         border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("批量导出全部 .mscz", "Batch Export .mscz"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("批量导出 .mscz", "Export .mscz"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea { id: batMsczMa; objectName: "batMsczMa"; anchors.fill: parent; hoverEnabled: true; enabled: !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.batchExportSplitPartsMscz() }
                     }
                     Rectangle {
@@ -165,7 +165,7 @@ Flickable {
                         Layout.fillWidth: true; height: 32; radius: 6
                         color: openDirMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg
                         border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("打开分谱目录", "Open Parts Folder"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("打开分谱目录", "Open Parts Folder"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; color: mode2Root.studio.textPrimary }
                         MouseArea { id: openDirMa; objectName: "openDirMa"; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.openSplitPartsFolder() }
                     }
                 }
@@ -184,7 +184,7 @@ Flickable {
                             Text { Layout.fillWidth: true; text: mode2Root.studio.trFmt("%1 (%2小节)", "%1 (%2 bars)", [spRow.modelData.partName, spRow.modelData.measureCount]); font.family: mode2Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: mode2Root.studio.textPrimary; elide: Text.ElideRight }
                             Rectangle {
                                 implicitWidth: 68; height: 26; radius: 4; color: mode2Root.studio.accentCol
-                                Text { anchors.centerIn: parent; text: mode2Root.studio.tr("画布预览", "Open"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; color: "#FFFFFF" }
+                                Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("画布预览", "Open"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; color: "#FFFFFF" }
                                 MouseArea { objectName: "openSplit_" + spRow.index; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.openScoreFile(spRow.modelData.localPath) }
                             }
                         }
@@ -204,7 +204,7 @@ Flickable {
                 id: mgIn
                 anchors.fill: parent; anchors.margins: 12; spacing: 9
 
-                Text { text: mode2Root.studio.tr("分谱合总谱（交响标准排序）", "Merge Parts into Score"); font.family: mode2Root.studio.uiFont; font.pixelSize: 14; font.bold: true; color: mode2Root.studio.textPrimary }
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: mode2Root.studio.tr("分谱合总谱（交响标准排序）", "Merge Parts into Score"); font.family: mode2Root.studio.uiFont; font.pixelSize: 14; font.bold: true; color: mode2Root.studio.textPrimary }
                 QQC.TextField {
                     id: mgTitle; enabled: !mode2Root.studio.controller.sidecarBusy; objectName: "mgTitle"; Layout.fillWidth: true; height: 34
                     text: mode2Root.studio.tr("交响合谱总谱", "Merged Full Score")
@@ -219,7 +219,7 @@ Flickable {
                     Rectangle {
                         Layout.fillWidth: true; height: 34; radius: 6
                         color: pkMgMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.trFmt("选择多份分谱 (%1)", "Pick Parts (%1)", [mode2Root.studio.mergeFiles.length]); font.family: mode2Root.studio.uiFont; font.pixelSize: 13; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.trFmt("选择多份分谱 (%1)", "Pick Parts (%1)", [mode2Root.studio.mergeFiles.length]); font.family: mode2Root.studio.uiFont; font.pixelSize: 13; color: mode2Root.studio.textPrimary }
                         MouseArea {
                             id: pkMgMa; enabled: !mode2Root.studio.controller.sidecarBusy; objectName: "pkMgMa"; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: {
@@ -232,7 +232,7 @@ Flickable {
                         Layout.fillWidth: true; height: 34; radius: 6
                         opacity: mode2Root.studio.mergeFiles.length >= 2 && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: goMgMa.containsMouse ? mode2Root.studio.accentHover : mode2Root.studio.accentCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("合并并打开", "Merge & Open"); font.family: mode2Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("合并并打开", "Merge & Open"); font.family: mode2Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
                         MouseArea { id: goMgMa; objectName: "goMgMa"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.mergeFiles.length >= 2 && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runMergeParts(mode2Root.studio.mergeFiles, mgTitle.text, osChk.checked) }
                     }
                 }
@@ -292,7 +292,7 @@ Flickable {
                 id: cueCardIn
                 anchors.fill: parent; anchors.margins: 12; spacing: 8
 
-                Text {
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap;
                     text: mode2Root.studio.tr("交响长休止提示音 (Cue Notes)", "Orchestral Cue Notes")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 14; font.bold: true; color: mode2Root.studio.textPrimary
                 }
@@ -321,7 +321,7 @@ Flickable {
                         Layout.fillWidth: true; height: 34; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && mode2Root.studio.controller.partsList.length >= 2 && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: genCueMa.containsMouse ? mode2Root.studio.accentHover : mode2Root.studio.accentCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("一键生成提示音", "Generate Cues"); font.family: mode2Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("生成提示音", "Generate Cues"); font.family: mode2Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
                         MouseArea {
                             id: genCueMa; objectName: "genCueNotes"
                             anchors.fill: parent; hoverEnabled: true
@@ -335,7 +335,7 @@ Flickable {
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: stpCueMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg
                         border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("清除全部提示音", "Strip Cues"); font.family: mode2Root.studio.uiFont; font.pixelSize: 13; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("清除全部提示音", "Strip Cues"); font.family: mode2Root.studio.uiFont; font.pixelSize: 13; color: mode2Root.studio.textPrimary }
                         MouseArea {
                             id: stpCueMa; objectName: "stripCueNotes"
                             anchors.fill: parent; hoverEnabled: true
@@ -366,7 +366,7 @@ Flickable {
                     Layout.fillWidth: true; Layout.minimumWidth: 0
                     enabled: !mode2Root.studio.controller.sidecarBusy
                     checked: !mode2Root.studio.controller.preferSaveAsCopy
-                    text: mode2Root.studio.tr("原位更新当前乐谱（Ctrl+Z 一步撤销；取消则另存新窗口）", "Edit in-place (Ctrl+Z undo; uncheck to open new copy)")
+                    text: mode2Root.studio.tr("原位更新当前乐谱（可撤销；取消则另存副本）", "Edit in-place (undoable; uncheck for new copy)")
                     onClicked: mode2Root.studio.controller.preferSaveAsCopy = !mode2Root.studio.controller.preferSaveAsCopy
                 }
             }
@@ -383,7 +383,7 @@ Flickable {
                 color: !mode2Root.studio.showPublishingTools ? mode2Root.studio.chipActiveBg : (rehGrpMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg)
                 border.width: 1; border.color: !mode2Root.studio.showPublishingTools ? mode2Root.studio.chipActiveBorder : mode2Root.studio.lineCol
                 Text {
-                    anchors.centerIn: parent
+                    anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                     text: mode2Root.studio.tr("日常排练 (5)", "Rehearsal (5)")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: !mode2Root.studio.showPublishingTools
                     color: !mode2Root.studio.showPublishingTools ? mode2Root.studio.chipActiveText : mode2Root.studio.textPrimary
@@ -400,7 +400,7 @@ Flickable {
                 color: mode2Root.studio.showPublishingTools ? mode2Root.studio.chipActiveBg : (pubGrpMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg)
                 border.width: 1; border.color: mode2Root.studio.showPublishingTools ? mode2Root.studio.chipActiveBorder : mode2Root.studio.lineCol
                 Text {
-                    anchors.centerIn: parent
+                    anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                     text: mode2Root.studio.tr("出版与整理 (14)", "Publishing (14)")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: mode2Root.studio.showPublishingTools
                     color: mode2Root.studio.showPublishingTools ? mode2Root.studio.chipActiveText : mode2Root.studio.textPrimary
@@ -512,13 +512,13 @@ Flickable {
                 id: errataCardIn
                 anchors.fill: parent; anchors.margins: 12; spacing: 8
 
-                Text {
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap;
                     text: mode2Root.studio.tr("总谱 vs 分谱实音勘误 (Errata Diff)", "Score vs Part Errata Diff")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 14; font.bold: true; color: mode2Root.studio.textPrimary
                 }
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
-                    text: mode2Root.studio.tr("按实音比对当前总谱与单份乐手分谱，自动标出 P0 拍号/排练号、P1 音高/时值/延音、P2 力度/弓法差异。", "Compares live full score against an individual part at concert pitch (P0/P1/P2 errata).")
+                    text: mode2Root.studio.tr("按实音比对总谱与乐手分谱，自动标出拍号与排练号、音高与节奏、力度与弓法差异。", "Compares the full score against a part at concert pitch, highlighting meter, rehearsal mark, pitch, rhythm, and bowing differences.")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 12; color: mode2Root.studio.textSecondary
                 }
 
@@ -535,7 +535,7 @@ Flickable {
                         implicitWidth: 74; height: 32; radius: 6
                         opacity: !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: pkErrMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("选分谱…", "Pick…"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("选分谱…", "Pick…"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; color: mode2Root.studio.textPrimary }
                         MouseArea {
                             id: pkErrMa; objectName: "pickErrataPart"; anchors.fill: parent; enabled: !mode2Root.studio.controller.sidecarBusy; hoverEnabled: true; cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                             onClicked: {
@@ -602,7 +602,7 @@ Flickable {
                     color: runErrMa.containsMouse ? mode2Root.studio.accentHover : mode2Root.studio.accentCol
                     scale: runErrMa.pressed && ready ? 0.97 : 1.0
                     Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
-                    Text { anchors.centerIn: parent; text: mode2Root.studio.tr("执行实音勘误比对", "Run Errata Diff"); font.family: mode2Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
+                    Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("执行实音勘误比对", "Run Errata Diff"); font.family: mode2Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
                     MouseArea {
                         id: runErrMa; objectName: "runErrataBtn"; anchors.fill: parent; hoverEnabled: true
                         enabled: runErrBtn.ready
@@ -724,13 +724,13 @@ Flickable {
                 id: rehAuditCardIn
                 anchors.fill: parent; anchors.margins: 12; spacing: 8
 
-                Text {
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap;
                     text: mode2Root.studio.tr("全团排练号与结构一致核查", "Rehearsal Marks & Orchestra Consistency")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 14; font.bold: true; color: mode2Root.studio.textPrimary
                 }
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
-                    text: mode2Root.studio.tr("按交响乐团出版标准统一重编排练号（支持跳过易混字母 I 或方框小节号），一键全团体检拍号/排练号/反复/延长记号/速度并同步至全部声部。", "Re-letter rehearsal marks (Gould skip-I or boxed bar numbers), audit all parts for meter/rehearsal/repeat/fermata/tempo mismatches, and sync in one click.")
+                    text: mode2Root.studio.tr("按交响乐团出版标准重编排练号（支持跳过易混字母 I 或方框小节号），核查并同步各声部的拍号、排练号、反复、延长记号与速度。", "Re-letter rehearsal marks (skip-I or boxed bar numbers), audit all parts for meter, rehearsal, repeat, fermata, and tempo mismatches, and sync across parts.")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 11; color: mode2Root.studio.textSecondary
                 }
                 RowLayout {
@@ -748,7 +748,7 @@ Flickable {
                             Layout.fillWidth: true; height: 26; radius: 5
                             color: act ? mode2Root.studio.chipActiveBg : (rsMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg)
                             border.width: 1; border.color: act ? mode2Root.studio.chipActiveBorder : mode2Root.studio.lineCol
-                            Text { anchors.centerIn: parent; text: mode2Root.studio.tr(rsChip.modelData.zh, rsChip.modelData.en); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: rsChip.act; color: rsChip.act ? mode2Root.studio.chipActiveText : mode2Root.studio.textPrimary }
+                            Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr(rsChip.modelData.zh, rsChip.modelData.en); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: rsChip.act; color: rsChip.act ? mode2Root.studio.chipActiveText : mode2Root.studio.textPrimary }
                             MouseArea { id: rsMa; anchors.fill: parent; enabled: !mode2Root.studio.controller.sidecarBusy; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.rehearsalStyle = rsChip.modelData.k }
                         }
                     }
@@ -759,21 +759,21 @@ Flickable {
                         Layout.fillWidth: true; height: 30; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: renumMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("重编全团排练号", "Renumber Marks"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("重编全团排练号", "Renumber Marks"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea { id: renumMa; objectName: "renumberRehearsalsBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runRenumberRehearsalsOnCurrent(mode2Root.studio.rehearsalStyle, "A", 0, !mode2Root.studio.controller.preferSaveAsCopy) }
                     }
                     Rectangle {
                         Layout.fillWidth: true; height: 30; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: audMa.containsMouse ? mode2Root.studio.chipActiveBg : mode2Root.studio.fieldBg; border.width: 1; border.color: mode2Root.studio.chipActiveBorder
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("全团结构体检", "Audit Orchestra"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.chipActiveText }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("全团结构体检", "Audit Orchestra"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.chipActiveText }
                         MouseArea { id: audMa; objectName: "auditConsistencyBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runAuditScoreConsistencyOnCurrent() }
                     }
                     Rectangle {
                         Layout.fillWidth: true; height: 30; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: synMa.containsMouse ? mode2Root.studio.accentHover : mode2Root.studio.accentCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("一键同步全团", "Sync All Parts"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: "#FFFFFF" }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("同步全团声部", "Sync All Parts"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: "#FFFFFF" }
                         MouseArea { id: synMa; objectName: "syncStructuralBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runSyncStructuralMarksOnCurrent(!mode2Root.studio.controller.preferSaveAsCopy) }
                     }
                 }
@@ -972,7 +972,7 @@ Flickable {
                         color: propBowMa.containsMouse ? mode2Root.studio.accentHover : mode2Root.studio.accentCol
                         scale: propBowMa.pressed && ready ? 0.97 : 1.0
                         Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.trFmt("同步弓法至 %1 个声部", "Propagate to %1 Parts", [mode2Root.studio.bowingTargetIndices.length]); font.family: mode2Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.trFmt("同步弓法至 %1 个声部", "Propagate to %1 Parts", [mode2Root.studio.bowingTargetIndices.length]); font.family: mode2Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
                         MouseArea {
                             id: propBowMa; objectName: "propagateBowingsBtn"; anchors.fill: parent; hoverEnabled: true
                             enabled: propBowBtn.ready
@@ -1004,7 +1004,7 @@ Flickable {
                 id: videCardIn
                 anchors.fill: parent; anchors.margins: 12; spacing: 8
 
-                Text {
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap;
                     text: mode2Root.studio.tr("演出删节 (Vi–de Cut)", "Performance Cut (Vi–de)")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 14; font.bold: true; color: mode2Root.studio.textPrimary
                 }
@@ -1045,7 +1045,7 @@ Flickable {
                         readonly property bool act: mode2Root.studio.videMode === "mark"
                         color: act ? mode2Root.studio.chipActiveBg : (vm1Ma.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg)
                         border.width: 1; border.color: act ? mode2Root.studio.chipActiveBorder : mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("仅标 Vi–de", "Mark Vi–de"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: vmMarkChip.act; color: vmMarkChip.act ? mode2Root.studio.chipActiveText : mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("仅标 Vi–de", "Mark Vi–de"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: vmMarkChip.act; color: vmMarkChip.act ? mode2Root.studio.chipActiveText : mode2Root.studio.textPrimary }
                         MouseArea { id: vm1Ma; objectName: "videModeMark"; anchors.fill: parent; enabled: !mode2Root.studio.controller.sidecarBusy; hoverEnabled: true; cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: mode2Root.studio.videMode = "mark" }
                     }
                     Rectangle {
@@ -1054,7 +1054,7 @@ Flickable {
                         readonly property bool act: mode2Root.studio.videMode === "excise"
                         color: act ? mode2Root.studio.chipActiveBg : (vm2Ma.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg)
                         border.width: 1; border.color: act ? mode2Root.studio.chipActiveBorder : mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("切除演出稿", "Excise Copy"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: vmExciseChip.act; color: vmExciseChip.act ? mode2Root.studio.chipActiveText : mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("切除演出稿", "Excise Copy"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: vmExciseChip.act; color: vmExciseChip.act ? mode2Root.studio.chipActiveText : mode2Root.studio.textPrimary }
                         MouseArea { id: vm2Ma; objectName: "videModeExcise"; anchors.fill: parent; enabled: !mode2Root.studio.controller.sidecarBusy; hoverEnabled: true; cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: mode2Root.studio.videMode = "excise" }
                     }
                 }
@@ -1075,7 +1075,7 @@ Flickable {
                     color: videGoMa.containsMouse ? mode2Root.studio.accentHover : mode2Root.studio.accentCol
                     scale: videGoMa.pressed && ready ? 0.97 : 1.0
                     Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
-                    Text { anchors.centerIn: parent; text: mode2Root.studio.videMode === "excise" ? (mode2Root.studio.tr("生成删节演出稿", "Generate Excised Copy")) : (mode2Root.studio.tr("写入 Vi–de 删节标记", "Apply Vi–de Markers")); font.family: mode2Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
+                    Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.videMode === "excise" ? (mode2Root.studio.tr("生成删节演出稿", "Generate Excised Copy")) : (mode2Root.studio.tr("写入 Vi–de 删节标记", "Apply Vi–de Markers")); font.family: mode2Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
                     MouseArea {
                         id: videGoMa; objectName: "applyVideCutBtn"; anchors.fill: parent; hoverEnabled: true
                         enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy && (videRangeInput.text.trim().length > 0 || mode2Root.studio.controller.selectionRangeLabel.length > 0)
@@ -1132,22 +1132,22 @@ Flickable {
                         Layout.fillWidth: true; height: 32; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: inspRehMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("检视排练层", "Inspect"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("检视排练层", "Inspect"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea { id: inspRehMa; objectName: "inspectRehearsalBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runRehearsalLayerOnCurrent("inspect", "") }
                     }
                     Rectangle {
                         Layout.fillWidth: true; height: 32; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: stripRehMa.containsMouse ? mode2Root.studio.accentHover : mode2Root.studio.accentCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("恢复原典版", "Strip to Urtext"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF" }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("恢复原典版", "Strip to Urtext"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF" }
                         MouseArea { id: stripRehMa; objectName: "stripRehearsalBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runRehearsalLayerOnCurrent("strip", "") }
                     }
                 }
                 Rectangle {
-                    Layout.fillWidth: true; height: 32; radius: 6
+                    Layout.fillWidth: true; implicitHeight: Math.max(32, tagRehTxt.implicitHeight + 10); radius: 6; clip: true
                     opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                     color: tagRehMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.fieldBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                    Text { anchors.centerIn: parent; text: mode2Root.studio.tr("对照原典基准文件标蓝排练批注…", "Tag Edits vs Urtext Baseline…"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; color: mode2Root.studio.textPrimary }
+                    Text { id: tagRehTxt; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.leftMargin: 8; anchors.rightMargin: 8; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: mode2Root.studio.tr("对照原典标蓝批注…", "Tag Edits vs Urtext…"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; color: mode2Root.studio.textPrimary }
                     MouseArea {
                         id: tagRehMa; objectName: "tagRehearsalBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor
                         onClicked: {
@@ -1172,12 +1172,12 @@ Flickable {
 
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
-                    text: mode2Root.studio.tr("登台前就绪认证 · 一键整谱准备 · 实音切换", "Stage Readiness Gate · Auto-Prepare · Pitch Mode")
+                    text: mode2Root.studio.tr("登台就绪检查 · 整谱准备 · 实音切换", "Stage Readiness · Auto-Prepare · Pitch Mode")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 14; font.bold: true; color: mode2Root.studio.textPrimary
                 }
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
-                    text: mode2Root.studio.tr("按声部序、结构一致性、音域、长休止提示音与音乐厅翻页 5 维打分并签发登台就绪证书；支持一键整谱准备与实音 (C 调) ↔ 移调总谱无损切换。", "5-pillar pre-concert Go/No-Go audit & certificate PDF, one-click full stage preparation (order, sync, cues, turns), and lossless Concert <-> Transposed score conversion.")
+                    text: mode2Root.studio.tr("从声部顺序、结构一致性、音域、提示音与翻页核查登台就绪度并导出报告；支持整谱自动准备及实音 / 移调总谱无损切换。", "Audits score order, structural sync, ranges, cue notes, and page turns; exports a readiness report and converts between concert and transposed scores.")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 11; color: mode2Root.studio.textSecondary
                 }
                 RowLayout {
@@ -1186,7 +1186,7 @@ Flickable {
                         Layout.fillWidth: true; height: 32; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: autoPrepMa.containsMouse ? mode2Root.studio.accentHover : mode2Root.studio.accentCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("一键整谱登台准备 (排序+同步+提示音+翻页)", "One-Click Stage Auto-Prepare"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: "#FFFFFF" }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("整谱登台准备", "Stage Auto-Prepare"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: "#FFFFFF" }
                         MouseArea { id: autoPrepMa; objectName: "autoPrepareStageBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runAutoPrepareStageOnCurrent(mode2Root.studio.scoreOrderPreset, mode2Root.studio.layoutPreset, mode2Root.studio.deskRosterPreset, !mode2Root.studio.controller.preferSaveAsCopy) }
                     }
                 }
@@ -1196,14 +1196,14 @@ Flickable {
                         Layout.fillWidth: true; height: 30; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: rdyAudMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("登台前 5 维体检评分", "5-Pillar Readiness Audit"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("登台就绪检查", "Readiness Audit"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea { id: rdyAudMa; objectName: "preconcertReadinessBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runPreconcertReadinessOnCurrent(mode2Root.studio.deskRosterPreset, mode2Root.studio.scoreOrderPreset, mode2Root.studio.layoutPreset) }
                     }
                     Rectangle {
                         Layout.fillWidth: true; height: 30; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: rdyPdfMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("导出登台就绪证书 PDF", "Export Certificate PDF"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("导出就绪报告 PDF", "Certificate PDF"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea { id: rdyPdfMa; objectName: "exportReadinessPdfBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runExportReadinessPdfOnCurrent(mode2Root.studio.deskRosterPreset, mode2Root.studio.scoreOrderPreset, mode2Root.studio.layoutPreset) }
                     }
                 }
@@ -1213,14 +1213,14 @@ Flickable {
                         Layout.fillWidth: true; height: 28; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: cPitchMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("转实音总谱 (C 调)", "Concert Pitch (C)"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("实音总谱 (C)", "Concert Pitch"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; color: mode2Root.studio.textPrimary }
                         MouseArea { id: cPitchMa; objectName: "convertConcertPitchBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runConvertPitchModeOnCurrent("concert", !mode2Root.studio.controller.preferSaveAsCopy, mode2Root.studio.pitchModeKeylessBrass) }
                     }
                     Rectangle {
                         Layout.fillWidth: true; height: 28; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: tPitchMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("转移调总谱 (记谱)", "Transposed Score"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("移调总谱", "Transposed Score"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; color: mode2Root.studio.textPrimary }
                         MouseArea { id: tPitchMa; objectName: "convertTransposedPitchBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runConvertPitchModeOnCurrent("transposed", !mode2Root.studio.controller.preferSaveAsCopy, mode2Root.studio.pitchModeKeylessBrass) }
                     }
                 }
@@ -1230,7 +1230,7 @@ Flickable {
                     border.width: 1; border.color: mode2Root.studio.pitchModeKeylessBrass ? mode2Root.studio.chipActiveBorder : mode2Root.studio.lineCol
                     Text {
                         anchors.centerIn: parent; width: parent.width - 12; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
-                        text: (mode2Root.studio.pitchModeKeylessBrass ? "✓ " : "○ ") + (mode2Root.studio.tr("传统无调号铜管记谱（圆号/小号转调时省去调号改用临时记号）", "Keyless Brass Convention (Omit Horn/Trumpet Key Signatures)"))
+                        text: (mode2Root.studio.pitchModeKeylessBrass ? "✓ " : "○ ") + (mode2Root.studio.tr("无调号铜管记谱", "Keyless Brass"))
                         font.family: mode2Root.studio.uiFont; font.pixelSize: 10; font.bold: mode2Root.studio.pitchModeKeylessBrass
                         color: mode2Root.studio.pitchModeKeylessBrass ? mode2Root.studio.chipActiveText : mode2Root.studio.textSecondary
                     }
@@ -1259,7 +1259,7 @@ Flickable {
                     opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                     color: rdyClrUncMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.warnBorder
                     Text {
-                        anchors.centerIn: parent
+                        anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                         text: mode2Root.studio.zh
                             ? ("确认并清除 " + parent.strippableCnt + " 处 OMR 存疑标记")
                             : ("Clear " + parent.strippableCnt + " Reviewed OMR Uncertain Marker(s)")
@@ -1277,7 +1277,7 @@ Flickable {
                     Layout.fillWidth: true; height: 26; radius: 6
                     color: rdyRevOtherMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
                     Text {
-                        anchors.centerIn: parent
+                        anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                         text: mode2Root.studio.zh
                             ? ("仍有 " + parent.otherCheckCnt + " 处 OMR 待核对项（连线/节奏/分歧）→ 打开对照栏复核")
                             : (parent.otherCheckCnt + " other OMR check(s) (slur/rhythm/diff) — open Compare Pane")
@@ -1302,13 +1302,13 @@ Flickable {
                 id: condCardIn
                 anchors.fill: parent; anchors.margins: 12; spacing: 8
 
-                Text {
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap;
                     text: mode2Root.studio.tr("管乐共行并谱 / 拆谱（a 2 · 1. · 2.）", "Condense & Explode Winds (a 2 / 1. / 2.)")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 14; font.bold: true; color: mode2Root.studio.textPrimary
                 }
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
-                    text: mode2Root.studio.tr("将两行木管/铜管并入总谱共行并自动标出 a 2、1.、2. 与双声部符干；或一键将共行声部拆回两位乐手。", "Condense two wind/brass staves onto one shared staff (a 2 / 1. / 2.), or explode back into 2 independent players.")
+                    text: mode2Root.studio.tr("将两行木管/铜管并入总谱共行并自动标注 a 2、1.、2. 与双声部符干，或将共行声部拆回两位乐手。", "Condense two wind/brass staves onto one shared staff (a 2 / 1. / 2.), or explode back into 2 independent players.")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 12; color: mode2Root.studio.textSecondary
                 }
                 RowLayout {
@@ -1397,7 +1397,7 @@ Flickable {
                         readonly property bool ready: mode2Root.studio.controller.hasScore && mode2Root.studio.controller.partsList.length >= 2 && mode2Root.studio.condenseIdx1 !== mode2Root.studio.condenseIdx2 && !mode2Root.studio.controller.sidecarBusy
                         opacity: ready ? 1.0 : 0.45
                         color: condGoMa.containsMouse ? mode2Root.studio.accentHover : mode2Root.studio.accentCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("共行并谱 (a 2)", "Condense (a 2)"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF" }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("共行并谱 (a 2)", "Condense (a 2)"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF" }
                         MouseArea {
                             id: condGoMa; objectName: "condenseWindsBtn"; anchors.fill: parent; hoverEnabled: true
                             enabled: mode2Root.studio.controller.hasScore && mode2Root.studio.controller.partsList.length >= 2 && mode2Root.studio.condenseIdx1 !== mode2Root.studio.condenseIdx2 && !mode2Root.studio.controller.sidecarBusy
@@ -1415,7 +1415,7 @@ Flickable {
                         Layout.fillWidth: true; height: 32; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && mode2Root.studio.controller.partsList.length >= 1 && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: explGoMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("拆分共行声部", "Explode to 2"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("拆分共行声部", "Explode to 2"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea {
                             id: explGoMa; objectName: "explodeWindsBtn"; anchors.fill: parent; hoverEnabled: true
                             enabled: mode2Root.studio.controller.hasScore && mode2Root.studio.controller.partsList.length >= 1 && !mode2Root.studio.controller.sidecarBusy
@@ -1442,12 +1442,12 @@ Flickable {
                 anchors.fill: parent; anchors.margins: 12; spacing: 8
 
                 Text {
-                    text: mode2Root.studio.tr("移调乐器一键代吹转换", "Transposing Instrument Substitution")
+                    text: mode2Root.studio.tr("移调乐器代吹转换", "Instrument Substitution")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 14; font.bold: true; color: mode2Root.studio.textPrimary
                 }
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
-                    text: mode2Root.studio.tr("实音完全不变，自动重写记谱音高、等音调号与 <transpose>（如 A 调单簧管 ↔ B♭ 单簧管、E♭ 圆号 ↔ F 圆号）。", "Preserves exact sounding pitch while rewriting written notes, key signature, and transposition.")
+                    text: mode2Root.studio.tr("保持实音不变，自动重写记谱音高、等音调号与移调标记（如 A 调单簧管 ↔ B♭ 单簧管、E♭ 圆号 ↔ F 圆号）。", "Preserves exact sounding pitch while rewriting written notes, key signature, and transposition.")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 12; color: mode2Root.studio.textSecondary
                 }
                 Flow {
@@ -1539,8 +1539,8 @@ Flickable {
                         Text {
                             anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                             text: mode2Root.studio.showHistoricalCrooks
-                                ? (mode2Root.studio.tr("收起古典变音管 (22 调)", "Hide Historical Crooks (22)"))
-                                : (mode2Root.studio.tr("展开古典变音管 (D/E/G/F/A/E♭…)", "Historical Crooks (D/E/G/F/A/Eb…)"))
+                                ? (mode2Root.studio.tr("收起变音管", "Hide Crooks"))
+                                : (mode2Root.studio.tr("古典变音管 (22 调)", "Historical Crooks (22)"))
                             font.family: mode2Root.studio.uiFont; font.pixelSize: 10; font.bold: mode2Root.studio.showHistoricalCrooks
                             color: mode2Root.studio.showHistoricalCrooks ? mode2Root.studio.chipActiveText : mode2Root.studio.textSecondary
                         }
@@ -1566,7 +1566,7 @@ Flickable {
                     Layout.fillWidth: true; height: 32; radius: 6
                     opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                     color: subGoMa.containsMouse ? mode2Root.studio.accentHover : mode2Root.studio.accentCol
-                    Text { anchors.centerIn: parent; text: mode2Root.studio.tr("实音不变代吹转换", "Substitute Instrument"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF" }
+                    Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("实音不变代吹转换", "Substitute Instrument"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF" }
                     MouseArea {
                         id: subGoMa; objectName: "substituteInstBtn"; anchors.fill: parent; hoverEnabled: true
                         enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor
@@ -1591,7 +1591,7 @@ Flickable {
                 id: layCardIn
                 anchors.fill: parent; anchors.margins: 12; spacing: 8
 
-                Text {
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap;
                     text: mode2Root.studio.tr("智能翻页 · 乐团大开本排页 & 骑马钉", "Smart Page Turns · Concert Layout & Booklet")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 14; font.bold: true; color: mode2Root.studio.textPrimary
                 }
@@ -1616,7 +1616,7 @@ Flickable {
                             Layout.fillWidth: true; height: 26; radius: 5
                             color: act ? mode2Root.studio.chipActiveBg : (ppMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg)
                             border.width: 1; border.color: act ? mode2Root.studio.chipActiveBorder : mode2Root.studio.lineCol
-                            Text { anchors.centerIn: parent; text: mode2Root.studio.tr(ppChip.modelData.zh, ppChip.modelData.en); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: ppChip.act; color: ppChip.act ? mode2Root.studio.chipActiveText : mode2Root.studio.textPrimary }
+                            Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr(ppChip.modelData.zh, ppChip.modelData.en); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: ppChip.act; color: ppChip.act ? mode2Root.studio.chipActiveText : mode2Root.studio.textPrimary }
                             MouseArea { id: ppMa; anchors.fill: parent; enabled: !mode2Root.studio.controller.sidecarBusy; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.layoutPreset = ppChip.modelData.k }
                         }
                     }
@@ -1624,28 +1624,28 @@ Flickable {
                 RowLayout {
                     Layout.fillWidth: true; spacing: 5
                     Rectangle {
-                        Layout.fillWidth: true; height: 24; radius: 5
+                        Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: Math.max(26, ptRecTxt.implicitHeight + 8); radius: 5; clip: true
                         readonly property bool act: !mode2Root.studio.pageTurnStartOnVerso
                         color: act ? mode2Root.studio.chipActiveBg : (ptRecMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg)
                         border.width: 1; border.color: act ? mode2Root.studio.chipActiveBorder : mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("右页起谱 (第1页·奇数页翻)", "Recto Start (p.1 · Odd Turns)"); font.family: mode2Root.studio.uiFont; font.pixelSize: 10; font.bold: parent.act; color: parent.act ? mode2Root.studio.chipActiveText : mode2Root.studio.textSecondary }
+                        Text { id: ptRecTxt; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.leftMargin: 6; anchors.rightMargin: 6; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: mode2Root.studio.tr("右页起谱 (p.1)", "Recto Start (p.1)"); font.family: mode2Root.studio.uiFont; font.pixelSize: 10; font.bold: parent.act; color: parent.act ? mode2Root.studio.chipActiveText : mode2Root.studio.textSecondary }
                         MouseArea { id: ptRecMa; objectName: "pageTurnRectoChip"; anchors.fill: parent; hoverEnabled: true; enabled: !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.pageTurnStartOnVerso = false }
                     }
                     Rectangle {
-                        Layout.fillWidth: true; height: 24; radius: 5
+                        Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: Math.max(26, ptVerTxt.implicitHeight + 8); radius: 5; clip: true
                         readonly property bool act: mode2Root.studio.pageTurnStartOnVerso
                         color: act ? mode2Root.studio.chipActiveBg : (ptVerMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg)
                         border.width: 1; border.color: act ? mode2Root.studio.chipActiveBorder : mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("左页起谱 (第2页·封面后)", "Verso Start (p.2 · After Cover)"); font.family: mode2Root.studio.uiFont; font.pixelSize: 10; font.bold: parent.act; color: parent.act ? mode2Root.studio.chipActiveText : mode2Root.studio.textSecondary }
+                        Text { id: ptVerTxt; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.leftMargin: 6; anchors.rightMargin: 6; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: mode2Root.studio.tr("左页起谱 (p.2)", "Verso Start (p.2)"); font.family: mode2Root.studio.uiFont; font.pixelSize: 10; font.bold: parent.act; color: parent.act ? mode2Root.studio.chipActiveText : mode2Root.studio.textSecondary }
                         MouseArea { id: ptVerMa; objectName: "pageTurnVersoChip"; anchors.fill: parent; hoverEnabled: true; enabled: !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.pageTurnStartOnVerso = true }
                     }
                 }
                 Rectangle {
-                    Layout.fillWidth: true; height: 32; radius: 6
+                    Layout.fillWidth: true; implicitHeight: Math.max(32, ptGoTxt.implicitHeight + 10); radius: 6; clip: true
                     opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                     color: ptGoMa.containsMouse ? mode2Root.studio.chipActiveBg : mode2Root.studio.fieldBg
                     border.width: 1; border.color: mode2Root.studio.chipActiveBorder
-                    Text { anchors.centerIn: parent; text: mode2Root.studio.tr("一键智能翻页优化（休止符对齐 + V.S.）", "Optimize Page Turns (Rests + V.S.)"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: mode2Root.studio.chipActiveText }
+                    Text { id: ptGoTxt; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.leftMargin: 8; anchors.rightMargin: 8; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: mode2Root.studio.tr("智能翻页优化", "Optimize Page Turns"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: mode2Root.studio.chipActiveText }
                     MouseArea { id: ptGoMa; objectName: "optimizePageTurnsBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runOptimizePageTurnsOnCurrent(mode2Root.studio.layoutPreset, 0, true, !mode2Root.studio.controller.preferSaveAsCopy, mode2Root.studio.pageTurnStartOnVerso ? 2 : 1) }
                 }
                 RowLayout {
@@ -1654,14 +1654,14 @@ Flickable {
                         Layout.fillWidth: true; height: 32; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: layGoMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("应用乐团排页", "Apply Layout"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("应用乐团排页", "Apply Layout"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea { id: layGoMa; objectName: "applyConcertLayoutBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runConcertLayoutOnCurrent(mode2Root.studio.layoutPreset, true, !mode2Root.studio.controller.preferSaveAsCopy, mode2Root.studio.pageTurnStartOnVerso ? 2 : 1) }
                     }
                     Rectangle {
                         Layout.fillWidth: true; height: 32; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: bkGoMa.containsMouse ? mode2Root.studio.accentHover : mode2Root.studio.accentCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("导出骑马钉 PDF", "Booklet PDF"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF" }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("导出骑马钉 PDF", "Booklet PDF"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF" }
                         MouseArea { id: bkGoMa; objectName: "exportBookletPdfBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runExportBookletPdfOnCurrent(mode2Root.studio.layoutPreset, true) }
                     }
                 }
@@ -1679,13 +1679,13 @@ Flickable {
                 id: divClefCardIn
                 anchors.fill: parent; anchors.margins: 12; spacing: 8
 
-                Text {
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap;
                     text: mode2Root.studio.tr("弦乐 Divisi 分台与智能换谱号", "String Divisi & Smart Auto-Ledger Clef")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 14; font.bold: true; color: mode2Root.studio.textPrimary
                 }
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
-                    text: mode2Root.studio.tr("将弦乐和弦或双声部一键拆分为外席/内席分台（div. 1/2），或为中提琴/大提琴/大管/长号自动优化高把位谱号以消除密集加线（音高不变）。", "Split string chords/voices into outside/inside desk parts (div. 1/2), or auto-switch Viola/Cello/Bassoon/Trombone clefs to eliminate excess ledger lines.")
+                    text: mode2Root.studio.tr("将弦乐和弦或双声部拆分为外席/内席分台（div. 1/2），或为中提琴、大提琴、大管、长号自动优化高把位谱号以减少加线。", "Split string chords/voices into outside/inside desk parts (div. 1/2), or auto-switch Viola/Cello/Bassoon/Trombone clefs to eliminate excess ledger lines.")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 11; color: mode2Root.studio.textSecondary
                 }
                 Flow {
@@ -1727,10 +1727,10 @@ Flickable {
                 RowLayout {
                     Layout.fillWidth: true; spacing: 6
                     Rectangle {
-                        Layout.fillWidth: true; height: 30; radius: 6
+                        Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: Math.max(30, dvSpTxt.implicitHeight + 10); radius: 6; clip: true
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy && mode2Root.studio.controller.partsList.length > 0 ? 1.0 : 0.45
                         color: dvSpMa.containsMouse ? mode2Root.studio.chipActiveBg : mode2Root.studio.fieldBg; border.width: 1; border.color: mode2Root.studio.chipActiveBorder
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("拆分外席/内席 (div. 1/2)", "Split Divisi (1/2)"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.chipActiveText }
+                        Text { id: dvSpTxt; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.leftMargin: 6; anchors.rightMargin: 6; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: mode2Root.studio.tr("拆分外席/内席 (div. 1/2)", "Split Divisi (1/2)"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.chipActiveText }
                         MouseArea {
                             id: dvSpMa; objectName: "splitStringDivisiBtn"; anchors.fill: parent; hoverEnabled: true
                             enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy && mode2Root.studio.controller.partsList.length > 0
@@ -1744,11 +1744,11 @@ Flickable {
                     }
                     Rectangle {
                         id: dvCdBtn
-                        Layout.fillWidth: true; height: 30; radius: 6
+                        Layout.fillWidth: true; Layout.fillHeight: true; implicitHeight: Math.max(30, dvCdTxt.implicitHeight + 10); radius: 6; clip: true
                         readonly property bool canCondensePair: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy && mode2Root.studio.controller.partsList.length >= 2 && mode2Root.studio.divisiPartIndex >= 0 && mode2Root.studio.divisiPartIndex < mode2Root.studio.controller.partsList.length - 1
                         opacity: canCondensePair ? 1.0 : 0.45
                         color: dvCdMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("相邻两台合回声部", "Condense Adjacent"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { id: dvCdTxt; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.leftMargin: 6; anchors.rightMargin: 6; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: mode2Root.studio.tr("相邻两台合回声部", "Condense Adjacent"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea {
                             id: dvCdMa; objectName: "condenseStringDivisiBtn"; anchors.fill: parent; hoverEnabled: true
                             enabled: dvCdBtn.canCondensePair
@@ -1797,10 +1797,10 @@ Flickable {
                     }
                 }
                 Rectangle {
-                    Layout.fillWidth: true; height: 30; radius: 6
+                    Layout.fillWidth: true; implicitHeight: Math.max(30, clGoTxt.implicitHeight + 10); radius: 6; clip: true
                     opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy && mode2Root.studio.controller.partsList.length > 0 ? 1.0 : 0.45
                     color: clGoMa.containsMouse ? mode2Root.studio.accentHover : mode2Root.studio.accentCol
-                    Text { anchors.centerIn: parent; text: mode2Root.studio.tr("应用声部谱号优化（实音不变）", "Apply Part Clef Optimization"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: "#FFFFFF" }
+                    Text { id: clGoTxt; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.leftMargin: 8; anchors.rightMargin: 8; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: mode2Root.studio.tr("应用谱号优化", "Optimize Part Clefs"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: "#FFFFFF" }
                     MouseArea {
                         id: clGoMa; objectName: "convertPartClefBtn"; anchors.fill: parent; hoverEnabled: true
                         enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy && mode2Root.studio.controller.partsList.length > 0
@@ -1827,12 +1827,13 @@ Flickable {
                 anchors.fill: parent; anchors.margins: 12; spacing: 8
 
                 Text {
-                    text: mode2Root.studio.tr("乐团登台谱台分发包 (Stage Desk Kit)", "Orchestra Stage Desk Distribution Kit")
+                    Layout.fillWidth: true; wrapMode: Text.WordWrap
+                    text: mode2Root.studio.tr("登台谱台分发包", "Stage Desk Print Kit")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 14; font.bold: true; color: mode2Root.studio.textPrimary
                 }
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
-                    text: mode2Root.studio.tr("一键按乐团弦乐编制批量生成带首席/逐台编号盖章的分谱 PDF（如 Violin I · Desk 1 / 8），附指挥总目录、排练号索引与 print manifest.json 打包送印。", "Generates a print-shop ZIP with cover + desk roster TOC + rehearsal index + desk-stamped part PDFs (Violin I · Desk 1/8 Concertmaster, etc.).")
+                    text: mode2Root.studio.tr("按乐团弦乐编制批量生成带首席与台号标注的分谱 PDF（如 Violin I · Desk 1/8），附总目录、排练号索引与印制清单。", "Generates a print-shop ZIP with cover, desk roster TOC, rehearsal index, and desk-stamped part PDFs (Violin I · Desk 1/8 Concertmaster, etc.).")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 11; color: mode2Root.studio.textSecondary
                 }
                 RowLayout {
@@ -1850,16 +1851,16 @@ Flickable {
                             Layout.fillWidth: true; height: 26; radius: 5
                             color: act ? mode2Root.studio.chipActiveBg : (dkMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg)
                             border.width: 1; border.color: act ? mode2Root.studio.chipActiveBorder : mode2Root.studio.lineCol
-                            Text { anchors.centerIn: parent; text: mode2Root.studio.tr(dkChip.modelData.zh, dkChip.modelData.en); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: dkChip.act; color: dkChip.act ? mode2Root.studio.chipActiveText : mode2Root.studio.textPrimary }
+                            Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr(dkChip.modelData.zh, dkChip.modelData.en); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: dkChip.act; color: dkChip.act ? mode2Root.studio.chipActiveText : mode2Root.studio.textPrimary }
                             MouseArea { id: dkMa; anchors.fill: parent; enabled: !mode2Root.studio.controller.sidecarBusy; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.deskRosterPreset = dkChip.modelData.k }
                         }
                     }
                 }
                 Rectangle {
-                    Layout.fillWidth: true; height: 32; radius: 6
+                    Layout.fillWidth: true; implicitHeight: Math.max(32, dkGoTxt.implicitHeight + 10); radius: 6; clip: true
                     opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                     color: dkGoMa.containsMouse ? mode2Root.studio.accentHover : mode2Root.studio.accentCol
-                    Text { anchors.centerIn: parent; text: mode2Root.studio.tr("生成全团登台谱台印制包 (ZIP)", "Export Stage-Ready Desk Kit (ZIP)"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF" }
+                    Text { id: dkGoTxt; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.leftMargin: 8; anchors.rightMargin: 8; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: mode2Root.studio.tr("导出谱台包 (ZIP)", "Export Desk Kit"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF" }
                     MouseArea { id: dkGoMa; objectName: "exportStageDeskKitBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runExportStageDeskKitOnCurrent(mode2Root.studio.deskRosterPreset, mode2Root.studio.layoutPreset) }
                 }
             }
@@ -1883,7 +1884,7 @@ Flickable {
                 }
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
-                    text: mode2Root.studio.tr("一键按国际交响总谱顺序重排并加配声部组括号；合成实音双行指挥/排练钢琴缩谱；生成 Daniels 编制简记、各声部音域越界核查与预估时长单。", "Standardize Bärenreiter orchestral score order with section brackets, synthesize concert-pitch 2-staff piano reduction, and audit Daniels instrumentation, ranges & timing.")
+                    text: mode2Root.studio.tr("按国际交响总谱顺序重排声部并加配组括号；合成实音双行指挥/排练钢琴缩谱；生成标准编制简记、音域核查与预估时长单。", "Standardize orchestral score order with section brackets, synthesize a concert-pitch 2-staff piano reduction, and audit instrumentation, ranges, and timing.")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 11; color: mode2Root.studio.textSecondary
                 }
                 RowLayout {
@@ -1950,14 +1951,14 @@ Flickable {
                         Layout.fillWidth: true; height: 30; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: instAnMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("编制简记与音域体检", "Instrumentation Audit"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("编制与音域体检", "Instrumentation Audit"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea { id: instAnMa; objectName: "analyzeInstrumentationBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runAnalyzeInstrumentationOnCurrent(mode2Root.studio.deskRosterPreset) }
                     }
                     Rectangle {
                         Layout.fillWidth: true; height: 30; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: instPdfMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("导出编制核查单 PDF", "Export Sheet PDF"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("导出编制单 PDF", "Roster PDF"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea { id: instPdfMa; objectName: "exportInstrumentationPdfBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runExportInstrumentationPdfOnCurrent(mode2Root.studio.deskRosterPreset) }
                     }
                 }
@@ -2000,7 +2001,7 @@ Flickable {
                 }
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
-                    text: mode2Root.studio.tr("自动补全跨小节/跨八度/转调后礼貌临时记号并闭合渐强弱线；跨版本导出/导入首席弓法包 (.gmbow.json)；自动计算打击乐最少乐手排兵与定音鼓改调表。", "Insert courtesy accidentals & close hairpins, transfer portable .gmbow.json concertmaster bowings across editions, and compute optimal percussion player & timpani tuning plans.")
+                    text: mode2Root.studio.tr("自动补全跨小节与转调后的礼貌临时记号并整理渐强弱线；跨版本导出与导入首席弓法包；计算打击乐最少乐手排兵与定音鼓调音表。", "Insert courtesy accidentals and clean hairpins, transfer portable concertmaster bowing packages across editions, and compute optimal percussion player and timpani tuning plans.")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 11; color: mode2Root.studio.textSecondary
                 }
                 RowLayout {
@@ -2032,7 +2033,7 @@ Flickable {
                     Layout.fillWidth: true; height: 32; radius: 6
                     opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                     color: hygGoMa.containsMouse ? mode2Root.studio.accentHover : mode2Root.studio.accentCol
-                    Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("一键补全礼貌临时记号与渐强弱清理", "Apply Courtesy Accidentals & Hygiene"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: "#FFFFFF" }
+                    Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("礼貌记号与力度清理", "Courtesy & Hygiene"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: "#FFFFFF" }
                     MouseArea { id: hygGoMa; objectName: "notationHygieneBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runNotationHygieneOnCurrent(mode2Root.studio.hygieneStyle, !mode2Root.studio.controller.preferSaveAsCopy) }
                 }
                 Rectangle {
@@ -2047,14 +2048,14 @@ Flickable {
                         Layout.fillWidth: true; height: 30; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: bowExpMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("导出首席弓法包 (.gmbow)", "Export Bowing Pkg"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("导出弓法包", "Export Bowings"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea { id: bowExpMa; objectName: "exportBowingPkgBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runExportBowingTemplateOnCurrent("", "", "") }
                     }
                     Rectangle {
                         Layout.fillWidth: true; height: 30; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: bowImpMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("导入应用弓法包…", "Import Bowing Pkg…"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("导入弓法包…", "Import Bowings…"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea {
                             id: bowImpMa; objectName: "importBowingPkgBtn"; anchors.fill: parent; hoverEnabled: true
                             enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor
@@ -2077,14 +2078,14 @@ Flickable {
                         Layout.fillWidth: true; height: 30; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: percAnMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("打击乐/定音鼓排兵", "Percussion Plan"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("打击乐排兵", "Percussion Plan"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea { id: percAnMa; objectName: "analyzePercussionBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runAnalyzePercussionOnCurrent(2) }
                     }
                     Rectangle {
                         Layout.fillWidth: true; height: 30; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: percPdfMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("导出排兵调音单 PDF", "Assignment Sheet PDF"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("导出排兵单 PDF", "Assignment PDF"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea { id: percPdfMa; objectName: "exportPercussionPdfBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runExportPercussionPdfOnCurrent(2) }
                     }
                 }
@@ -2131,14 +2132,14 @@ Flickable {
                         Layout.fillWidth: true; height: 30; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: rdmAnMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("指挥结构时序蓝图", "Conductor Roadmap"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("指挥时序蓝图", "Conductor Roadmap"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea { id: rdmAnMa; objectName: "conductorRoadmapBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runConductorRoadmapOnCurrent(24) }
                     }
                     Rectangle {
                         Layout.fillWidth: true; height: 30; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: rdmPdfMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("导出指挥台蓝图 PDF", "Export Roadmap PDF"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("导出蓝图 PDF", "Roadmap PDF"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea { id: rdmPdfMa; objectName: "exportConductorRoadmapPdfBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runExportConductorRoadmapPdfOnCurrent(24) }
                     }
                 }
@@ -2154,14 +2155,14 @@ Flickable {
                         Layout.fillWidth: true; height: 30; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: bowAudMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("弦乐弓法/拨奏质检", "Audit Bowings"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("弓法/拨奏质检", "Audit Bowings"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea { id: bowAudMa; objectName: "auditBowingsBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runAuditStringBowingsOnCurrent(false, !mode2Root.studio.controller.preferSaveAsCopy) }
                     }
                     Rectangle {
                         Layout.fillWidth: true; height: 30; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: bowFixMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("自动补全遗漏 arco", "Auto-Fix Missing arco"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("补全遗漏 arco", "Fix Missing arco"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea { id: bowFixMa; objectName: "autoFixArcoBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runAuditStringBowingsOnCurrent(true, !mode2Root.studio.controller.preferSaveAsCopy) }
                     }
                 }
@@ -2182,7 +2183,7 @@ Flickable {
                     Layout.fillWidth: true; height: 32; radius: 6
                     opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                     color: enhGoMa.containsMouse ? mode2Root.studio.accentHover : mode2Root.studio.accentCol
-                    Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("一键简化极端调号与重升降等音（实音不变）", "Simplify Extreme Keys & Enharmonics"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: "#FFFFFF" }
+                    Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("简化极端调号与重升降", "Simplify Keys & Enharmonics"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: "#FFFFFF" }
                     MouseArea { id: enhGoMa; objectName: "simplifyEnharmonicsBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runSimplifyEnharmonicsOnCurrent(true, !mode2Root.studio.controller.preferSaveAsCopy) }
                 }
                 Rectangle {
@@ -2205,7 +2206,7 @@ Flickable {
                 id: playCardIn
                 anchors.fill: parent; anchors.margins: 12; spacing: 8
 
-                Text {
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap;
                     text: mode2Root.studio.tr("音域与管乐换气 · 分谱回写 · 音乐会换场单", "Playability & Breaths · Back-Prop · Program")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 14; font.bold: true; color: mode2Root.studio.textPrimary
                 }
@@ -2220,14 +2221,14 @@ Flickable {
                         Layout.fillWidth: true; height: 32; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: playAudMa.containsMouse ? mode2Root.studio.accentHover : mode2Root.studio.accentCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("音域与管乐换气质检", "Audit Range & Breaths"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: "#FFFFFF" }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("音域与换气质检", "Range & Breaths"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: "#FFFFFF" }
                         MouseArea { id: playAudMa; objectName: "auditPlayabilityBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runAuditPlayabilityOnCurrent(12.0, false, !mode2Root.studio.controller.preferSaveAsCopy) }
                     }
                     Rectangle {
                         Layout.fillWidth: true; height: 32; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: playBrMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("自动插管乐换气记号", "Auto-Insert Breaths"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("自动插换气记号", "Insert Breaths"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea { id: playBrMa; objectName: "autoBreathsBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runAuditPlayabilityOnCurrent(12.0, true, !mode2Root.studio.controller.preferSaveAsCopy) }
                     }
                 }
@@ -2250,7 +2251,7 @@ Flickable {
                         Layout.fillWidth: true; height: 32; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: bpMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("分谱修订回写总谱…", "Back-Prop Part -> Score…"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("分谱回写总谱…", "Part → Score…"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea {
                             id: bpMa; objectName: "backpropPartBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor
                             onClicked: {
@@ -2263,7 +2264,7 @@ Flickable {
                         Layout.fillWidth: true; height: 32; radius: 6
                         opacity: !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: progMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("音乐会换场单 PDF…", "Concert Program PDF…"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("换场单 PDF…", "Program PDF…"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea {
                             id: progMa; objectName: "concertProgramPdfBtn"; anchors.fill: parent; hoverEnabled: true; enabled: !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor
                             onClicked: {
@@ -2299,7 +2300,7 @@ Flickable {
                 id: v098CardIn
                 anchors.fill: parent; anchors.margins: 12; spacing: 8
 
-                Text {
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap;
                     text: mode2Root.studio.tr("换乐器/弱音器 · 总谱勘误修复 · 节拍轨 MIDI", "Doubling/Mutes · Errata Fix · Click-Track MIDI")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 14; font.bold: true; color: mode2Root.studio.textPrimary
                 }
@@ -2351,7 +2352,7 @@ Flickable {
                         Layout.fillWidth: true; height: 32; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: efixMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("按权威总谱修复勘误…", "Auto-Fix Errata from Score…"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("按总谱修复勘误…", "Fix Errata…"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea {
                             id: efixMa; objectName: "applyErrataFixesBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor
                             onClicked: {
@@ -2364,7 +2365,7 @@ Flickable {
                         Layout.fillWidth: true; height: 32; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: clkMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("导出排练节拍轨 MIDI", "Export Click-Track MIDI"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("导出节拍轨 MIDI", "Click-Track MIDI"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea { id: clkMa; objectName: "exportClickTrackMidiBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runExportClickTrackMidiOnCurrent(1, true, true) }
                     }
                 }
@@ -2394,13 +2395,13 @@ Flickable {
                 id: v099CardIn
                 anchors.fill: parent; anchors.margins: 12; spacing: 8
 
-                Text {
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap;
                     text: mode2Root.studio.tr("多小节休止 · 考团选段 · 巡演谱库归档", "Multi-Rest · Excerpt Extractor · Tour Archive")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 14; font.bold: true; color: mode2Root.studio.textPrimary
                 }
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
-                    text: mode2Root.studio.tr("按指挥地标（排练号/速度/拍号/调号/延长号/反复）安全重建多小节休止并标 TACET；按当前选区或自定义起止小节无损抽离考团/分声部选段；或一键打包总谱、全套分谱、A4 谱库出入库清单 PDF 与 SHA-256 校验归档 ZIP。", "Rebuild conductor-landmark-safe multi-measure rests (+ TACET), extract state-carrying audition/sectional excerpts, or package a SHA-256 verified Tour & Library Archive ZIP + Check-In/Out Manifest PDF.")
+                    text: mode2Root.studio.tr("按指挥地标（排练号、速度、拍号、调号、延长号与反复）重建多小节休止并标 TACET；抽离考团或分声部选段；或打包总谱、全套分谱与谱库出入库清单归档 ZIP。", "Rebuild landmark-safe multi-measure rests (+ TACET), extract audition/sectional excerpts, or package a complete Tour & Library Archive ZIP with Check-In/Out Manifest PDF.")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 11; color: mode2Root.studio.textSecondary
                 }
                 RowLayout {
@@ -2441,14 +2442,14 @@ Flickable {
                         Layout.fillWidth: true; height: 32; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: libPdfMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("谱库出入库清单 PDF", "Library Manifest PDF"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("谱库清单 PDF", "Manifest PDF"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea { id: libPdfMa; objectName: "libraryManifestPdfBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runExportLibraryManifestPdfOnCurrent(mode2Root.studio.deskRosterPreset, "", "") }
                     }
                     Rectangle {
                         Layout.fillWidth: true; height: 32; radius: 6
                         opacity: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: tourZipMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("打包巡演谱库 ZIP", "Tour Archive ZIP"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("巡演谱库 ZIP", "Tour Archive ZIP"); font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary }
                         MouseArea { id: tourZipMa; objectName: "tourArchiveZipBtn"; anchors.fill: parent; hoverEnabled: true; enabled: mode2Root.studio.controller.hasScore && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.controller.runExportTourArchiveZipOnCurrent(mode2Root.studio.deskRosterPreset, "", "", true) }
                     }
                 }
@@ -2474,13 +2475,13 @@ Flickable {
                 id: pbCardIn
                 anchors.fill: parent; anchors.margins: 12; spacing: 8
 
-                Text {
-                    text: mode2Root.studio.tr("多乐章成套分谱册出版 (v1.0)", "Multi-Movement Part-Book Publisher")
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap;
+                    text: mode2Root.studio.tr("多乐章成套分谱册出版", "Multi-Movement Part-Book Publisher")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 14; font.bold: true; color: mode2Root.studio.textPrimary
                 }
                 Text {
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
-                    text: mode2Root.studio.tr("按柏林爱乐席位自动跨乐章对齐分谱（兼容德/英/意/中乐器名与圆号换管，缺席乐章自动生成 TACET 隔页）；沿用上方纸型与乐团编制，一次性生成原典封面、镜像外侧页码、骑马钉双面册、A4 谱务印单及 SHA-256 校验 ZIP。", "Aligns 1–12 movements into Philharmonic seat order (cross-lingual & brass crook changes, explicit TACET pages) using your selected paper & roster presets, publishing Urtext covers, duplex booklets, Print Order Sheet & SHA-256 ZIP.")
+                    text: mode2Root.studio.tr("按标准交响乐团席位跨乐章对齐分谱（兼容多语种乐器名与圆号换管，缺席乐章自动生成 TACET 隔页）；沿用上方纸型与编制，批量生成封面、双面骑马钉分谱册与谱务印单。", "Aligns 1–12 movements into standard orchestral seating order (cross-lingual names, brass crook changes, explicit TACET pages) to publish covers, duplex booklets, and a Print Order Sheet.")
                     font.family: mode2Root.studio.uiFont; font.pixelSize: 11; color: mode2Root.studio.textSecondary
                 }
                 RowLayout {
@@ -2507,7 +2508,7 @@ Flickable {
                     QQC.TextField {
                         id: pbOrchInput; objectName: "pbOrchInput"
                         Layout.fillWidth: true; implicitHeight: 28
-                        placeholderText: mode2Root.studio.tr("乐团名称（可选，如 柏林爱乐）", "Orchestra name (optional)")
+                        placeholderText: mode2Root.studio.tr("乐团名称（可选）", "Orchestra name (optional)")
                         font.family: mode2Root.studio.uiFont; font.pixelSize: 11; color: mode2Root.studio.textPrimary; placeholderTextColor: mode2Root.studio.textSecondary
                         background: Rectangle { color: mode2Root.studio.fieldBg; radius: 5; border.width: 1; border.color: pbOrchInput.activeFocus ? mode2Root.studio.accentCol : mode2Root.studio.lineCol }
                         Keys.onEscapePressed: mode2Root.studio.releaseEditorFocus()
@@ -2551,7 +2552,7 @@ Flickable {
                         Layout.fillWidth: true; height: 32; radius: 6
                         color: pkPbMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
                         Text {
-                            anchors.centerIn: parent
+                            anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                             text: mode2Root.studio.trFmt("选择各乐章 (%1)", "Pick Movements (%1)", [mode2Root.studio.partbookFiles.length])
                             font.family: mode2Root.studio.uiFont; font.pixelSize: 12; color: mode2Root.studio.textPrimary
                         }
@@ -2571,7 +2572,7 @@ Flickable {
                         opacity: mode2Root.studio.partbookFiles.length > 0 && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: alPbMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
                         Text {
-                            anchors.centerIn: parent
+                            anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                             text: mode2Root.studio.tr("预览席位/TACET", "Preview Stands")
                             font.family: mode2Root.studio.uiFont; font.pixelSize: 11; font.bold: true; color: mode2Root.studio.textPrimary
                         }
@@ -2651,10 +2652,10 @@ Flickable {
                     opacity: mode2Root.studio.partbookFiles.length > 0 && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                     color: goPbMa.containsMouse ? mode2Root.studio.accentHover : mode2Root.studio.accentCol
                     Text {
-                        anchors.centerIn: parent
+                        anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                         text: (pbAlignPreviewBox.visible && mode2Root.studio.partbookSelectedSeats.length > 0)
-                            ? mode2Root.studio.trFmt("精准重印已选 %1 席分谱册 ZIP", "Reprint %1 Selected Stand(s) ZIP", [mode2Root.studio.partbookSelectedSeats.length])
-                            : (mode2Root.studio.tr("出版全团成套分谱册 ZIP", "Publish Full-Set Part-Books ZIP"))
+                            ? mode2Root.studio.trFmt("重印已选 %1 席分谱册", "Reprint %1 Stand(s)", [mode2Root.studio.partbookSelectedSeats.length])
+                            : (mode2Root.studio.tr("出版全团分谱册 ZIP", "Publish Part-Books"))
                         font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF"
                     }
                     MouseArea {
@@ -2776,7 +2777,7 @@ Flickable {
                         border.width: 1; border.color: mode2Root.studio.pitchModeKeylessBrass ? mode2Root.studio.chipActiveBorder : mode2Root.studio.lineCol
                         Text {
                             anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
-                            text: (mode2Root.studio.pitchModeKeylessBrass ? "✓ " : "○ ") + (mode2Root.studio.tr("圆号/小号无调号（总谱选项）", "Keyless Horn/Trumpet (Active Option)"))
+                            text: (mode2Root.studio.pitchModeKeylessBrass ? "✓ " : "○ ") + (mode2Root.studio.tr("无调号铜管记谱", "Keyless Brass"))
                             font.family: mode2Root.studio.uiFont; font.pixelSize: 10; font.bold: mode2Root.studio.pitchModeKeylessBrass
                             color: mode2Root.studio.pitchModeKeylessBrass ? mode2Root.studio.chipActiveText : mode2Root.studio.textSecondary
                         }
@@ -2791,7 +2792,7 @@ Flickable {
                         readonly property bool act: !mode2Root.studio.pageTurnStartOnVerso
                         color: act ? mode2Root.studio.chipActiveBg : (btRecMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg)
                         border.width: 1; border.color: act ? mode2Root.studio.chipActiveBorder : mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("右页起谱 (p.1)", "Recto Start (p.1)"); font.family: mode2Root.studio.uiFont; font.pixelSize: 10; font.bold: parent.act; color: parent.act ? mode2Root.studio.chipActiveText : mode2Root.studio.textSecondary }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("右页起谱 (p.1)", "Recto Start (p.1)"); font.family: mode2Root.studio.uiFont; font.pixelSize: 10; font.bold: parent.act; color: parent.act ? mode2Root.studio.chipActiveText : mode2Root.studio.textSecondary }
                         MouseArea { id: btRecMa; objectName: "batchPageTurnRectoChip"; anchors.fill: parent; hoverEnabled: true; enabled: !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.pageTurnStartOnVerso = false }
                     }
                     Rectangle {
@@ -2799,7 +2800,7 @@ Flickable {
                         readonly property bool act: mode2Root.studio.pageTurnStartOnVerso
                         color: act ? mode2Root.studio.chipActiveBg : (btVerMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg)
                         border.width: 1; border.color: act ? mode2Root.studio.chipActiveBorder : mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("左页起谱 (p.2)", "Verso Start (p.2)"); font.family: mode2Root.studio.uiFont; font.pixelSize: 10; font.bold: parent.act; color: parent.act ? mode2Root.studio.chipActiveText : mode2Root.studio.textSecondary }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("左页起谱 (p.2)", "Verso Start (p.2)"); font.family: mode2Root.studio.uiFont; font.pixelSize: 10; font.bold: parent.act; color: parent.act ? mode2Root.studio.chipActiveText : mode2Root.studio.textSecondary }
                         MouseArea { id: btVerMa; objectName: "batchPageTurnVersoChip"; anchors.fill: parent; hoverEnabled: true; enabled: !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor; onClicked: mode2Root.studio.pageTurnStartOnVerso = true }
                     }
                 }
@@ -2877,7 +2878,7 @@ Flickable {
                             border.width: 1; border.color: mode2Root.studio.subPreserveKeylessBrass ? mode2Root.studio.chipActiveBorder : mode2Root.studio.lineCol
                             Text {
                                 anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
-                                text: (mode2Root.studio.subPreserveKeylessBrass ? "✓ " : "○ ") + (mode2Root.studio.tr("无调号铜管记谱（代吹有效）", "Keyless Brass (Substitute Option)"))
+                                text: (mode2Root.studio.subPreserveKeylessBrass ? "✓ " : "○ ") + (mode2Root.studio.tr("无调号铜管记谱", "Keyless Brass"))
                                 font.family: mode2Root.studio.uiFont; font.pixelSize: 10; font.bold: mode2Root.studio.subPreserveKeylessBrass
                                 color: mode2Root.studio.subPreserveKeylessBrass ? mode2Root.studio.chipActiveText : mode2Root.studio.textSecondary
                             }
@@ -2905,7 +2906,7 @@ Flickable {
                             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideMiddle
                             text: mode2Root.studio.batchReferencePath.length > 0
                                 ? ((mode2Root.studio.tr("基准总谱：", "Ref: ")) + mode2Root.studio.batchReferencePath.split(/[\\/]/).pop())
-                                : (mode2Root.studio.tr("选择基准总谱（留空=当前画布总谱）", "Pick Ref Score (Blank=Current Canvas)"))
+                                : (mode2Root.studio.tr("选择基准总谱…", "Pick Reference Score…"))
                             font.family: mode2Root.studio.uiFont; font.pixelSize: 11; color: mode2Root.studio.textPrimary
                         }
                         MouseArea {
@@ -2929,7 +2930,7 @@ Flickable {
                     Rectangle {
                         Layout.fillWidth: true; height: 32; radius: 6
                         color: pkBatMa.containsMouse ? mode2Root.studio.chipHover : mode2Root.studio.chipBg; border.width: 1; border.color: mode2Root.studio.lineCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.trFmt("选择多乐章 (%1)", "Pick Movements (%1)", [mode2Root.studio.batchFiles.length]); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; color: mode2Root.studio.textPrimary }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.trFmt("选择多乐章 (%1)", "Pick Movements (%1)", [mode2Root.studio.batchFiles.length]); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; color: mode2Root.studio.textPrimary }
                         MouseArea {
                             id: pkBatMa; objectName: "pickBatchFilesBtn"; anchors.fill: parent; enabled: !mode2Root.studio.controller.sidecarBusy; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                             onClicked: {
@@ -2942,7 +2943,7 @@ Flickable {
                         Layout.fillWidth: true; height: 32; radius: 6
                         opacity: mode2Root.studio.batchFiles.length > 0 && !mode2Root.studio.controller.sidecarBusy ? 1.0 : 0.45
                         color: goBatMa.containsMouse ? mode2Root.studio.accentHover : mode2Root.studio.accentCol
-                        Text { anchors.centerIn: parent; text: mode2Root.studio.tr("批量处理并打包", "Run Batch ZIP"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF" }
+                        Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode2Root.studio.tr("批量处理并打包", "Run Batch ZIP"); font.family: mode2Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF" }
                         MouseArea {
                             id: goBatMa; objectName: "runBatchQueueBtn"; anchors.fill: parent; hoverEnabled: true
                             enabled: mode2Root.studio.batchFiles.length > 0 && !mode2Root.studio.controller.sidecarBusy; cursorShape: Qt.PointingHandCursor

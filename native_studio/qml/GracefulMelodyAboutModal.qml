@@ -131,7 +131,7 @@ Rectangle {
                     Text {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
-                        text: "v" + gm.appVersion + (root.tr("  |  单进程 C++20/Qt6 原生融合版 (MuseScore 4.7.8 核心 + Rust + 离线 OMR)", "  |  Single-Process Native C++20/Qt6 Fusion"))
+                        text: "v" + gm.appVersion + (root.tr("  ·  交响乐团谱务与光学识谱工作站", "  ·  Orchestral Score & OMR Workstation"))
                         font.family: root.uiFont; font.pixelSize: 12; font.bold: true
                         color: root.accentCol
                     }
@@ -171,7 +171,7 @@ Rectangle {
                             Layout.fillWidth: true
                             Layout.minimumWidth: 0
                             elide: Text.ElideRight
-                            text: root.tr("官方发行通道更新 (GitHub Releases)", "Official Releases Updater")
+                            text: root.tr("软件更新", "Software Updates")
                             font.family: root.uiFont; font.pixelSize: 14; font.bold: true
                             color: root.textPrimary
                         }
@@ -292,8 +292,8 @@ Rectangle {
 
                         Rectangle {
                             visible: !gm.downloadingUpdate && gm.downloadProgress.state !== "launching"
-                            implicitWidth: 180; height: 32; radius: 6; color: root.accentCol
-                            Text { anchors.centerIn: parent; text: root.tr("下载、校验并启动安装", "Download and Install"); font.family: root.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
+                            implicitWidth: Math.max(132, dlUpdTxt.implicitWidth + 24); height: 32; radius: 6; color: root.accentCol
+                            Text { id: dlUpdTxt; anchors.centerIn: parent; text: root.tr("下载并安装", "Download & Install"); font.family: root.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
                             MouseArea { objectName: "downloadUpdate"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: gm.startUpdateDownload() }
                         }
 
@@ -314,9 +314,9 @@ Rectangle {
 
                         Rectangle {
                             visible: gm.downloadingUpdate
-                            implicitWidth: 58; height: 28; radius: 4
+                            implicitWidth: Math.max(58, cancelUpdTxt.implicitWidth + 16); height: 28; radius: 4
                             color: root.chipBg; border.width: 1; border.color: root.lineCol
-                            Text { anchors.centerIn: parent; text: root.tr("取消", "Cancel"); font.family: root.uiFont; font.pixelSize: 12; color: root.textPrimary }
+                            Text { id: cancelUpdTxt; anchors.centerIn: parent; text: root.tr("取消", "Cancel"); font.family: root.uiFont; font.pixelSize: 12; color: root.textPrimary }
                             MouseArea { objectName: "cancelUpdate"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: gm.cancelUpdateDownload() }
                         }
                     }
@@ -327,7 +327,7 @@ Rectangle {
             Text {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: root.tr("开源协议：GNU General Public License v3.0 (GPL-3.0)。本软件在丝竹雅韵原生工作台内深度融合 MuseScore Studio 4.7.8 制谱核心，本地识谱、总谱拆合与精修在本机完成。检查更新和下载扩展需要联网。", "Licensed under GNU GPL v3.0. Built on MuseScore Studio 4.7.8. Local recognition and editing run on this device. Updates and extensions use the network.")
+                text: root.tr("开源协议：GNU GPL v3.0。内置 MuseScore Studio 4.7.8 制谱核心，制谱、分谱排版与离线识谱均在本机完成；检查更新与云端识谱需联网。", "Licensed under GNU GPL v3.0, incorporating MuseScore Studio 4.7.8. Engraving, part layout, and offline OMR run locally; updates and cloud OMR require internet access.")
                 font.family: root.uiFont; font.pixelSize: 13
                 color: root.textSecondary
             }
@@ -354,28 +354,28 @@ Rectangle {
                 Layout.fillWidth: true
                 spacing: 8
                 Rectangle {
-                    implicitWidth: 146; height: 34; radius: 6
+                    implicitWidth: Math.max(108, expSumTxt.implicitWidth + 20); height: 34; radius: 6
                     color: root.chipBg; border.width: 1; border.color: root.lineCol
-                    Text { anchors.centerIn: parent; text: root.tr("导出诊断摘要 (.zip)", "Export Summary (.zip)"); font.family: root.uiFont; font.pixelSize: 12; color: root.textPrimary }
+                    Text { id: expSumTxt; anchors.centerIn: parent; text: root.tr("导出诊断包", "Export Diagnostics"); font.family: root.uiFont; font.pixelSize: 12; color: root.textPrimary }
                     MouseArea { objectName: "exportSummary"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: gm.exportDiagnosticsBundle() }
                 }
                 Rectangle {
-                    implicitWidth: 108; height: 34; radius: 6
+                    implicitWidth: Math.max(88, guideTxt.implicitWidth + 20); height: 34; radius: 6
                     color: root.chipBg; border.width: 1; border.color: root.lineCol
-                    Text { anchors.centerIn: parent; text: root.tr("3 步快速引导", "Quick Guide"); font.family: root.uiFont; font.pixelSize: 12; color: root.textPrimary }
+                    Text { id: guideTxt; anchors.centerIn: parent; text: root.tr("快速引导", "Quick Guide"); font.family: root.uiFont; font.pixelSize: 12; color: root.textPrimary }
                     MouseArea { objectName: "reopenOnboardingBtn"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: gm.showOnboardingModal = true }
                 }
                 Item { Layout.fillWidth: true }
                 Rectangle {
-                    implicitWidth: 118; height: 34; radius: 6
+                    implicitWidth: Math.max(108, siteTxt.implicitWidth + 20); height: 34; radius: 6
                     color: root.chipBg; border.width: 1; border.color: root.lineCol
-                    Text { anchors.centerIn: parent; text: root.tr("访问官方网站", "Official Website"); font.family: root.uiFont; font.pixelSize: 13; color: root.textPrimary }
+                    Text { id: siteTxt; anchors.centerIn: parent; text: root.tr("访问官方网站", "Official Website"); font.family: root.uiFont; font.pixelSize: 13; color: root.textPrimary }
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: gm.openExternalUrl("https://swy2018.github.io/graceful-melody-site/") }
                 }
                 Rectangle {
-                    implicitWidth: 86; height: 34; radius: 6
+                    implicitWidth: Math.max(78, aboutCloseTxt.implicitWidth + 24); height: 34; radius: 6
                     color: root.accentCol
-                    Text { anchors.centerIn: parent; text: root.tr("关闭", "Close"); font.family: root.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
+                    Text { id: aboutCloseTxt; anchors.centerIn: parent; text: root.tr("关闭", "Close"); font.family: root.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
                     MouseArea { objectName: "aboutClose"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: gm.showAboutModal = false }
                 }
             }

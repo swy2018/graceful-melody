@@ -235,7 +235,7 @@ FocusScope {
         ? Math.max(0, Window.window.width - mapToItem(null, 0, 0).x) : width)
     readonly property bool compactWorkspace: viewportWidth > 0 && viewportWidth < 1320
     readonly property real defaultStudioPanelWidth: root.isMac
-        ? (root.viewportWidth >= 1880 ? 356 : (root.viewportWidth >= 1360 ? 320 : 304))
+        ? (root.viewportWidth >= 1580 ? 356 : (root.viewportWidth >= 1360 ? 336 : 312))
         : (root.compactWorkspace ? 348 : 388)
     readonly property real minStudioPanelWidth: root.isMac ? 296 : (root.compactWorkspace ? 304 : 320)
     readonly property real maxStudioPanelWidth: {
@@ -529,13 +529,13 @@ FocusScope {
                             }
 
                             Rectangle {
-                                implicitWidth: cmdPillTxt.implicitWidth + (root.isMac ? 10 : 14)
+                                implicitWidth: cmdPillTxt.implicitWidth + (root.isMac ? 10 : 12)
                                 height: 22; radius: 6
                                 color: cmdPillMa.containsMouse ? root.chipActiveBg : root.chipBg
                                 border.width: 1; border.color: cmdPillMa.containsMouse ? root.chipActiveBorder : root.lineCol
                                 Text {
                                     id: cmdPillTxt; anchors.centerIn: parent
-                                    text: root.isMac ? "⌘K" : root.tr("⌘ 快捷指令 Ctrl+K", "⌘ Ctrl+K")
+                                    text: root.isMac ? "⌘K" : "Ctrl+K"
                                     font.family: root.uiFont; font.pixelSize: 10; font.bold: true
                                     color: cmdPillMa.containsMouse ? root.chipActiveText : root.textPrimary
                                 }
@@ -543,19 +543,6 @@ FocusScope {
                                     id: cmdPillMa; objectName: "openCommandPaletteBtn"
                                     anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                                     onClicked: root.openCommandPalette()
-                                }
-                            }
-
-                            Rectangle {
-                                visible: gm.lastEditLatencyMs <= 0
-                                implicitWidth: stageTagTxt.implicitWidth + 10
-                                height: 22; radius: 6
-                                color: root.chipBg
-                                Text {
-                                    id: stageTagTxt; anchors.centerIn: parent
-                                    text: gm.activeMode === 1 ? (root.tr("阶段 Ⅰ", "Stage I")) : (root.tr("阶段 Ⅱ", "Stage II"))
-                                    font.family: root.uiFont; font.pixelSize: 11; font.bold: true
-                                    color: root.textSecondary
                                 }
                             }
 
@@ -623,6 +610,7 @@ FocusScope {
                                     Layout.fillWidth: true; Layout.fillHeight: true
                                     Text {
                                         anchors.centerIn: parent
+                                        width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                                         text: root.tr("精修工具", "Edit Tools")
                                         font.family: root.uiFont; font.pixelSize: 13; font.bold: !gm.showHistoryTab
                                         color: !gm.showHistoryTab ? root.textPrimary : root.textSecondary
@@ -634,6 +622,7 @@ FocusScope {
                                     Layout.fillWidth: true; Layout.fillHeight: true
                                     Text {
                                         anchors.centerIn: parent
+                                        width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                                         text: root.tr("历史记录", "History")
                                         font.family: root.uiFont; font.pixelSize: 13; font.bold: gm.showHistoryTab
                                         color: gm.showHistoryTab ? root.textPrimary : root.textSecondary
@@ -672,6 +661,7 @@ FocusScope {
                                     Layout.fillWidth: true; Layout.fillHeight: true
                                     Text {
                                         anchors.centerIn: parent
+                                        width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                                         text: root.tr("拆合与提示音", "Split & Cues")
                                         font.family: root.uiFont; font.pixelSize: 13; font.bold: !root.showLibrarianTab
                                         color: !root.showLibrarianTab ? root.textPrimary : root.textSecondary
@@ -683,6 +673,7 @@ FocusScope {
                                     Layout.fillWidth: true; Layout.fillHeight: true
                                     Text {
                                         anchors.centerIn: parent
+                                        width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                                         text: root.tr("乐团谱务台", "Librarian Desk")
                                         font.family: root.uiFont; font.pixelSize: 13; font.bold: root.showLibrarianTab
                                         color: root.showLibrarianTab ? root.textPrimary : root.textSecondary

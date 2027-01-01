@@ -2980,6 +2980,78 @@ void GracefulMelodyController::runNativeSelfTest(const QString& outDir)
             && studioAfter.width() >= 296.0
             && studioAfter.height() > 200.0
             && studioAfter.right() <= qw->width() + 1.0;
+
+        // 1a-3. Live pixel-overflow audit across Modes 0, 1, 2 (Split + Rehearsal + Publishing), 3, 4 on 1728x992 (zero squeezed button text!)
+        QJsonArray overflowHits;
+        int scannedButtonTexts = 0;
+        auto scanButtonOverflows = [&](const QString& tag) {
+            auto* sp = itemByName(QStringLiteral("studioPanel"));
+            if (!sp) return;
+            std::function<void(QQuickItem*)> walk = [&](QQuickItem* node) {
+                if (!node || !node->isVisible()) return;
+                if (node->inherits("QQuickText") && node->parentItem()
+                    && node->parentItem()->inherits("QQuickRectangle")
+                    && node->parentItem()->width() >= 28.0) {
+                    ++scannedButtonTexts;
+                    const double pw = node->property("paintedWidth").toDouble();
+                    const double ph = node->property("paintedHeight").toDouble();
+                    const double parentW = node->parentItem()->width();
+                    const double parentH = node->parentItem()->height();
+                    const bool clipped = node->parentItem()->clip() || node->clip();
+                    const int elideMode = node->property("elide").toInt();
+                    const int wrapMode = node->property("wrapMode").toInt();
+                    if (pw > parentW + 1.5 && !clipped) {
+                        overflowHits.append(QStringLiteral("%1|%2|pw=%3>w=%4")
+                            .arg(tag, node->property("text").toString().left(40))
+                            .arg(pw, 0, 'f', 1).arg(parentW, 0, 'f', 1));
+                    } else if (pw > parentW + 1.5) {
+                        if (elideMode == static_cast<int>(Qt::ElideNone)
+                            && wrapMode == static_cast<int>(QTextOption::NoWrap)) {
+                            overflowHits.append(QStringLiteral("%1|CLIP_W|%2|pw=%3>w=%4")
+                                .arg(tag, node->property("text").toString().left(40))
+                                .arg(pw, 0, 'f', 1).arg(parentW, 0, 'f', 1));
+                        }
+                    }
+                    if (parentH >= 16.0 && ph > parentH + 1.5) {
+                        overflowHits.append(QStringLiteral("%1|CLIP_H|%2|ph=%3>h=%4")
+                            .arg(tag, node->property("text").toString().left(40))
+                            .arg(ph, 0, 'f', 1).arg(parentH, 0, 'f', 1));
+                    }
+                }
+                for (auto* c : node->childItems()) walk(c);
+            };
+            walk(sp);
+        };
+        scanButtonOverflows(QStringLiteral("mode0"));
+        setActiveMode(1);
+        pump(250);
+        scanButtonOverflows(QStringLiteral("mode1"));
+        report[QStringLiteral("shot_macbook_1728_mode1")] = grabPng(QStringLiteral("verified_v050_macbook_1728_mode1.png"));
+        setActiveMode(2);
+        pump(250);
+        scanButtonOverflows(QStringLiteral("mode2_split"));
+        click(QStringLiteral("librarianTab"));
+        pump(250);
+        scanButtonOverflows(QStringLiteral("mode2_lib"));
+        report[QStringLiteral("shot_macbook_1728_mode2_lib")] = grabPng(QStringLiteral("verified_v050_macbook_1728_mode2_lib.png"));
+        click(QStringLiteral("librarianPublishingGroupToggle"));
+        pump(250);
+        scanButtonOverflows(QStringLiteral("mode2_pub"));
+        report[QStringLiteral("shot_macbook_1728_mode2_pub")] = grabPng(QStringLiteral("verified_v050_macbook_1728_mode2_pub.png"));
+        click(QStringLiteral("librarianRehearsalGroupToggle"));
+        click(QStringLiteral("splitToolsTab"));
+        setActiveMode(3);
+        pump(200);
+        scanButtonOverflows(QStringLiteral("mode3"));
+        setActiveMode(4);
+        pump(200);
+        scanButtonOverflows(QStringLiteral("mode4"));
+        setActiveMode(0);
+        pump(200);
+        report[QStringLiteral("button_overflow_scanned_count")] = scannedButtonTexts;
+        report[QStringLiteral("button_overflow_count")] = overflowHits.size();
+        report[QStringLiteral("button_overflows")] = overflowHits;
+
         triggerZoomReset();
 
         qw->setGeometry(-14000, -14000, 1920, 1080);

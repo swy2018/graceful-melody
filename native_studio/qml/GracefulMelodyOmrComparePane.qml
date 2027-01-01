@@ -82,7 +82,7 @@ Rectangle {
                     implicitWidth: 44; height: 24; radius: 4
                     color: zmRstMa.containsMouse ? omrComparePane.studio.chipHover : omrComparePane.studio.fieldBg; border.width: 1; border.color: omrComparePane.studio.lineCol
                     Text {
-                        anchors.centerIn: parent
+                        anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                         text: Math.round(omrComparePane.studio.scanZoom * 100) + "%"
                         font.family: omrComparePane.studio.uiFont; font.pixelSize: 11; font.bold: true; color: omrComparePane.studio.textPrimary
                     }
@@ -115,7 +115,7 @@ Rectangle {
                 Rectangle {
                     implicitWidth: 44; height: 24; radius: 4
                     color: hideScMa.containsMouse ? omrComparePane.studio.chipHover : omrComparePane.studio.chipBg; border.width: 1; border.color: omrComparePane.studio.lineCol
-                    Text { anchors.centerIn: parent; text: omrComparePane.studio.tr("收起", "Hide"); font.family: omrComparePane.studio.uiFont; font.pixelSize: 12; color: omrComparePane.studio.textPrimary }
+                    Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: omrComparePane.studio.tr("收起", "Hide"); font.family: omrComparePane.studio.uiFont; font.pixelSize: 12; color: omrComparePane.studio.textPrimary }
                     MouseArea { id: hideScMa; objectName: "hideScMa"; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: omrComparePane.studio.controller.showOmrCompare = false }
                 }
             }
@@ -381,7 +381,7 @@ Rectangle {
                     QQC.ToolTip.visible: hovered
                     QQC.ToolTip.delay: 350
                     QQC.ToolTip.text: isSelectedUncertain
-                        ? (omrComparePane.studio.tr("模糊存疑记号请使用右侧「清除存疑」写入乐谱确认", "Use 'Clear ?' to confirm and strip XML uncertain markers"))
+                        ? (omrComparePane.studio.tr("存疑记号请使用右侧「清除存疑」确认并写入乐谱", "Use 'Clear ?' to confirm and clear uncertain marks"))
                         : (omrComparePane.studio.tr("标为已核对并跳至下一处", "Mark reviewed & advance to next check"))
                     onClicked: {
                         const idx = proofreader.position
@@ -426,7 +426,7 @@ Rectangle {
                     Accessible.name: omrComparePane.studio.tr("确认并单独清除当前存疑锚点", "Confirm and strip only this uncertain pin")
                     QQC.ToolTip.visible: hovered
                     QQC.ToolTip.delay: 350
-                    QQC.ToolTip.text: omrComparePane.studio.tr("仅移除当前这一处 GSCORE_UNCERTAIN 存疑标记并自动跳至下一处", "Strip only this located GSCORE_UNCERTAIN marker and advance to next check")
+                    QQC.ToolTip.text: omrComparePane.studio.tr("清除当前这一处存疑标记并跳至下一处", "Confirm and clear this uncertain mark, then advance")
                     onClicked: {
                         const inPlace = !omrComparePane.studio.controller.preferSaveAsCopy
                         if (inPlace) {
@@ -463,7 +463,7 @@ Rectangle {
                     Accessible.name: omrComparePane.studio.tr("确认并清除全部 OMR 存疑标记", "Confirm and strip all OMR uncertain markers")
                     QQC.ToolTip.visible: hovered
                     QQC.ToolTip.delay: 350
-                    QQC.ToolTip.text: omrComparePane.studio.tr("已核对完毕后一键移除 XML 中全部 GSCORE_UNCERTAIN 标记以放行登台出版", "Strip all reviewed GSCORE_UNCERTAIN markers from XML to clear Stage Readiness")
+                    QQC.ToolTip.text: omrComparePane.studio.tr("核对完成后清除乐谱中全部存疑标记", "Clear all reviewed uncertain marks from the score")
                     onClicked: {
                         proofreader.clearPendingAdvance()
                         omrComparePane.studio.controller.runStripOmrUncertainOnCurrent(!omrComparePane.studio.controller.preferSaveAsCopy)

@@ -1328,7 +1328,7 @@ def run_external_omr_provider(
         raise ExternalOmrApiError(
             503,
             "UNCONFIGURED",
-            "GracefulOMR Pro 云端节点尚未连接；可展开「高级：自定义引擎节点」填入服务地址，或切换下方「HOMR 开源基础识谱（内置免费）」。",
+            "GracefulOMR Pro 云端节点尚未连接；可展开「高级：自定义引擎节点」填入服务地址，或切换下方「HOMR 离线基础识谱」。",
         )
 
     if progress_cb:

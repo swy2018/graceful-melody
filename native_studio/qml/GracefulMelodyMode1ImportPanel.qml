@@ -95,9 +95,9 @@ Flickable {
                         background: Rectangle { color: mode1Root.studio.fieldBg; radius: 6; border.width: 1; border.color: mode1Root.studio.lineCol }
                     }
                     Rectangle {
-                        implicitWidth: 74; height: 34; radius: 6
+                        implicitWidth: Math.max(66, pickOmrTxt.implicitWidth + 18); height: 34; radius: 6
                         color: pkOmrMa.containsMouse ? mode1Root.studio.chipHover : mode1Root.studio.chipBg; border.width: 1; border.color: mode1Root.studio.lineCol
-                        Text { anchors.centerIn: parent; text: mode1Root.studio.tr("浏览…", "Pick…"); font.family: mode1Root.studio.uiFont; font.pixelSize: 13; color: mode1Root.studio.textPrimary }
+                        Text { id: pickOmrTxt; anchors.centerIn: parent; text: mode1Root.studio.tr("浏览…", "Pick…"); font.family: mode1Root.studio.uiFont; font.pixelSize: 13; color: mode1Root.studio.textPrimary }
                         MouseArea {
                             id: pkOmrMa; objectName: "pickOmr"; anchors.fill: parent; enabled: !mode1Root.studio.controller.sidecarBusy; hoverEnabled: true; cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                             onClicked: {
@@ -162,8 +162,9 @@ Flickable {
                     readonly property bool isBlocked: pMode === "exhausted" || pMode === "expired_key" || pMode === "invalid_key" || pMode === "revoked_key" || pMode === "device_limit" || pMode === "invalid_endpoint" || pMode === "error" || (pMode === "trial" && Number(pSt.trial_remaining || 0) <= 0)
                     readonly property bool isOffline: pMode === "offline"
                     readonly property string badgeText: {
-                        if (Boolean(pSt.valid) && pMode === "unrestricted") return mode1Root.studio.tr("内部免密模式", "Unrestricted")
+                        if (Boolean(pSt.valid) && pMode === "unrestricted") return mode1Root.studio.tr("已授权", "Licensed")
                         if (Boolean(pSt.valid) && pMode === "licensed") {
+                            if (isPermanentPlan) return mode1Root.studio.tr("永久授权", "Lifetime License")
                             const pl = mode1Root.studio.tr(String(pSt.plan_label_zh || "已激活"), String(pSt.plan_label_en || "Licensed"))
                             const rd = Number(pSt.remaining_days || 0)
                             if (rd > 0 && rd < 2) return pl + " · " + Math.max(1, Math.round(rd * 24)) + "h"
@@ -173,18 +174,17 @@ Flickable {
                         if (isTrial) {
                             const rem = Number(pSt.trial_remaining !== undefined ? pSt.trial_remaining : 3)
                             const lim = Number(pSt.trial_limit || 3)
-                            return mode1Root.studio.trFmt("免费试用 %1/%2", "Trial %1/%2", [rem, lim])
+                            return mode1Root.studio.trFmt("试用 %1/%2", "Trial %1/%2", [rem, lim])
                         }
                         if (pMode === "exhausted" || (pMode === "trial" && Number(pSt.trial_remaining || 0) <= 0)) return mode1Root.studio.tr("试用已用完", "Trial Used")
-                        if (pMode === "expired_key") return mode1Root.studio.tr("密钥已过期", "Expired")
-                        if (pMode === "revoked_key") return mode1Root.studio.tr("密钥已吊销", "Revoked")
-                        if (pMode === "invalid_key") return mode1Root.studio.tr("密钥无效", "Invalid Key")
+                        if (pMode === "expired_key") return mode1Root.studio.tr("授权已过期", "Expired")
+                        if (pMode === "revoked_key") return mode1Root.studio.tr("授权已吊销", "Revoked")
+                        if (pMode === "invalid_key") return mode1Root.studio.tr("激活码无效", "Invalid Code")
                         if (pMode === "device_limit") return mode1Root.studio.tr("设备数达上限", "Device Cap")
                         if (pMode === "invalid_endpoint") return mode1Root.studio.tr("地址无效", "Invalid URL")
                         if (pMode === "offline") return mode1Root.studio.tr("服务未连接", "Offline")
                         if (pMode === "error") return mode1Root.studio.tr("服务异常", "Error")
-                        if (mode1Root.studio.controller.externalOmrReady) return mode1Root.studio.tr("已配置 · 3次试用", "Ready · 3 Trials")
-                        return mode1Root.studio.tr("旗舰付费 · 试用3次", "Pro · 3 Free Trials")
+                        return mode1Root.studio.tr("含 3 次免费试用", "3 Free Trials")
                     }
                     color: selected ? mode1Root.studio.chipActiveBg : ((proMa.containsMouse || proCardSelectMa.containsMouse) ? mode1Root.studio.chipHover : mode1Root.studio.fieldBg)
                     border.width: selected ? 1.5 : 1
@@ -241,7 +241,7 @@ Flickable {
 
                         Text {
                             Layout.fillWidth: true; wrapMode: Text.WordWrap
-                            text: mode1Root.studio.tr("专有交响光学乐谱识别引擎，面向交响总谱、历史印本与手写乐谱；每台设备含 3 次免费试用，支持在爱发电获取激活码后激活。", "Proprietary symphonic OMR for full scores, archival prints & manuscripts. 3 free trials per workstation; activate via Afdian code.")
+                            text: mode1Root.studio.tr("面向交响总谱、历史印本与手写乐谱的高精度识谱引擎；每台设备含 3 次免费试用（每次上限 10 页）。", "High-accuracy OMR for orchestral scores, archival scans, and manuscripts. Includes 3 free trials per device (up to 10 pages each).")
                             font.family: mode1Root.studio.uiFont; font.pixelSize: 11
                             color: mode1Root.studio.textSecondary
                         }
@@ -258,7 +258,7 @@ Flickable {
                                 id: privTxt
                                 anchors.fill: parent; anchors.margins: 4
                                 wrapMode: Text.WordWrap
-                                text: mode1Root.studio.tr("隐私承诺：仅上传指定页码，云端识别返回后即刻销毁，绝不留存或用于训练。", "Zero-Retention Privacy: only selected pages are uploaded and deleted immediately after OMR — never stored or used for training.")
+                                text: mode1Root.studio.tr("隐私保护：仅上传所选页码，识别完成后立即销毁，绝不留存或用于训练。", "Zero Retention: Only selected pages are sent and deleted immediately after recognition—never stored or used for training.")
                                 font.family: mode1Root.studio.uiFont; font.pixelSize: 10; font.bold: true
                                 color: mode1Root.studio.okText
                             }
@@ -285,10 +285,12 @@ Flickable {
                                     text: {
                                         const actLbl = mode1Root.studio.tr("已激活", "Activated")
                                         const planLbl = proOmrCard.pMode === "unrestricted"
-                                            ? mode1Root.studio.tr("内部免密模式", "Unrestricted")
-                                            : (String(proOmrCard.pSt.plan_label_zh || "").length > 0 || String(proOmrCard.pSt.plan_label_en || "").length > 0
-                                               ? mode1Root.studio.tr(String(proOmrCard.pSt.plan_label_zh || ""), String(proOmrCard.pSt.plan_label_en || ""))
-                                               : "")
+                                            ? mode1Root.studio.tr("已授权", "Licensed")
+                                            : (proOmrCard.isPermanentPlan
+                                               ? mode1Root.studio.tr("永久授权", "Lifetime License")
+                                               : (String(proOmrCard.pSt.plan_label_zh || "").length > 0 || String(proOmrCard.pSt.plan_label_en || "").length > 0
+                                                  ? mode1Root.studio.tr(String(proOmrCard.pSt.plan_label_zh || ""), String(proOmrCard.pSt.plan_label_en || ""))
+                                                  : ""))
                                         const segs = ["✓ " + actLbl]
                                         if (planLbl.length > 0 && planLbl !== actLbl) segs.push(planLbl)
                                         segs.push(proOmrCard.activatedValidityText)
@@ -331,11 +333,12 @@ Flickable {
                                     id: planPill
                                     required property var modelData
                                     readonly property bool active: proOmrCard.selectedPlan === modelData.code
-                                    Layout.fillWidth: true; height: 26; radius: 6
+                                    Layout.fillWidth: true; height: 26; radius: 6; clip: true
                                     color: active ? mode1Root.studio.chipHover : mode1Root.studio.cardBg
                                     border.width: 1; border.color: active ? mode1Root.studio.accentCol : mode1Root.studio.lineCol
                                     Text {
                                         anchors.centerIn: parent
+                                        width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                                         text: (mode1Root.studio.tr(planPill.modelData.zh, planPill.modelData.en)) + " " + proOmrCard.planPriceText(planPill.modelData.code, planPill.modelData.fz, planPill.modelData.fe)
                                         font.family: mode1Root.studio.uiFont; font.pixelSize: 11; font.bold: planPill.active
                                         color: planPill.active ? mode1Root.studio.accentCol : mode1Root.studio.textPrimary
@@ -352,13 +355,16 @@ Flickable {
                         // Official Afdian Activation-Code Store CTA (opens https://afdian.com/a/swy2026)
                         Rectangle {
                             visible: proOmrCard.showBuyAndInput
-                            Layout.fillWidth: true; height: 32; radius: 6
+                            Layout.fillWidth: true; implicitHeight: Math.max(34, afdianStoreTxt.implicitHeight + 12); radius: 6; clip: true
                             color: afdianStoreMa.containsMouse ? mode1Root.studio.accentHover : mode1Root.studio.accentCol
                             scale: afdianStoreMa.pressed ? 0.985 : 1.0
                             Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
                             Text {
-                                anchors.centerIn: parent
-                                text: mode1Root.studio.tr("前往爱发电获取激活码 (afdian.com/a/swy2026) →", "Get Activation Code on Afdian →")
+                                id: afdianStoreTxt
+                                anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                                anchors.leftMargin: 8; anchors.rightMargin: 8
+                                horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
+                                text: mode1Root.studio.tr("前往爱发电获取激活码", "Get Activation Code")
                                 font.family: mode1Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF"
                             }
                             MouseArea {
@@ -374,7 +380,7 @@ Flickable {
                         Text {
                             visible: proOmrCard.showBuyAndInput
                             Layout.fillWidth: true; wrapMode: Text.WordWrap
-                            text: mode1Root.studio.tr("发电后爱发电自动回复下发激活码，粘贴至下方即刻生效（每码支持 2 台设备；月卡赞助会员另享单购各档 9 折礼遇）。", "Your activation code arrives automatically via Afdian auto-reply. Paste below to activate (up to 2 workstations).")
+                            text: mode1Root.studio.tr("下单后自动发放激活码，粘贴至下方即可生效（每码支持 2 台设备）。", "Your activation code is delivered automatically after checkout. Paste below to activate (up to 2 devices).")
                             font.family: mode1Root.studio.uiFont; font.pixelSize: 10
                             color: mode1Root.studio.textSecondary
                         }
@@ -402,12 +408,15 @@ Flickable {
                             // 1-Click Fallback to Free Offline HOMR whenever Pro is unavailable/exhausted
                             Rectangle {
                                 visible: proOmrCard.isBlocked || proOmrCard.isOffline || (!mode1Root.studio.controller.externalOmrReady && proOmrCard.pMode === "unconfigured")
-                                Layout.fillWidth: true; height: 28; radius: 5
+                                Layout.fillWidth: true; implicitHeight: Math.max(30, fallbackHomrTxt.implicitHeight + 10); radius: 5; clip: true
                                 color: fallbackHomrMa.containsMouse ? mode1Root.studio.chipHover : mode1Root.studio.cardBg
                                 border.width: 1; border.color: mode1Root.studio.lineCol
                                 Text {
-                                    anchors.centerIn: parent
-                                    text: mode1Root.studio.tr("暂不使用云端？一键切换内置免费 HOMR 离线识谱", "Switch to Free Offline HOMR Baseline")
+                                    id: fallbackHomrTxt
+                                    anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                                    anchors.leftMargin: 8; anchors.rightMargin: 8
+                                    horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
+                                    text: mode1Root.studio.tr("改用离线基础识谱 (HOMR)", "Switch to Offline HOMR")
                                     font.family: mode1Root.studio.uiFont; font.pixelSize: 11; font.bold: true
                                     color: mode1Root.studio.textPrimary
                                 }
@@ -440,11 +449,12 @@ Flickable {
                                 }
                                 Rectangle {
                                     id: actLicBtn
-                                    implicitWidth: 68; height: 30; radius: 5
+                                    implicitWidth: Math.max(68, actLicTxt.implicitWidth + 16); height: 30; radius: 5
                                     readonly property bool ready: !mode1Root.studio.controller.sidecarBusy && (licenseKeyField.text.trim().length > 0 || (providerEndpointField.visible && providerEndpointField.text.trim().length > 0))
                                     opacity: ready ? 1.0 : 0.45
                                     color: actLicMa.containsMouse ? mode1Root.studio.accentHover : mode1Root.studio.accentCol
                                     Text {
+                                        id: actLicTxt
                                         anchors.centerIn: parent
                                         text: (licenseKeyField.text.trim().length > 0 || !providerEndpointField.visible)
                                               ? (mode1Root.studio.tr("立即激活", "Activate"))
@@ -538,7 +548,7 @@ Flickable {
                                     proOmrCard.lastSyncedEndpoint = ep
                                     text = ep
                                 }
-                                placeholderText: mode1Root.studio.tr("服务地址，如 https://omr.example.com 或 http://127.0.0.1:8765", "Endpoint URL (https://… or http://127.0.0.1:8765)")
+                                placeholderText: mode1Root.studio.tr("自定义服务地址 (https://…)", "Custom endpoint URL (https://…)")
                                 font.family: mode1Root.studio.uiFont; font.pixelSize: 11; color: mode1Root.studio.textPrimary; placeholderTextColor: mode1Root.studio.textSecondary
                                 background: Rectangle { color: mode1Root.studio.cardBg; radius: 5; border.width: 1; border.color: providerEndpointField.activeFocus ? mode1Root.studio.accentCol : mode1Root.studio.lineCol }
                                 onAccepted: {
@@ -574,13 +584,14 @@ Flickable {
                         ColumnLayout {
                             Layout.fillWidth: true; spacing: 2
                             Text {
-                                text: mode1Root.studio.tr("HOMR 开源基础识谱（内置免费）", "HOMR Open-Source Basic (Built-in Free)")
+                                Layout.fillWidth: true; wrapMode: Text.WordWrap
+                                text: mode1Root.studio.tr("HOMR 离线基础识谱", "HOMR Offline Basic")
                                 font.family: mode1Root.studio.uiFont; font.pixelSize: 12; font.bold: true
                                 color: homrCard.selected ? mode1Root.studio.chipActiveText : mode1Root.studio.textPrimary
                             }
                             Text {
                                 Layout.fillWidth: true; wrapMode: Text.WordWrap
-                                text: mode1Root.studio.tr("100% 本机离线零联网，适合清晰印刷单声部简短谱例；交响总谱、历史印本或手写谱请选上方 GracefulOMR Pro。", "100% local offline baseline for clean printed single-staff scores; use GracefulOMR Pro above for full scores or manuscripts.")
+                                text: mode1Root.studio.tr("纯本机离线运行，适合清晰印刷的单声部短谱；交响总谱、历史印本或手写谱建议使用上方 GracefulOMR Pro。", "Runs offline for clean single-staff prints. Use GracefulOMR Pro above for orchestral scores, archival scans, or manuscripts.")
                                 font.family: mode1Root.studio.uiFont; font.pixelSize: 11; color: mode1Root.studio.textSecondary
                             }
                         }
@@ -617,10 +628,10 @@ Flickable {
                             id: pgChip
                             required property var modelData
                             readonly property bool act: omrPgField.text.trim() === modelData.val
-                            Layout.fillWidth: true; height: 26; radius: 5
+                            Layout.fillWidth: true; height: 26; radius: 5; clip: true
                             color: act ? mode1Root.studio.accentCol : (pgMa.containsMouse ? mode1Root.studio.chipHover : mode1Root.studio.chipBg)
                             border.width: 1; border.color: act ? mode1Root.studio.accentCol : mode1Root.studio.lineCol
-                            Text { anchors.centerIn: parent; text: mode1Root.studio.tr(pgChip.modelData.zh, pgChip.modelData.en); font.family: mode1Root.studio.uiFont; font.pixelSize: 12; font.bold: pgChip.act; color: pgChip.act ? "#FFFFFF" : mode1Root.studio.textPrimary }
+                            Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode1Root.studio.tr(pgChip.modelData.zh, pgChip.modelData.en); font.family: mode1Root.studio.uiFont; font.pixelSize: 12; font.bold: pgChip.act; color: pgChip.act ? "#FFFFFF" : mode1Root.studio.textPrimary }
                             MouseArea { id: pgMa; enabled: !mode1Root.studio.controller.sidecarBusy; objectName: "omrPage" + pgChip.modelData.val; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: omrPgField.text = pgChip.modelData.val }
                         }
                     }
@@ -631,7 +642,7 @@ Flickable {
                     objectName: "pdfAllPagesHint"
                     visible: mode1Root.studio.controller.omrInputFilePath.toLowerCase().endsWith(".pdf") && omrPgField.text.trim().length === 0
                     Layout.fillWidth: true; wrapMode: Text.WordWrap
-                    text: mode1Root.studio.tr("提示：PDF 页码留空将识别全部页；首次试看建议先点「仅第 1 页」或「第 1-3 页」再全本识别。", "Tip: Leaving pages blank scans all PDF pages. Try Page 1 or Pages 1-3 first for long scores.")
+                    text: mode1Root.studio.tr("页码留空将识别全部页面；较长 PDF 建议先试识第 1 页。", "Leave blank to scan all pages. For long PDFs, try Page 1 first.")
                     font.family: mode1Root.studio.uiFont; font.pixelSize: 10; color: mode1Root.studio.textSecondary
                 }
 
@@ -641,17 +652,20 @@ Flickable {
                 RowLayout {
                     Layout.fillWidth: true; spacing: 6
                     Rectangle {
-                        Layout.fillWidth: true; height: 38; radius: 6
+                        Layout.fillWidth: true; implicitHeight: Math.max(38, scanNowTxt.implicitHeight + 12); radius: 6; clip: true
                         readonly property bool readyToScan: !mode1Root.studio.controller.sidecarBusy && mode1Root.studio.controller.omrInputFilePath.length > 0
                         opacity: readyToScan ? 1.0 : 0.5
                         color: goOmrMa.containsMouse ? mode1Root.studio.accentHover : mode1Root.studio.accentCol
                         Text {
-                            anchors.centerIn: parent
+                            id: scanNowTxt
+                            anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                            anchors.leftMargin: 8; anchors.rightMargin: 8
+                            horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
                             text: mode1Root.studio.controller.sidecarBusy && mode1Root.studio.controller.omrActiveJobId.length > 0
                                 ? mode1Root.studio.trFmt("识谱中 %1%…", "Scanning %1%…", [mode1Root.studio.controller.omrProgress])
                                 : (mode1Root.studio.omrEngine === "external_provider"
-                                    ? (mode1Root.studio.tr("使用 GracefulOMR Pro 识谱", "Run GracefulOMR Pro"))
-                                    : (mode1Root.studio.tr("使用 HOMR 开源识谱", "Run HOMR Open-Source OMR")))
+                                    ? (mode1Root.studio.tr("开始 Pro 识谱", "Start Pro OMR"))
+                                    : (mode1Root.studio.tr("开始离线识谱", "Start Offline OMR")))
                             font.family: mode1Root.studio.uiFont; font.pixelSize: 14; font.bold: true; color: "#FFFFFF"
                         }
                         MouseArea {
@@ -664,9 +678,9 @@ Flickable {
                     }
                     Rectangle {
                         visible: mode1Root.studio.controller.sidecarBusy && mode1Root.studio.controller.omrActiveJobId.length > 0
-                        implicitWidth: 74; height: 38; radius: 6
+                        implicitWidth: Math.max(66, cancelScanTxt.implicitWidth + 18); height: 38; radius: 6
                         color: mode1Root.studio.chipBg; border.width: 1; border.color: "#C42B1C"
-                        Text { anchors.centerIn: parent; text: mode1Root.studio.tr("取消", "Cancel"); font.family: mode1Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#C42B1C" }
+                        Text { id: cancelScanTxt; anchors.centerIn: parent; text: mode1Root.studio.tr("取消", "Cancel"); font.family: mode1Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#C42B1C" }
                         MouseArea { objectName: "cancelScan"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: mode1Root.studio.controller.cancelOmrScan() }
                     }
                 }
@@ -681,14 +695,17 @@ Flickable {
 
                 // Side-by-side Original Scan Compare Toggle Card (supports multi-page PDF + Images!)
                 Rectangle {
-                    Layout.fillWidth: true; height: 36; radius: 6
+                    Layout.fillWidth: true; implicitHeight: Math.max(36, cmpScanTxt.implicitHeight + 12); radius: 6; clip: true
                     color: mode1Root.studio.controller.showOmrCompare ? "#246644" : (cmpMa.containsMouse ? mode1Root.studio.chipHover : mode1Root.studio.chipBg)
                     border.width: 1; border.color: mode1Root.studio.controller.showOmrCompare ? "#246644" : mode1Root.studio.lineCol
                     Text {
-                        anchors.centerIn: parent
+                        id: cmpScanTxt
+                        anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                        anchors.leftMargin: 8; anchors.rightMargin: 8
+                        horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
                         text: mode1Root.studio.controller.showOmrCompare
-                              ? (mode1Root.studio.tr("✓ 原稿多页对照已开启（点击收起）", "✓ Multi-Page Compare ON"))
-                              : (mode1Root.studio.tr("打开 PDF / 图片进行「原稿 vs 乐谱」多页对照", "Open PDF / Image for Multi-Page Compare"))
+                              ? (mode1Root.studio.tr("✓ 收起原稿对照", "✓ Hide Compare"))
+                              : (mode1Root.studio.tr("打开原稿对照", "Open Original Compare"))
                         font.family: mode1Root.studio.uiFont; font.pixelSize: 13; font.bold: mode1Root.studio.controller.showOmrCompare
                         color: mode1Root.studio.controller.showOmrCompare ? "#FFFFFF" : mode1Root.studio.textPrimary
                     }

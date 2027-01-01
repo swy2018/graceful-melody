@@ -44,19 +44,26 @@ mkdir -p "${RES_DIR}/runtime/rust" "${RES_DIR}/runtime/python" "${RES_DIR}/runti
 cp -f "${RUST_BIN}" "${RES_DIR}/runtime/rust/symscore_rs"
 chmod +x "${RES_DIR}/runtime/rust/symscore_rs"
 
-# Copy portable Python runtime (excluding test suites, tcl/tk, caches)
+# Copy portable Python runtime (excluding top-level stdlib test suites, tcl/tk, caches — anchored with '/' so nested package helpers stay intact!)
 rsync -a \
-  --exclude='__pycache__' --exclude='*.pyc' --exclude='test' --exclude='idlelib' \
-  --exclude='tkinter' --exclude='turtledemo' --exclude='ensurepip' \
+  --exclude='__pycache__' --exclude='*.pyc' \
+  --exclude='/lib/python3.12/test' --exclude='/lib/python3.12/idlelib' \
+  --exclude='/lib/python3.12/tkinter' --exclude='/lib/python3.12/turtledemo' \
+  --exclude='/lib/python3.12/ensurepip' \
   "${PYTHON_HOME_SRC}/" "${RES_DIR}/runtime/python/"
 
 SITE_DST="${RES_DIR}/runtime/python/lib/python3.12/site-packages"
 mkdir -p "${SITE_DST}"
+# Anchor top-level dev-tool excludes with '/' so nested runtime helpers like numpy/_pytesttester.py are NEVER stripped!
+# Exclude top-level editable *.pth files (matches Windows build_installer_v2.py) so host CI paths never leak into the bundle.
+# For music21/corpus, keep music21/corpus/__init__.py & .py modules while stripping heavy corpus score subdirectories.
 rsync -a \
-  --exclude='__pycache__' --exclude='*.pyc' --exclude='pytest*' --exclude='_pytest*' \
-  --exclude='hypothesis*' --exclude='ruff*' --exclude='pip*' --exclude='setuptools*' \
-  --exclude='wheel*' --exclude='matplotlib*' --exclude='scipy*' --exclude='sklearn*' \
-  --exclude='music21/corpus' \
+  --exclude='__pycache__' --exclude='*.pyc' \
+  --exclude='/*.pth' \
+  --exclude='/pytest*' --exclude='/_pytest*' \
+  --exclude='/hypothesis*' --exclude='/ruff*' --exclude='/pip*' --exclude='/setuptools*' \
+  --exclude='/wheel*' --exclude='/matplotlib*' --exclude='/scipy*' --exclude='/sklearn*' \
+  --exclude='/music21/corpus/*/' \
   "${VENV_SITE}/" "${SITE_DST}/"
 
 # Copy symscore backend (including src/symscore/schema/*.xsd and knowledge/i18n/*!)
@@ -111,6 +118,41 @@ fi
 plutil -lint "${APP_DST}/Contents/Info.plist" || { echo "ERROR: Invalid XML in GracefulMelody.app/Contents/Info.plist!" >&2; exit 1; }
 
 "${RES_DIR}/runtime/rust/symscore_rs" health | grep -q '"ready"'
+
+# Hard CI gate: verify isolated bundled Python sidecar imports ALL runtime deps & serves /api/health + /api/omr/provider/status!
+# Uses isolated temp HOME/TMPDIR/SYMSCORE_DATA_DIR + -B/PYTHONDONTWRITEBYTECODE=1 so zero stray files/.pyc pollute staged .app before codesign!
+echo "  Verifying isolated bundled Python sidecar runtime..."
+VERIFY_TMP="$(mktemp -d)"
+trap 'rm -rf "${VERIFY_TMP}"' EXIT
+env -i \
+  PATH="/usr/bin:/bin" \
+  HOME="${VERIFY_TMP}" \
+  TMPDIR="${VERIFY_TMP}" \
+  SYMSCORE_DATA_DIR="${VERIFY_TMP}/userdata" \
+  PYTHONHOME="${RES_DIR}/runtime/python" \
+  PYTHONPATH="${RES_DIR}/runtime/app/src" \
+  PYTHONNOUSERSITE=1 \
+  PYTHONDONTWRITEBYTECODE=1 \
+  PYTHONUTF8=1 \
+  GRACEFUL_OMR_OFFICIAL_ENDPOINT="" \
+  "${RES_DIR}/runtime/python/bin/python3" -B -c '
+import asyncio, os
+import numpy, PIL, fitz, lxml, music21, onnxruntime, homr, cv2, fastapi, uvicorn, pydantic, verovio
+import python_multipart
+import symscore.web.app as web_app
+import symscore.external_omr, symscore.pdf_prep, symscore.omr, symscore.jianpu
+import symscore.orchestra_librarian, symscore.orchestra_v100, symscore.updater
+bundled_src = os.path.realpath(os.environ["PYTHONPATH"])
+actual_app = os.path.realpath(web_app.__file__)
+assert actual_app.startswith(bundled_src + os.sep), f"Leaked non-bundled symscore path: {actual_app} vs {bundled_src}"
+h = web_app.api_health()
+assert isinstance(h, dict) and h.get("ok") is True, h
+st = asyncio.run(web_app.api_omr_provider_status())
+assert isinstance(st, dict) and "mode" in st, st
+print("MACOS_SIDECAR_ISOLATED_HEALTH_OK")
+'
+rm -rf "${VERIFY_TMP}"
+trap - EXIT
 
 sign_macho_tree() {
   local ident="$1"

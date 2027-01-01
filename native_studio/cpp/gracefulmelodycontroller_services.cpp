@@ -853,7 +853,7 @@ void GracefulMelodyController::pollActiveBillingOrder()
                 m_activeBillingOrder.clear();
                 m_billingPollErrors = 0;
                 m_sidecarError = err.isEmpty()
-                    ? (trText(QStringLiteral("本地服务异常，已停止自动轮询；请点击「刷新额度」重试。"), QStringLiteral("Local sidecar unavailable; stopped order polling.")))
+                    ? (trText(QStringLiteral("本地服务暂不可用，请点击「刷新额度」重试。"), QStringLiteral("Local service unavailable. Click Refresh to retry.")))
                     : err;
                 emit extensionsStateChanged();
                 emit sidecarStateChanged();

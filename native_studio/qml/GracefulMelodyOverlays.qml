@@ -60,12 +60,12 @@ Item {
                         Text { Layout.fillWidth: true; text: overlaysRoot.studio.tr("简谱高清放大预览（滚轮缩放 · Esc 关闭）", "Jianpu Enlarged Preview (Wheel zoom · Esc close)"); font.family: overlaysRoot.studio.uiFont; font.pixelSize: 14; font.bold: true; color: overlaysRoot.studio.textPrimary }
                         Rectangle {
                             implicitWidth: 52; height: 26; radius: 5; color: overlaysRoot.studio.chipBg; border.width: 1; border.color: overlaysRoot.studio.lineCol
-                            Text { anchors.centerIn: parent; text: Math.round(overlaysRoot.studio.jianpuLightboxZoom * 100) + "%"; font.family: overlaysRoot.studio.uiFont; font.pixelSize: 12; color: overlaysRoot.studio.textPrimary }
+                            Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: Math.round(overlaysRoot.studio.jianpuLightboxZoom * 100) + "%"; font.family: overlaysRoot.studio.uiFont; font.pixelSize: 12; color: overlaysRoot.studio.textPrimary }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: overlaysRoot.studio.jianpuLightboxZoom = 1.0 }
                         }
                         Rectangle {
                             implicitWidth: 54; height: 26; radius: 5; color: overlaysRoot.studio.accentCol
-                            Text { anchors.centerIn: parent; text: overlaysRoot.studio.tr("关闭", "Close"); font.family: overlaysRoot.studio.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF" }
+                            Text { anchors.centerIn: parent; width: parent.width - 8; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: overlaysRoot.studio.tr("关闭", "Close"); font.family: overlaysRoot.studio.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF" }
                             MouseArea { objectName: "closeJp"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: overlaysRoot.studio.showJianpuLightbox = false }
                         }
                     }
@@ -240,7 +240,7 @@ Item {
                         }
                         Text {
                             Layout.fillWidth: true; wrapMode: Text.WordWrap
-                            text: overlaysRoot.studio.tr("三步跑通「纸谱识谱 → 原位乐团谱务精修 → 音乐厅演出分谱送印」全流程", "3 steps from scanned paper score to concert-hall stage parts")
+                            text: overlaysRoot.studio.tr("从纸质扫谱到演出分谱，三步完成谱务工作流", "From scanned pages to concert parts in three steps")
                             font.family: overlaysRoot.studio.uiFont; font.pixelSize: 12; color: overlaysRoot.studio.textSecondary
                         }
                     }
@@ -259,22 +259,22 @@ Item {
                             num: "01",
                             zhT: "进谱与原稿对照（左侧「进谱」）",
                             enT: "1. Intake & Side-by-Side Scan Sync",
-                            zhD: "直接打开 .mscz / .musicxml 电子谱，或拖入 PDF/拍照谱使用内置开源 HOMR / 旗舰 GracefulOMR Pro 识谱；右侧画布与原稿朱红小节框实时同步定位。",
-                            enD: "Open .mscz/.musicxml directly or drop PDF/photos for OMR with live Vermilion scan highlight linkage."
+                            zhD: "直接打开 .mscz / .musicxml 电子谱，或拖入 PDF 与拍摄乐谱进行光学识谱，画布与原稿小节位置实时联动。",
+                            enD: "Open .mscz/.musicxml directly or drop PDF/photos for OMR with live scan highlight linkage."
                         },
                         {
                             num: "02",
                             zhT: "乐团谱务台原位精修（左侧「拆合 → 乐团谱务台」）",
                             enT: "2. In-Place Orchestral Librarian Desk",
-                            zhD: "总谱/分谱实音勘误、首席弓法同步、排练铅笔层剥离、Vi–de 删节、管乐并谱/拆谱与移调代吹全部原位刷新，随时按 Ctrl+Z 一步撤销。",
-                            enD: "Errata diff, bowing propagation, rehearsal layer, Vi-de cuts, wind condensing & transposition — all in-place with 1-step Ctrl+Z undo."
+                            zhD: "总谱/分谱实音勘误、首席弓法同步、排练层剥离、Vi–de 删节、管乐并谱拆谱与移调代吹均可原位刷新并随时撤销。",
+                            enD: "Errata diff, bowing propagation, rehearsal layer, Vi-de cuts, wind condensing, and transposition—all in-place and undoable."
                         },
                         {
                             num: "03",
-                            zhT: "智能翻页与骑马钉送印（制谱出版分组 / 顶部「导出 PDF」）",
+                            zhT: "智能翻页与骑马钉送印（制谱出版 / 顶部「导出 PDF」）",
                             enT: "3. Smart Page Turns & Concert Booklet PDF",
-                            zhD: "一键对齐奇数页休止符窗口（无空拍自动标 V.S.），套用 B4 / 9×12\" 音乐厅纸型并直接拼版导出双面骑马钉小册子 PDF，或整本多乐章批处理打包。",
-                            enD: "Auto-align odd-page turns to rests (with V.S. warnings), apply B4/9x12\" concert layout, and export 2-up duplex booklet PDFs."
+                            zhD: "自动对齐奇数页休止符翻页窗口（无空拍自动标 V.S.），套用 B4 / 9×12\" 音乐厅纸型导出双面骑马钉分谱册 PDF。",
+                            enD: "Align odd-page turns to rests (with V.S. warnings), apply B4/9×12\" concert layout, and export 2-up duplex booklet PDFs."
                         }
                     ]
                     delegate: Rectangle {
@@ -302,7 +302,9 @@ Item {
                 RowLayout {
                     Layout.fillWidth: true; spacing: 10
                     Text {
-                        text: overlaysRoot.studio.tr("快捷键提示：Ctrl+K 快捷指令面板 · Ctrl+Z / Ctrl+Y 撤销重做 · 随时可在左下角「关于」重新打开本引导", "Tip: Ctrl+K Command Palette · Ctrl+Z / Ctrl+Y undo/redo · Reopen anytime from About")
+                        text: overlaysRoot.studio.isMac
+                            ? overlaysRoot.studio.tr("快捷键：⌘K 指令面板 · ⌘Z / ⇧⌘Z 撤销重做 · 随时可在「关于」重开引导", "Shortcuts: ⌘K Command Palette · ⌘Z / ⇧⌘Z Undo/Redo · Reopen anytime from About")
+                            : overlaysRoot.studio.tr("快捷键：Ctrl+K 指令面板 · Ctrl+Z / Ctrl+Y 撤销重做 · 随时可在「关于」重开引导", "Shortcuts: Ctrl+K Command Palette · Ctrl+Z / Ctrl+Y Undo/Redo · Reopen anytime from About")
                         font.family: overlaysRoot.studio.uiFont; font.pixelSize: 11; color: overlaysRoot.studio.textSecondary
                         Layout.fillWidth: true; wrapMode: Text.WordWrap
                     }
@@ -782,7 +784,7 @@ Item {
                 }
                 Text {
                     Layout.alignment: Qt.AlignHCenter
-                    text: overlaysRoot.studio.tr("PDF / 图片 → 自动进入「进谱与 AI 识谱」   ·   MSCZ / MusicXML → 直接打开精修", "PDF / Image → Score Intake & AI OMR   ·   MSCZ / MusicXML → Live Canvas")
+                    text: overlaysRoot.studio.tr("PDF / 图片进入识谱   ·   MSCZ / MusicXML 直接打开", "PDF / Image to OMR   ·   MSCZ / MusicXML to Score")
                     font.family: overlaysRoot.studio.uiFont; font.pixelSize: 12; color: overlaysRoot.studio.textSecondary
                 }
             }

@@ -71,24 +71,24 @@ Item {
                     RowLayout {
                         Layout.fillWidth: true; spacing: 6
                         Rectangle {
-                            Layout.fillWidth: true; height: 32; radius: 6
+                            Layout.fillWidth: true; height: 32; radius: 6; clip: true
                             color: qsOpenMa.containsMouse ? mode0Root.studio.accentHover : mode0Root.studio.accentCol
-                            Text { anchors.centerIn: parent; text: mode0Root.studio.tr("打开电子谱…", "Open Score…"); font.family: mode0Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF" }
+                            Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode0Root.studio.tr("打开电子谱…", "Open Score…"); font.family: mode0Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: "#FFFFFF" }
                             MouseArea { id: qsOpenMa; objectName: "emptyOpenScoreBtn"; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mode0Root.studio.controller.triggerOpenScore() }
                         }
                         Rectangle {
-                            Layout.fillWidth: true; height: 32; radius: 6
+                            Layout.fillWidth: true; height: 32; radius: 6; clip: true
                             color: qsOmrMa.containsMouse ? mode0Root.studio.chipHover : mode0Root.studio.chipBg
                             border.width: 1; border.color: mode0Root.studio.lineCol
-                            Text { anchors.centerIn: parent; text: mode0Root.studio.tr("纸谱 AI 识谱", "Scan PDF/Photo"); font.family: mode0Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: mode0Root.studio.textPrimary }
+                            Text { anchors.centerIn: parent; width: parent.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode0Root.studio.tr("纸谱 AI 识谱", "Scan PDF/Photo"); font.family: mode0Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: mode0Root.studio.textPrimary }
                             MouseArea { id: qsOmrMa; objectName: "emptyGoOmrBtn"; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mode0Root.studio.controller.activeMode = 1 }
                         }
                     }
                     Rectangle {
-                        Layout.fillWidth: true; height: 28; radius: 6
+                        Layout.fillWidth: true; implicitHeight: Math.max(28, emptyDemoTxt.implicitHeight + 10); radius: 6; clip: true
                         color: qsDemoMa.containsMouse ? mode0Root.studio.chipHover : mode0Root.studio.fieldBg
                         border.width: 1; border.color: mode0Root.studio.lineCol
-                        Text { anchors.centerIn: parent; text: mode0Root.studio.tr("载入内置演示总谱《D大调卡农》试手", "Open Built-in Demo Score (Canon in D)"); font.family: mode0Root.studio.uiFont; font.pixelSize: 11; color: mode0Root.studio.textSecondary }
+                        Text { id: emptyDemoTxt; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.leftMargin: 8; anchors.rightMargin: 8; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: mode0Root.studio.tr("打开演示谱《D大调卡农》", "Open Demo: Canon in D"); font.family: mode0Root.studio.uiFont; font.pixelSize: 11; color: mode0Root.studio.textSecondary }
                         MouseArea { id: qsDemoMa; objectName: "emptyDemoScoreBtn"; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mode0Root.studio.controller.openDemoScore() }
                     }
                 }
@@ -180,6 +180,7 @@ Item {
                         border.width: 1; border.color: mode0Root.studio.okBorder
                         Text {
                             anchors.centerIn: parent
+                            width: parent.width - 12; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight
                             text: "✓ " + mode0Root.studio.controller.selectionRangeLabel + (mode0Root.studio.tr("（下方留空直接生效）", " (leave blank to apply)"))
                             font.family: mode0Root.studio.uiFont; font.pixelSize: 12; font.bold: true
                             color: mode0Root.studio.okText
@@ -202,10 +203,10 @@ Item {
                         }
                         Rectangle {
                             visible: scopeRangeInput.text.length > 0
-                            implicitWidth: 46; height: 32; radius: 6
+                            implicitWidth: Math.max(46, clrScTxt.implicitWidth + 14); height: 32; radius: 6
                             color: clrScMa.containsMouse ? mode0Root.studio.chipHover : mode0Root.studio.chipBg
                             border.width: 1; border.color: mode0Root.studio.lineCol
-                            Text { anchors.centerIn: parent; text: mode0Root.studio.tr("清空", "Clear"); font.family: mode0Root.studio.uiFont; font.pixelSize: 12; color: mode0Root.studio.textPrimary }
+                            Text { id: clrScTxt; anchors.centerIn: parent; text: mode0Root.studio.tr("清空", "Clear"); font.family: mode0Root.studio.uiFont; font.pixelSize: 12; color: mode0Root.studio.textPrimary }
                             MouseArea { id: clrScMa; objectName: "clrScMa"; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { scopeRangeInput.text = ""; mode0Root.studio.releaseEditorFocus() } }
                         }
                     }
@@ -381,13 +382,13 @@ Item {
                             Keys.onEscapePressed: mode0Root.studio.releaseEditorFocus()
                         }
                         Rectangle {
-                            implicitWidth: 84; height: 34; radius: 7
+                            implicitWidth: Math.max(84, apTrTxt.implicitWidth + 18); height: 34; radius: 7
                             opacity: mode0Root.studio.controller.hasScore ? 1.0 : 0.45
                             color: apTrMa.containsMouse ? mode0Root.studio.accentHover : mode0Root.studio.accentCol
                             scale: apTrMa.pressed && mode0Root.studio.controller.hasScore ? 0.96 : 1.0
                             Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
                             Behavior on color { ColorAnimation { duration: 130; easing.type: Easing.OutCubic } }
-                            Text { anchors.centerIn: parent; text: mode0Root.studio.tr("执行移调", "Apply"); font.family: mode0Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
+                            Text { id: apTrTxt; anchors.centerIn: parent; text: mode0Root.studio.tr("执行移调", "Apply"); font.family: mode0Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
                             MouseArea {
                                 id: apTrMa; objectName: "apTrMa"; anchors.fill: parent; hoverEnabled: true; enabled: mode0Root.studio.controller.hasScore; cursorShape: Qt.PointingHandCursor
                                 onClicked: {
@@ -508,13 +509,13 @@ Item {
 
                     RowLayout {
                         Layout.fillWidth: true
-                        Text { Layout.fillWidth: true; text: mode0Root.studio.tr("Rust 乐理实时校验", "Rust Theory Check"); font.family: mode0Root.studio.uiFont; font.pixelSize: 14; font.bold: true; color: mode0Root.studio.textPrimary }
+                        Text { Layout.fillWidth: true; text: mode0Root.studio.tr("乐理与结构校验", "Theory & Structure Check"); font.family: mode0Root.studio.uiFont; font.pixelSize: 14; font.bold: true; color: mode0Root.studio.textPrimary }
                         Rectangle {
-                            implicitWidth: 84; height: 28; radius: 5
+                            implicitWidth: Math.max(84, rvTxt.implicitWidth + 18); height: 28; radius: 5
                             opacity: mode0Root.studio.controller.hasScore && !mode0Root.studio.controller.rustValidating ? 1.0 : 0.45
                             color: rvMa.containsMouse ? mode0Root.studio.chipHover : mode0Root.studio.chipBg
                             border.width: 1; border.color: mode0Root.studio.accentCol
-                            Text { anchors.centerIn: parent; text: mode0Root.studio.controller.rustValidating ? "…" : (mode0Root.studio.tr("立即校验", "Validate")); font.family: mode0Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: mode0Root.studio.accentCol }
+                            Text { id: rvTxt; anchors.centerIn: parent; text: mode0Root.studio.controller.rustValidating ? "…" : (mode0Root.studio.tr("立即校验", "Validate")); font.family: mode0Root.studio.uiFont; font.pixelSize: 12; font.bold: true; color: mode0Root.studio.accentCol }
                             MouseArea { id: rvMa; objectName: "rvMa"; anchors.fill: parent; hoverEnabled: true; enabled: mode0Root.studio.controller.hasScore && !mode0Root.studio.controller.rustValidating; cursorShape: Qt.PointingHandCursor; onClicked: mode0Root.studio.controller.runRustTheoryCheck() }
                         }
                     }

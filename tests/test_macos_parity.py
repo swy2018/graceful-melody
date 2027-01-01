@@ -220,8 +220,86 @@ def test_fusion_patcher_and_macos_packaging_have_strict_parity():
     assert "demo_canon.mscz" in dmg_sh
     assert "musicxml.xsd" in dmg_sh
     assert 'plutil -lint "${APP_DST}/Contents/Info.plist"' in dmg_sh
+    assert "--exclude='/*.pth'" in dmg_sh
+    assert "--exclude='/_pytest*'" in dmg_sh
+    assert "--exclude='_pytest*'" not in dmg_sh, "Unanchored _pytest* rsync exclude breaks numpy._pytesttester!"
+    assert "--exclude='/music21/corpus/*/'" in dmg_sh
+    assert "--exclude='music21/corpus'" not in dmg_sh, "Excluding music21/corpus directory breaks import music21!"
+    assert "PYTHONDONTWRITEBYTECODE=1" in dmg_sh
+    assert "web_app.api_health()" in dmg_sh
+    assert "MACOS_SIDECAR_ISOLATED_HEALTH_OK" in dmg_sh
 
     ci_yml = (REPO_ROOT / ".github" / "workflows" / "build-macos-release.yml").read_text(encoding="utf-8")
     assert "macos-15" in ci_yml
     assert "apply_fusion_patches.py" in ci_yml
     assert "build_macos_dmg.sh" in ci_yml
+
+
+def test_no_unbounded_long_centered_button_texts_in_active_qml():
+    import re
+    qml_dir = REPO_ROOT / "native_studio" / "qml"
+    offenders = []
+    scanned_blocks = 0
+    for fn in ACTIVE_QML:
+        txt = (qml_dir / fn).read_text(encoding="utf-8")
+        for m in re.finditer(r"\bText\s*\{", txt):
+            pos = m.end()
+            depth = 1
+            while pos < len(txt) and depth > 0:
+                if txt[pos] == "{":
+                    depth += 1
+                elif txt[pos] == "}":
+                    depth -= 1
+                pos += 1
+            blk = txt[m.end() : pos - 1]
+            if "anchors.centerIn" not in blk:
+                continue
+            scanned_blocks += 1
+            id_m = re.search(r"\bid\s*:\s*(\w+)", blk)
+            if id_m and f"{id_m.group(1)}.implicitWidth" in txt:
+                continue
+            has_width_bound = (
+                "width:" in blk
+                or "Layout.fillWidth" in blk
+                or "anchors.fill" in blk
+                or ("anchors.left" in blk and "anchors.right" in blk)
+            )
+            has_fit = ("elide" in blk or "wrapMode" in blk) and has_width_bound
+            if has_fit:
+                continue
+            for tm in re.finditer(r'tr(?:Fmt)?\(\s*"([^"]+)"\s*,\s*"([^"]+)"', blk):
+                zh, en = tm.group(1), tm.group(2)
+                if len(zh) >= 4 or len(en) >= 8:
+                    ln = txt[: m.start()].count("\n") + 1
+                    offenders.append(f"{fn}:{ln}:{zh}|{en}")
+    assert scanned_blocks > 20, f"Parser scanned unexpectedly few centered Text blocks: {scanned_blocks}"
+    assert not offenders, f"Unbounded centered button Text without width-bound elide/wrapMode/dynamic-width: {offenders[:10]}"
+
+
+def test_no_developer_jargon_in_active_qml_ui():
+    qml_dir = REPO_ROOT / "native_studio" / "qml"
+    forbidden = (
+        "单进程 C++20",
+        "GSCORE_UNCERTAIN",
+        "print manifest.json",
+        "afdian.com/a/swy2026)",
+        "内部免密模式",
+        "内部永久密钥",
+        "<transpose>",
+        "柏林爱乐",
+        "阶段 Ⅰ",
+        "阶段 Ⅱ",
+        "P0 拍号",
+        "Rust 乐理实时校验",
+        "(v1.0)",
+        "试手",
+    )
+    hits = []
+    for fn in ACTIVE_QML:
+        txt = (qml_dir / fn).read_text(encoding="utf-8")
+        code_lines = [ln for ln in txt.splitlines() if not ln.strip().startswith(("*", "//"))]
+        body = "\n".join(code_lines)
+        for tok in forbidden:
+            if tok in body:
+                hits.append(f"{fn}: {tok}")
+    assert not hits, f"Developer/internal jargon leaked into active QML UI: {hits}"
