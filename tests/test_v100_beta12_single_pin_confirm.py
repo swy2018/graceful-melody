@@ -1205,7 +1205,7 @@ def test_wave1_workstation_ux_and_stability_regressions() -> None:
     m2_qml = (qml_dir / "GracefulMelodyMode2LibrarianPanel.qml").read_text(encoding="utf-8")
     assert "textMuted" not in m2_qml, "Undefined studio.textMuted property causes Qt runtime TypeError"
     m1_qml = (qml_dir / "GracefulMelodyMode1ImportPanel.qml").read_text(encoding="utf-8")
-    assert "fallbackToHomrBtn" in m1_qml and "隐私承诺" in m1_qml and "Zero-Retention Privacy" in m1_qml
+    assert "fallbackToHomrBtn" in m1_qml and "隐私保护" in m1_qml and "Zero Retention" in m1_qml
     m0_qml = (qml_dir / "GracefulMelodyMode0RefinePanel.qml").read_text(encoding="utf-8")
     assert "mode0EmptyStartCard" in m0_qml and "emptyOpenScoreBtn" in m0_qml
     ov_qml = (qml_dir / "GracefulMelodyOverlays.qml").read_text(encoding="utf-8")
