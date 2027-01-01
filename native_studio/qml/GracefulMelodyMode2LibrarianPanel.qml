@@ -107,7 +107,7 @@ Flickable {
                 id: spIn
                 anchors.fill: parent; anchors.margins: 12; spacing: 9
 
-                Text { text: mode2Root.studio.tr("总谱拆分谱（支持 .mscz / MusicXML）", "Split Full Score (.mscz / XML)"); font.family: mode2Root.studio.uiFont; font.pixelSize: 14; font.bold: true; color: mode2Root.studio.textPrimary }
+                Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: mode2Root.studio.tr("总谱拆分谱（支持 .mscz / MusicXML）", "Split Full Score (.mscz / XML)"); font.family: mode2Root.studio.uiFont; font.pixelSize: 14; font.bold: true; color: mode2Root.studio.textPrimary }
                 GracefulMelodyStudioCheckBox { studio: mode2Root.studio; id: dvChk; Layout.fillWidth: true; enabled: !mode2Root.studio.controller.sidecarBusy; objectName: "dvChk"; text: mode2Root.studio.tr("拆分 div. 双声部", "Split divisi"); onClicked: { checked = !checked; mode2Root.studio.controller.invalidateSplitOptions() } }
                 GracefulMelodyStudioCheckBox { studio: mode2Root.studio; id: mrChk; Layout.fillWidth: true; enabled: !mode2Root.studio.controller.sidecarBusy; objectName: "mrChk"; text: mode2Root.studio.tr("智能合并多小节休止符", "Auto multi-measure rests"); checked: true; onClicked: { checked = !checked; mode2Root.studio.controller.invalidateSplitOptions() } }
                 GracefulMelodyStudioCheckBox { studio: mode2Root.studio; id: ptChk; Layout.fillWidth: true; enabled: !mode2Root.studio.controller.sidecarBusy; objectName: "ptChk"; text: mode2Root.studio.tr("智能翻谱点优化（优先在休止处换页）", "Optimize orchestral page turns at rests"); checked: true; onClicked: { checked = !checked; mode2Root.studio.controller.invalidateSplitOptions() } }

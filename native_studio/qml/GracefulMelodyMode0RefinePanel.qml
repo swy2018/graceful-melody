@@ -288,7 +288,7 @@ Item {
                                 scale: ccMa.pressed ? 0.96 : 1.0
                                 Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
                                 Behavior on color { ColorAnimation { duration: 130; easing.type: Easing.OutCubic } }
-                                Text { anchors.centerIn: parent; text: mode0Root.studio.tr(cc.modelData.zh, cc.modelData.en); font.family: mode0Root.studio.uiFont; font.pixelSize: 13; font.bold: cc.act; color: cc.act ? mode0Root.studio.chipActiveText : mode0Root.studio.textPrimary }
+                                Text { anchors.centerIn: parent; width: parent.width - 6; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode0Root.studio.tr(cc.modelData.zh, cc.modelData.en); font.family: mode0Root.studio.uiFont; font.pixelSize: 13; font.bold: cc.act; color: cc.act ? mode0Root.studio.chipActiveText : mode0Root.studio.textPrimary }
                                 MouseArea { id: ccMa; objectName: "clef_" + cc.modelData.key; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mode0Root.studio.selectedClef = cc.modelData.key }
                             }
                         }
@@ -312,7 +312,7 @@ Item {
                                 scale: ocMa.pressed ? 0.96 : 1.0
                                 Behavior on scale { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
                                 Behavior on color { ColorAnimation { duration: 130; easing.type: Easing.OutCubic } }
-                                Text { anchors.centerIn: parent; text: mode0Root.studio.tr(oc.modelData.zh, oc.modelData.en); font.family: mode0Root.studio.uiFont; font.pixelSize: 13; font.bold: oc.act; color: oc.act ? mode0Root.studio.chipActiveText : mode0Root.studio.textPrimary }
+                                Text { anchors.centerIn: parent; width: parent.width - 6; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: mode0Root.studio.tr(oc.modelData.zh, oc.modelData.en); font.family: mode0Root.studio.uiFont; font.pixelSize: 13; font.bold: oc.act; color: oc.act ? mode0Root.studio.chipActiveText : mode0Root.studio.textPrimary }
                                 MouseArea { id: ocMa; objectName: "octave_" + oc.modelData.val; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: mode0Root.studio.selectedOctave = oc.modelData.val }
                             }
                         }

@@ -2948,6 +2948,40 @@ void GracefulMelodyController::runNativeSelfTest(const QString& outDir)
         bounds[QStringLiteral("window")] = qw->width();
         report[QStringLiteral("narrow_bounds")] = bounds;
         if (!isZhLang()) toggleLanguage();
+
+        // 1a-2. Verify MacBook Pro 16" viewport (1728x992): Two-Page fit + Studio Panel collapse/expand geometry
+        qw->setGeometry(-14000, -14000, 1728, 992);
+        pump(350);
+        triggerZoomTwoPages();
+        pump(350);
+        auto itemRect = [&](const QString& name) -> QRectF {
+            auto* it = itemByName(name);
+            return it ? it->mapRectToScene(it->boundingRect()) : QRectF();
+        };
+        const QRectF notationBefore = itemRect(QStringLiteral("MainNotationView"));
+        const QRectF studioBefore = itemRect(QStringLiteral("studioPanel"));
+        report[QStringLiteral("shot_macbook_1728_twopages")] = grabPng(QStringLiteral("verified_v050_macbook_1728_twopages.png"));
+        const bool collapsedClick = click(QStringLiteral("collapseStudioPanelBtn"))
+            && !m_studioPanelVisible
+            && itemByName(QStringLiteral("studioPanel")) == nullptr
+            && itemByName(QStringLiteral("expandStudioPanelBtn")) != nullptr;
+        pump(320);
+        const QRectF notationCollapsed = itemRect(QStringLiteral("MainNotationView"));
+        report[QStringLiteral("shot_macbook_1728_collapsed")] = grabPng(QStringLiteral("verified_v050_macbook_1728_collapsed.png"));
+        const bool expandedClick = click(QStringLiteral("expandStudioPanelBtn"))
+            && m_studioPanelVisible
+            && itemByName(QStringLiteral("studioPanel")) != nullptr;
+        pump(250);
+        const QRectF studioAfter = itemRect(QStringLiteral("studioPanel"));
+        report[QStringLiteral("studio_panel_collapse_expand_ok")] = collapsedClick
+            && expandedClick
+            && studioBefore.width() >= 296.0
+            && notationCollapsed.width() > notationBefore.width() + 250.0
+            && studioAfter.width() >= 296.0
+            && studioAfter.height() > 200.0
+            && studioAfter.right() <= qw->width() + 1.0;
+        triggerZoomReset();
+
         qw->setGeometry(-14000, -14000, 1920, 1080);
         pump(450);
     }

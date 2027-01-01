@@ -103,6 +103,7 @@ class GracefulMelodyController : public QObject, public muse::Contextable, publi
     Q_PROPERTY(int rehearsalLayerCount READ rehearsalLayerCount NOTIFY sidecarStateChanged)
     Q_PROPERTY(int originalBars READ originalBars NOTIFY sidecarStateChanged)
     Q_PROPERTY(bool showHistoryTab READ showHistoryTab WRITE setShowHistoryTab NOTIFY shellStateChanged)
+    Q_PROPERTY(bool studioPanelVisible READ studioPanelVisible WRITE setStudioPanelVisible NOTIFY shellStateChanged)
     Q_PROPERTY(bool preferSaveAsCopy READ preferSaveAsCopy WRITE setPreferSaveAsCopy NOTIFY shellStateChanged)
     Q_PROPERTY(bool showOnboardingModal READ showOnboardingModal WRITE setShowOnboardingModal NOTIFY shellStateChanged)
 
@@ -261,6 +262,8 @@ public:
     int originalBars() const { return m_omrOriginalMeasureCount; }
     bool showHistoryTab() const { return m_showHistoryTab; }
     void setShowHistoryTab(bool v);
+    bool studioPanelVisible() const { return m_studioPanelVisible; }
+    void setStudioPanelVisible(bool v);
     bool preferSaveAsCopy() const { return m_preferSaveAsCopy; }
     void setPreferSaveAsCopy(bool v);
     bool showOnboardingModal() const { return m_showOnboardingModal; }
@@ -379,6 +382,7 @@ public:
     Q_INVOKABLE void triggerZoomIn();
     Q_INVOKABLE void triggerZoomOut();
     Q_INVOKABLE void triggerZoomReset();
+    Q_INVOKABLE void triggerZoomTwoPages();
     Q_INVOKABLE bool exportCurrentScorePdfQuick();
     Q_INVOKABLE bool exportCurrentScorePdfTo(const QString& pdfPath);
     Q_INVOKABLE void batchExportSplitPartsPdf();
@@ -818,6 +822,7 @@ private:
     bool m_showExtensionsModal = false;
     bool m_showOmrCompare = false;
     bool m_showHistoryTab = false;
+    bool m_studioPanelVisible = true;
     bool m_showOnboardingModal = false;
     bool loadOnboardingDismissed() const;
 

@@ -178,14 +178,22 @@ def test_no_hardcoded_windows_font_and_safe_macos_titlebar_qml():
     qml_dir = REPO_ROOT / "native_studio" / "qml"
     for fn in ACTIVE_QML:
         txt = (qml_dir / fn).read_text(encoding="utf-8")
-        # Ignore comments; no active code property may hardcode "Microsoft YaHei UI"
+        # Ignore comments; no active code property may hardcode "Microsoft YaHei UI" (double or single quoted)
         code_lines = [ln for ln in txt.splitlines() if not ln.strip().startswith(("*", "//"))]
-        assert all('"Microsoft YaHei UI"' not in ln for ln in code_lines), f"Hardcoded Windows font in {fn}"
+        assert all(
+            '"Microsoft YaHei UI"' not in ln and "'Microsoft YaHei UI'" not in ln for ln in code_lines
+        ), f"Hardcoded Windows font in {fn}"
 
     tb = (qml_dir / "GracefulMelodyTitleBar.qml").read_text(encoding="utf-8")
     assert 'Qt.platform.os === "osx"' in tb
     assert "active: !root.isMac" in tb
     assert "visible: !root.isMac && root.windowVisibility !== Window.FullScreen" in tb
+
+    ch = (qml_dir / "GracefulMelodyCentralHost.qml").read_text(encoding="utf-8")
+    assert "studioPanelVisible" in ch
+    assert "collapseStudioPanelBtn" in ch
+    assert "expandStudioPanelBtn" in ch
+    assert "defaultStudioPanelWidth" in ch
 
 
 def test_fusion_patcher_and_macos_packaging_have_strict_parity():
@@ -195,17 +203,23 @@ def test_fusion_patcher_and_macos_packaging_have_strict_parity():
         'PlatformMenuBar.qml',
         'gmPlatformMenu.handleStudioMenuAction',
         'set(MACOSX_BUNDLE_GUI_IDENTIFIER "com.gracefulmelody.studio")',
+        '&amp; MuseScore Limited.',
+        'Val(ZoomType::TwoPages)',
+        'gm-toggle-studio-panel',
+        'gm-zoom-two-pages',
         'MS4_AppIcon.icns',
         'PingFang SC',
         'GRACEFUL_OMR_OFFICIAL_ENDPOINT',
         'gmTranslateMenuPair',
     ):
         assert required in afp, f"Missing macOS parity patch in apply_fusion_patches.py: {required}"
+    assert "(GPL-3.0) & MuseScore Limited." not in afp, "Unescaped XML ampersand in MACOSX_BUNDLE_COPYRIGHT"
 
     dmg_sh = (REPO_ROOT / "installer" / "macos" / "build_macos_dmg.sh").read_text(encoding="utf-8")
     assert "knowledge/i18n" in dmg_sh
     assert "demo_canon.mscz" in dmg_sh
     assert "musicxml.xsd" in dmg_sh
+    assert 'plutil -lint "${APP_DST}/Contents/Info.plist"' in dmg_sh
 
     ci_yml = (REPO_ROOT / ".github" / "workflows" / "build-macos-release.yml").read_text(encoding="utf-8")
     assert "macos-15" in ci_yml

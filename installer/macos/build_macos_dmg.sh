@@ -108,6 +108,7 @@ fi
 [[ -f "${RES_DIR}/locale/musescore_zh_CN.qm" ]] || { echo "ERROR: Missing MuseScore locale/musescore_zh_CN.qm inside GracefulMelody.app" >&2; exit 1; }
 [[ -f "${RES_DIR}/sound/MS Basic.sf3" ]] || { echo "ERROR: Missing built-in MS Basic.sf3 inside GracefulMelody.app/Contents/Resources/sound" >&2; exit 1; }
 [[ -f "${RES_DIR}/sound/FluidR3Mono_GM.sf3" ]] || { echo "ERROR: Missing built-in FluidR3Mono_GM.sf3 inside GracefulMelody.app/Contents/Resources/sound" >&2; exit 1; }
+plutil -lint "${APP_DST}/Contents/Info.plist" || { echo "ERROR: Invalid XML in GracefulMelody.app/Contents/Info.plist!" >&2; exit 1; }
 
 "${RES_DIR}/runtime/rust/symscore_rs" health | grep -q '"ready"'
 

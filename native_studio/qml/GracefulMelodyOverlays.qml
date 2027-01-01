@@ -458,6 +458,9 @@ Item {
         function executeCommand(cmd) {
             if (!cmd || isCommandDisabled(cmd)) return
             overlaysRoot.studio.closeCommandPalette()
+            if (cmd.id !== "export_pdf" && cmd.id !== "undo_action") {
+                overlaysRoot.studio.controller.studioPanelVisible = true
+            }
             switch (cmd.id) {
             case "auto_prepare":
                 overlaysRoot.studio.controller.activeMode = 2; overlaysRoot.studio.showLibrarianTab = true; overlaysRoot.studio.showPublishingTools = true; overlaysRoot.studio.publishingCategory = "audit"

@@ -97,7 +97,7 @@ Rectangle {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        height: 48
+        height: root.isMac ? 42 : 48
         color: root.barBg
         Behavior on color { ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
@@ -220,7 +220,9 @@ Rectangle {
                     QQC.MenuItem { objectName: "qaInspector"; text: root.tr("属性检查器面板", "Properties Inspector"); font.family: root.uiFont; font.pixelSize: 13; onTriggered: gm.triggerInspector() }
                     QQC.MenuItem { objectName: "zoomIn"; text: root.tr("放大画布 (+)", "Zoom In"); font.family: root.uiFont; font.pixelSize: 13; onTriggered: gm.triggerZoomIn() }
                     QQC.MenuItem { objectName: "zoomOut"; text: root.tr("缩小画布 (-)", "Zoom Out"); font.family: root.uiFont; font.pixelSize: 13; onTriggered: gm.triggerZoomOut() }
+                    QQC.MenuItem { objectName: "zoomTwoPages"; text: root.tr("适应双页显示", "Fit Two Pages"); enabled: gm.hasScore; font.family: root.uiFont; font.pixelSize: 13; onTriggered: gm.triggerZoomTwoPages() }
                     QQC.MenuItem { objectName: "zoomReset"; text: root.tr("重置 100% 缩放", "Reset Zoom"); font.family: root.uiFont; font.pixelSize: 13; onTriggered: gm.triggerZoomReset() }
+                    QQC.MenuItem { objectName: "toggleStudioPanelMenu"; text: gm.studioPanelVisible ? root.tr("收起右侧工具栏", "Hide Studio Panel") : root.tr("展开右侧工具栏", "Show Studio Panel"); font.family: root.uiFont; font.pixelSize: 13; onTriggered: gm.toggleStudioPanel() }
                     QQC.MenuSeparator {}
                     QQC.MenuItem { objectName: "menuExtensions"; text: root.tr("模型与扩展中心…", "Extension Center…"); font.family: root.uiFont; font.pixelSize: 13; onTriggered: gm.showExtensionsModal = true }
                     QQC.MenuItem { objectName: "menuAbout"; text: root.tr("关于丝竹雅韵与更新…", "About & Updates…"); font.family: root.uiFont; font.pixelSize: 13; onTriggered: gm.showAboutModal = true }
@@ -366,7 +368,7 @@ Rectangle {
 
                 Rectangle {
                     implicitWidth: hTxt.implicitWidth + 16; height: 30; radius: 7
-                    readonly property bool histOn: gm.activeMode === 0 && gm.showHistoryTab
+                    readonly property bool histOn: gm.studioPanelVisible && gm.activeMode === 0 && gm.showHistoryTab
                     color: histOn ? (root.dark ? "#47252D" : "#F6E6E8") : (hMa.containsMouse ? root.btnHover : root.btnBg)
                     border.width: 1; border.color: histOn ? (root.dark ? "#8E4452" : "#D49DA6") : root.btnBorder
                     scale: hMa.pressed ? 0.96 : 1.0
@@ -389,8 +391,8 @@ Rectangle {
             Rectangle {
                 id: transportDock
                 implicitWidth: playRow.implicitWidth + 12
-                height: 36
-                radius: 18
+                height: root.isMac ? 32 : 36
+                radius: root.isMac ? 16 : 18
                 color: root.dockBg
                 border.width: 1
                 border.color: root.dockBorder
@@ -403,9 +405,9 @@ Rectangle {
 
                     // Hero Solid Emerald Play / Crimson Pause Capsule
                     Rectangle {
-                        implicitWidth: Math.max(90, playTxt.implicitWidth + 28)
-                        height: 30
-                        radius: 15
+                        implicitWidth: Math.max(root.isMac ? 84 : 90, playTxt.implicitWidth + (root.isMac ? 24 : 28))
+                        height: root.isMac ? 26 : 30
+                        radius: root.isMac ? 13 : 15
                         opacity: gm.hasScore ? 1.0 : 0.45
                         color: playMa.containsMouse && gm.hasScore ? root.playHover : root.playBg
                         border.width: 1; border.color: root.playBorder
@@ -434,7 +436,7 @@ Rectangle {
 
                     Rectangle {
                         visible: root.width >= (root.cjk ? 1260 : 1380)
-                        implicitWidth: palTxt.implicitWidth + 16; height: 28; radius: 14
+                        implicitWidth: palTxt.implicitWidth + 16; height: root.isMac ? 24 : 28; radius: root.isMac ? 12 : 14
                         color: palMa.containsMouse ? root.btnHover : root.btnBg
                         border.width: 1; border.color: root.btnBorder
                         scale: palMa.pressed ? 0.96 : 1.0
@@ -446,7 +448,7 @@ Rectangle {
 
                     Rectangle {
                         visible: root.width >= (root.cjk ? 1260 : 1380)
-                        implicitWidth: prtTxt.implicitWidth + 16; height: 28; radius: 14
+                        implicitWidth: prtTxt.implicitWidth + 16; height: root.isMac ? 24 : 28; radius: root.isMac ? 12 : 14
                         opacity: gm.hasScore ? 1.0 : 0.42
                         color: prtMa.containsMouse && gm.hasScore ? root.btnHover : root.btnBg
                         border.width: 1; border.color: root.btnBorder
@@ -459,7 +461,7 @@ Rectangle {
 
                     Rectangle {
                         visible: root.width >= (root.cjk ? 1260 : 1380)
-                        implicitWidth: mixTxt.implicitWidth + 16; height: 28; radius: 14
+                        implicitWidth: mixTxt.implicitWidth + 16; height: root.isMac ? 24 : 28; radius: root.isMac ? 12 : 14
                         color: mixMa.containsMouse ? root.btnHover : root.btnBg
                         border.width: 1; border.color: root.btnBorder
                         scale: mixMa.pressed ? 0.96 : 1.0
@@ -471,7 +473,7 @@ Rectangle {
 
                     Rectangle {
                         visible: gm.omrComparePages.length > 0 && root.width >= (root.cjk ? 1200 : 1260)
-                        implicitWidth: cmpTxt.implicitWidth + 16; height: 28; radius: 14
+                        implicitWidth: cmpTxt.implicitWidth + 16; height: root.isMac ? 24 : 28; radius: root.isMac ? 12 : 14
                         color: gm.showOmrCompare ? "#1D7A4F" : (cmpMa.containsMouse ? root.btnHover : root.btnBg)
                         border.width: 1; border.color: gm.showOmrCompare ? "#16623E" : root.btnBorder
                         Text { id: cmpTxt; anchors.centerIn: parent; text: root.tr("原稿对照", "Scan"); font.family: root.uiFont; font.pixelSize: 12; font.bold: gm.showOmrCompare; color: gm.showOmrCompare ? "#FFFFFF" : root.textMain }

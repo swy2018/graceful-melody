@@ -43,6 +43,7 @@ ColumnLayout {
             anchors.fill: parent; anchors.margins: 9; spacing: 7
 
             Text {
+                Layout.fillWidth: true; wrapMode: Text.WordWrap
                 text: mode4Root.studio.trFmt("个人手写符号词典（已录 %1 条 · OMR 自动替换）", "Personal Symbol Dict (%1)", [mode4Root.studio.controller.customSymbols.length])
                 font.family: mode4Root.studio.uiFont; font.pixelSize: 13; font.bold: true; color: mode4Root.studio.textPrimary
             }

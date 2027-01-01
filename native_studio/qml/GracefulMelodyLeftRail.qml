@@ -14,7 +14,9 @@ import MuseScore.AppShell
 Rectangle {
     id: root
 
-    width: 68
+    readonly property bool isMac: Qt.platform.os === "osx"
+    width: root.isMac ? 62 : 68
+    clip: true
     color: root.railBg
     Behavior on color { ColorAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
@@ -101,7 +103,7 @@ Rectangle {
                 ctx.stroke()
             } else if (kind === "jianpu") {
                 // Refined numeral notation mark
-                ctx.font = "bold 10.5px 'Microsoft YaHei UI'"
+                ctx.font = "bold 10.5px " + (root.uiFont ? ("'" + root.uiFont + "'") : "sans-serif")
                 ctx.textAlign = "center"
                 ctx.textBaseline = "middle"
                 ctx.fillText("123", 11, 10)
@@ -163,15 +165,17 @@ Rectangle {
     ColumnLayout {
         id: colLayout
         anchors.fill: parent
-        anchors.topMargin: 10
-        anchors.bottomMargin: 10
-        anchors.leftMargin: 7
-        anchors.rightMargin: 7
-        spacing: 5
+        anchors.topMargin: root.isMac ? 8 : 10
+        anchors.bottomMargin: root.isMac ? 8 : 10
+        anchors.leftMargin: root.isMac ? 5 : 7
+        anchors.rightMargin: root.isMac ? 5 : 7
+        spacing: root.isMac ? 4 : 5
 
         // Stage I: Paper/PDF/Photo Intake & Electronic Score Entry
         Text {
             Layout.alignment: Qt.AlignHCenter
+            Layout.maximumWidth: parent.width - 2
+            elide: Text.ElideRight
             text: root.tr("Ⅰ 进谱", "I IN")
             font.family: root.uiFont
             font.pixelSize: 10
@@ -184,8 +188,9 @@ Rectangle {
             readonly property bool active: gm.activeMode === 1
 
             Layout.fillWidth: true
-            height: 52
+            height: root.isMac ? 46 : 52
             radius: 9
+            clip: true
             color: active ? root.activeBg : (intakeMa.containsMouse ? root.hoverBg : "transparent")
             border.width: active ? 1 : 0
             border.color: root.activeBorder
@@ -195,6 +200,7 @@ Rectangle {
 
             ColumnLayout {
                 anchors.centerIn: parent
+                width: parent.width - 4
                 spacing: 3
                 RailGlyph {
                     Layout.alignment: Qt.AlignHCenter
@@ -203,9 +209,11 @@ Rectangle {
                 }
                 Text {
                     Layout.alignment: Qt.AlignHCenter
+                    Layout.maximumWidth: parent.width
+                    elide: Text.ElideRight
                     text: root.tr("进谱", "Intake")
                     font.family: root.uiFont
-                    font.pixelSize: 12
+                    font.pixelSize: root.isMac ? 11 : 12
                     font.bold: intakeBtn.active
                     color: intakeBtn.active ? root.activeFg : root.inkNormal
                 }
@@ -219,6 +227,7 @@ Rectangle {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
                     gm.activeMode = 1
+                    gm.studioPanelVisible = true
                     gm.navigateToNotation()
                 }
             }
@@ -237,6 +246,8 @@ Rectangle {
 
         Text {
             Layout.alignment: Qt.AlignHCenter
+            Layout.maximumWidth: parent.width - 2
+            elide: Text.ElideRight
             text: root.tr("Ⅱ 电子谱", "II SCORE")
             font.family: root.uiFont
             font.pixelSize: 10
@@ -259,8 +270,9 @@ Rectangle {
                 readonly property bool active: gm.activeMode === modelData.idx
 
                 Layout.fillWidth: true
-                height: 52
+                height: root.isMac ? 46 : 52
                 radius: 9
+                clip: true
                 color: active ? root.activeBg : (railMa.containsMouse ? root.hoverBg : "transparent")
                 border.width: active ? 1 : 0
                 border.color: root.activeBorder
@@ -270,6 +282,7 @@ Rectangle {
 
                 ColumnLayout {
                     anchors.centerIn: parent
+                    width: parent.width - 4
                     spacing: 3
                     RailGlyph {
                         Layout.alignment: Qt.AlignHCenter
@@ -278,9 +291,11 @@ Rectangle {
                     }
                     Text {
                         Layout.alignment: Qt.AlignHCenter
+                        Layout.maximumWidth: parent.width
+                        elide: Text.ElideRight
                         text: root.tr(railBtn.modelData.zh, railBtn.modelData.en)
                         font.family: root.uiFont
-                        font.pixelSize: 12
+                        font.pixelSize: root.isMac ? 11 : 12
                         font.bold: railBtn.active
                         color: railBtn.active ? root.activeFg : root.inkNormal
                     }
@@ -294,6 +309,7 @@ Rectangle {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         gm.activeMode = railBtn.modelData.idx
+                        gm.studioPanelVisible = true
                         gm.navigateToNotation()
                     }
                 }
@@ -305,8 +321,9 @@ Rectangle {
         // Bottom Utility Buttons (Extensions & About)
         Rectangle {
             Layout.fillWidth: true
-            height: 48
+            height: root.isMac ? 44 : 48
             radius: 9
+            clip: true
             color: gm.showExtensionsModal ? root.activeBg : (exMa.containsMouse ? root.hoverBg : "transparent")
             border.width: gm.showExtensionsModal ? 1 : 0
             border.color: root.activeBorder
@@ -316,6 +333,7 @@ Rectangle {
 
             ColumnLayout {
                 anchors.centerIn: parent
+                width: parent.width - 4
                 spacing: 2
                 RailGlyph {
                     Layout.alignment: Qt.AlignHCenter
@@ -324,8 +342,10 @@ Rectangle {
                 }
                 Text {
                     Layout.alignment: Qt.AlignHCenter
+                    Layout.maximumWidth: parent.width
+                    elide: Text.ElideRight
                     text: root.tr("扩展", "Packs")
-                    font.family: root.uiFont; font.pixelSize: 11; font.bold: gm.showExtensionsModal
+                    font.family: root.uiFont; font.pixelSize: root.isMac ? 10 : 11; font.bold: gm.showExtensionsModal
                     color: gm.showExtensionsModal ? root.activeFg : root.inkNormal
                 }
             }
@@ -342,8 +362,9 @@ Rectangle {
 
         Rectangle {
             Layout.fillWidth: true
-            height: 48
+            height: root.isMac ? 44 : 48
             radius: 9
+            clip: true
             color: gm.showAboutModal ? root.activeBg : (abMa.containsMouse ? root.hoverBg : "transparent")
             border.width: gm.showAboutModal ? 1 : 0
             border.color: root.activeBorder
@@ -353,6 +374,7 @@ Rectangle {
 
             ColumnLayout {
                 anchors.centerIn: parent
+                width: parent.width - 4
                 spacing: 2
                 RailGlyph {
                     Layout.alignment: Qt.AlignHCenter
@@ -361,8 +383,10 @@ Rectangle {
                 }
                 Text {
                     Layout.alignment: Qt.AlignHCenter
+                    Layout.maximumWidth: parent.width
+                    elide: Text.ElideRight
                     text: root.tr("关于", "About")
-                    font.family: root.uiFont; font.pixelSize: 11; font.bold: gm.showAboutModal
+                    font.family: root.uiFont; font.pixelSize: root.isMac ? 10 : 11; font.bold: gm.showAboutModal
                     color: gm.showAboutModal ? root.activeFg : root.inkNormal
                 }
             }

@@ -1157,6 +1157,7 @@ void GracefulMelodyController::broadcastStateToAllInstances(const GracefulMelody
             || inst->m_showExtensionsModal != source->m_showExtensionsModal
             || inst->m_showOmrCompare != source->m_showOmrCompare
             || inst->m_showHistoryTab != source->m_showHistoryTab
+            || inst->m_studioPanelVisible != source->m_studioPanelVisible
             || inst->m_preferSaveAsCopy != source->m_preferSaveAsCopy
             || inst->m_showOnboardingModal != source->m_showOnboardingModal) {
             inst->m_activeMode = source->m_activeMode;
@@ -1165,6 +1166,7 @@ void GracefulMelodyController::broadcastStateToAllInstances(const GracefulMelody
             inst->m_showExtensionsModal = source->m_showExtensionsModal;
             inst->m_showOmrCompare = source->m_showOmrCompare;
             inst->m_showHistoryTab = source->m_showHistoryTab;
+            inst->m_studioPanelVisible = source->m_studioPanelVisible;
             inst->m_preferSaveAsCopy = source->m_preferSaveAsCopy;
             inst->m_showOnboardingModal = source->m_showOnboardingModal;
             emit inst->shellStateChanged();
@@ -1490,6 +1492,14 @@ void GracefulMelodyController::setShowHistoryTab(bool v)
 {
     if (m_showHistoryTab == v) return;
     m_showHistoryTab = v;
+    emit shellStateChanged();
+    broadcastStateToAllInstances(this);
+}
+
+void GracefulMelodyController::setStudioPanelVisible(bool v)
+{
+    if (m_studioPanelVisible == v) return;
+    m_studioPanelVisible = v;
     emit shellStateChanged();
     broadcastStateToAllInstances(this);
 }
@@ -1998,9 +2008,12 @@ void GracefulMelodyController::runRustRehearsalCountAsync()
 
 void GracefulMelodyController::toggleHistoryPanel()
 {
-    const bool historyVisible = m_activeMode == 0 && m_showHistoryTab;
+    const bool historyVisible = m_studioPanelVisible && m_activeMode == 0 && m_showHistoryTab;
     setActiveMode(0);
     setShowHistoryTab(!historyVisible);
+    if (!historyVisible) {
+        setStudioPanelVisible(true);
+    }
 }
 
 void GracefulMelodyController::toggleConcertPitch()
@@ -2025,20 +2038,29 @@ void GracefulMelodyController::handleStudioMenuAction(const QString& actionId)
 {
     if (actionId == QStringLiteral("gm-mode-intake")) {
         setActiveMode(1);
+        setStudioPanelVisible(true);
         navigateToNotation();
     } else if (actionId == QStringLiteral("gm-mode-edit")) {
         setActiveMode(0);
         setShowHistoryTab(false);
+        setStudioPanelVisible(true);
         navigateToNotation();
     } else if (actionId == QStringLiteral("gm-mode-split")) {
         setActiveMode(2);
+        setStudioPanelVisible(true);
         navigateToNotation();
     } else if (actionId == QStringLiteral("gm-mode-jianpu")) {
         setActiveMode(3);
+        setStudioPanelVisible(true);
         navigateToNotation();
     } else if (actionId == QStringLiteral("gm-mode-symbols")) {
         setActiveMode(4);
+        setStudioPanelVisible(true);
         navigateToNotation();
+    } else if (actionId == QStringLiteral("gm-toggle-studio-panel")) {
+        toggleStudioPanel();
+    } else if (actionId == QStringLiteral("gm-zoom-two-pages")) {
+        triggerZoomTwoPages();
     } else if (actionId == QStringLiteral("gm-toggle-scan")) {
         if (m_showOmrCompare) {
             setShowOmrCompare(false);
@@ -2056,13 +2078,16 @@ void GracefulMelodyController::handleStudioMenuAction(const QString& actionId)
         }
     } else if (actionId == QStringLiteral("gm-cue-generate")) {
         setActiveMode(2);
+        setStudioPanelVisible(true);
         runCueNotesOnCurrent(QStringLiteral("generate"), 8, 2, !m_preferSaveAsCopy, m_cueAllowClef, m_cueIncludePercussion);
     } else if (actionId == QStringLiteral("gm-cue-strip")) {
         setActiveMode(2);
+        setStudioPanelVisible(true);
         runCueNotesOnCurrent(QStringLiteral("strip"), 8, 2, !m_preferSaveAsCopy);
     } else if (actionId == QStringLiteral("gm-rust-validate")) {
         setActiveMode(0);
         setShowHistoryTab(false);
+        setStudioPanelVisible(true);
         runRustTheoryCheck();
     } else if (actionId == QStringLiteral("gm-quick-pdf")) {
         exportCurrentScorePdfQuick();
@@ -2081,9 +2106,7 @@ void GracefulMelodyController::handleStudioMenuAction(const QString& actionId)
 
 void GracefulMelodyController::toggleStudioPanel()
 {
-    if (dispatcher()) {
-        dispatcher()->dispatch("dock-toggle", ActionData::make_arg1<QString>(QStringLiteral("gracefulMelodyStudioPanel")));
-    }
+    setStudioPanelVisible(!m_studioPanelVisible);
 }
 
 void GracefulMelodyController::triggerOpenScore()
@@ -2159,6 +2182,11 @@ void GracefulMelodyController::triggerZoomOut()
 void GracefulMelodyController::triggerZoomReset()
 {
     if (dispatcher()) dispatcher()->dispatch("zoom100");
+}
+
+void GracefulMelodyController::triggerZoomTwoPages()
+{
+    if (dispatcher() && m_hasScore) dispatcher()->dispatch("zoom-two-pages");
 }
 
 bool GracefulMelodyController::exportCurrentScorePdfTo(const QString& pdfPath)
@@ -2442,6 +2470,7 @@ void GracefulMelodyController::handleDroppedFile(const QString& pathOrUrl)
     if (isScanFile(ext)) {
         setOmrInputFilePath(local);
         setActiveMode(1); // 识谱
+        setStudioPanelVisible(true);
         setStatusBanner(trText(QStringLiteral("已载入待识别文件：%1（请在右侧选择引擎并点击识谱）"), QStringLiteral("Loaded scan for OMR: %1")).arg(QFileInfo(local).fileName()));
     } else {
         openScoreFile(local);

@@ -122,6 +122,14 @@ FocusScope {
         }
     }
 
+    Shortcut {
+        sequence: "Ctrl+\\"
+        enabled: !gm.isNoteInput && !gm.showAboutModal && !gm.showExtensionsModal && !gm.showOnboardingModal
+                 && !root.showJianpuLightbox && !replaceDraft.visible && !root.showCommandPalette
+                 && !root.textInputFocused
+        onActivated: gm.toggleStudioPanel()
+    }
+
     function openCommandPalette() {
         root.cmdPaletteQuery = ""
         root.showCommandPalette = true
@@ -205,6 +213,7 @@ FocusScope {
         }
     }
 
+    readonly property bool isMac: Qt.platform.os === "osx"
     readonly property string lang: gm.langCode || (gm.isZhLang ? "zh_CN" : "en")
     readonly property bool zh: gm.isZhLang
     readonly property bool dark: gm.isDarkMode
@@ -225,6 +234,16 @@ FocusScope {
     readonly property real viewportWidth: Math.min(width, Window.window
         ? Math.max(0, Window.window.width - mapToItem(null, 0, 0).x) : width)
     readonly property bool compactWorkspace: viewportWidth > 0 && viewportWidth < 1320
+    readonly property real defaultStudioPanelWidth: root.isMac
+        ? (root.viewportWidth >= 1880 ? 356 : (root.viewportWidth >= 1360 ? 320 : 304))
+        : (root.compactWorkspace ? 348 : 388)
+    readonly property real minStudioPanelWidth: root.isMac ? 296 : (root.compactWorkspace ? 304 : 320)
+    readonly property real maxStudioPanelWidth: {
+        var compareReserve = omrComparePane.visible ? (Math.max(260, omrComparePane.width || 340) + 120) : 0
+        var budget = Math.floor(root.viewportWidth - compareReserve - 120)
+        var pctCap = Math.floor(root.viewportWidth * (omrComparePane.visible ? 0.36 : 0.42))
+        return Math.min(460, Math.max(root.minStudioPanelWidth, Math.min(budget, pctCap)))
+    }
 
     // Option A: Vienna Urtext Editorial Light (default) + Obsidian Dark
     readonly property color panelBg: dark ? "#252930" : "#FAF8F3"
@@ -369,101 +388,107 @@ FocusScope {
         return partTxt + " · " + rangeTxt
     }
 
-    RowLayout {
+    // =========================================================================
+    // Unified Horizontal SplitView:
+    //   Optional OMR Scan Compare | 60fps C++ NotationView | Resizable & Collapsible Studio Panel
+    // =========================================================================
+    QQC.SplitView {
+        id: workspaceSplit
         width: root.viewportWidth
         height: root.height
-        spacing: 0
+        orientation: Qt.Horizontal
 
-        // =====================================================================
-        // 1. Center SplitView: Original OMR Scan Compare | Permanent 60fps Canvas
-        // =====================================================================
-        QQC.SplitView {
-            Layout.fillWidth: true
-            Layout.minimumWidth: 0
-            Layout.preferredWidth: 1
-            Layout.fillHeight: true
-            orientation: Qt.Horizontal
-
-
-            // Optional Original Scan Comparison Pane (Extracted to GracefulMelodyOmrComparePane.qml)
-            GracefulMelodyOmrComparePane {
-                id: omrComparePane
-                studio: root
-                QQC.SplitView.preferredWidth: visible ? (root.compactWorkspace ? 350 : 480) : 0
-                QQC.SplitView.minimumWidth: visible ? 260 : 0
+        handle: Rectangle {
+            id: splitHandle
+            implicitWidth: 5
+            implicitHeight: 5
+            color: "transparent"
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                width: splitHandle.QQC.SplitHandle.hovered || splitHandle.QQC.SplitHandle.pressed ? 2 : 1
+                color: splitHandle.QQC.SplitHandle.hovered || splitHandle.QQC.SplitHandle.pressed ? root.accentCol : root.lineCol
+                Behavior on color { ColorAnimation { duration: 120 } }
             }
+        }
 
+        // Optional Original Scan Comparison Pane (Extracted to GracefulMelodyOmrComparePane.qml)
+        GracefulMelodyOmrComparePane {
+            id: omrComparePane
+            studio: root
+            QQC.SplitView.preferredWidth: visible ? (root.compactWorkspace ? 320 : 440) : 0
+            QQC.SplitView.minimumWidth: visible ? 260 : 0
+            QQC.SplitView.maximumWidth: visible ? Math.min(540, Math.max(260, Math.floor(root.viewportWidth - (gm.studioPanelVisible ? root.minStudioPanelWidth : 0) - 220))) : 0
+        }
 
-            // PERMANENT 60-120fps C++ GPU Engraving Canvas (MuseScore 4.7.8 Core!)
-            NotationView {
-                id: notationView
-                name: "MainNotationView"
-                QQC.SplitView.fillWidth: true
-                QQC.SplitView.fillHeight: true
-                QQC.SplitView.minimumWidth: Math.min(380, Math.max(100, root.viewportWidth - 692))
-                isNavigatorVisible: root.isNavigatorVisible
-                isBraillePanelVisible: root.isBraillePanelVisible
-                isMainView: true
+        // PERMANENT 60-120fps C++ GPU Engraving Canvas (MuseScore 4.7.8 Core!)
+        NotationView {
+            id: notationView
+            name: "MainNotationView"
+            QQC.SplitView.fillWidth: true
+            QQC.SplitView.fillHeight: true
+            QQC.SplitView.minimumWidth: {
+                var sideBudget = (omrComparePane.visible ? 340 : 0) + (gm.studioPanelVisible ? root.defaultStudioPanelWidth : 0) + 16
+                return Math.min(360, Math.max(100, root.viewportWidth - sideBudget))
+            }
+            isNavigatorVisible: root.isNavigatorVisible
+            isBraillePanelVisible: root.isBraillePanelVisible
+            isMainView: true
 
-                Rectangle {
-                    id: focusFrame
-                    objectName: "scanFocus"
-                    parent: notationView.paintView
-                    z: 20
-                    enabled: false
-                    visible: gm.showOmrCompare && opacity > 0
-                    color: "#16DF8D00"
-                    border.width: 2
-                    border.color: root.dark ? "#FFD57A" : "#A96304"
-                    radius: 4
-                    opacity: 0
-                    Connections {
-                        target: gm
-                        function onScanCheckLocated(x, y, width, height) {
-                            fadeCheck.stop()
-                            focusFrame.x = Math.max(0, x)
-                            focusFrame.y = Math.max(0, y)
-                            focusFrame.width = Math.min(width, focusFrame.parent.width - focusFrame.x)
-                            focusFrame.height = Math.min(height, focusFrame.parent.height - focusFrame.y)
-                            focusFrame.opacity = 1
-                            fadeCheck.restart()
-                        }
-                        function onScoreReplaced() { focusFrame.opacity = 0 }
+            Rectangle {
+                id: focusFrame
+                objectName: "scanFocus"
+                parent: notationView.paintView
+                z: 20
+                enabled: false
+                visible: gm.showOmrCompare && opacity > 0
+                color: "#16DF8D00"
+                border.width: 2
+                border.color: root.dark ? "#FFD57A" : "#A96304"
+                radius: 4
+                opacity: 0
+                Connections {
+                    target: gm
+                    function onScanCheckLocated(x, y, width, height) {
+                        fadeCheck.stop()
+                        focusFrame.x = Math.max(0, x)
+                        focusFrame.y = Math.max(0, y)
+                        focusFrame.width = Math.min(width, focusFrame.parent.width - focusFrame.x)
+                        focusFrame.height = Math.min(height, focusFrame.parent.height - focusFrame.y)
+                        focusFrame.opacity = 1
+                        fadeCheck.restart()
                     }
-                    Connections {
-                        target: notationView.paintView
-                        function onViewportChanged() {
-                            fadeCheck.stop()
-                            focusFrame.opacity = 0
-                        }
+                    function onScoreReplaced() { focusFrame.opacity = 0 }
+                }
+                Connections {
+                    target: notationView.paintView
+                    function onViewportChanged() {
+                        fadeCheck.stop()
+                        focusFrame.opacity = 0
                     }
-                    SequentialAnimation {
-                        id: fadeCheck
-                        PauseAnimation { duration: 1150 }
-                        NumberAnimation { target: focusFrame; property: "opacity"; to: 0; duration: 420 }
-                    }
+                }
+                SequentialAnimation {
+                    id: fadeCheck
+                    PauseAnimation { duration: 1150 }
+                    NumberAnimation { target: focusFrame; property: "opacity"; to: 0; duration: 420 }
                 }
             }
         }
 
         // =====================================================================
-        // 3. Right Contextual Studio Panel (Responsive 348–388px, crisp YaHei UI!)
+        // Right Contextual Studio Panel (Drag-resizable + 1-click collapsible!)
         // =====================================================================
         Rectangle {
+            id: studioPanel
             objectName: "studioPanel"
-            Layout.minimumWidth: root.compactWorkspace ? 348 : 388
-            Layout.maximumWidth: Layout.minimumWidth
-            Layout.preferredWidth: Layout.minimumWidth
-            Layout.fillHeight: true
+            visible: gm.studioPanelVisible
+            QQC.SplitView.preferredWidth: visible ? root.defaultStudioPanelWidth : 0
+            QQC.SplitView.minimumWidth: visible ? root.minStudioPanelWidth : 0
+            QQC.SplitView.maximumWidth: visible ? root.maxStudioPanelWidth : 0
+            QQC.SplitView.fillHeight: true
+            clip: true
             color: root.panelBg
-
-            Rectangle {
-                anchors.left: parent.left
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                width: 1
-                color: root.lineCol
-            }
 
             ColumnLayout {
                 anchors.fill: parent
@@ -480,12 +505,12 @@ FocusScope {
                     ColumnLayout {
                         id: topStripCol
                         anchors.fill: parent
-                        anchors.margins: 10
+                        anchors.margins: root.isMac ? 8 : 10
                         spacing: 6
 
                         RowLayout {
                             Layout.fillWidth: true
-                            spacing: 8
+                            spacing: 6
 
                             Text {
                                 Layout.fillWidth: true
@@ -497,20 +522,20 @@ FocusScope {
                                     return root.tr("交响乐理符号库", "Orchestral Markings")
                                 }
                                 font.family: root.uiFont
-                                font.pixelSize: 15
+                                font.pixelSize: root.isMac ? 14 : 15
                                 font.bold: true
                                 color: root.textPrimary
                                 elide: Text.ElideRight
                             }
 
                             Rectangle {
-                                implicitWidth: cmdPillTxt.implicitWidth + 14
+                                implicitWidth: cmdPillTxt.implicitWidth + (root.isMac ? 10 : 14)
                                 height: 22; radius: 6
                                 color: cmdPillMa.containsMouse ? root.chipActiveBg : root.chipBg
                                 border.width: 1; border.color: cmdPillMa.containsMouse ? root.chipActiveBorder : root.lineCol
                                 Text {
                                     id: cmdPillTxt; anchors.centerIn: parent
-                                    text: root.tr("⌘ 快捷指令 Ctrl+K", "⌘ Ctrl+K")
+                                    text: root.isMac ? "⌘K" : root.tr("⌘ 快捷指令 Ctrl+K", "⌘ Ctrl+K")
                                     font.family: root.uiFont; font.pixelSize: 10; font.bold: true
                                     color: cmdPillMa.containsMouse ? root.chipActiveText : root.textPrimary
                                 }
@@ -523,7 +548,7 @@ FocusScope {
 
                             Rectangle {
                                 visible: gm.lastEditLatencyMs <= 0
-                                implicitWidth: stageTagTxt.implicitWidth + 12
+                                implicitWidth: stageTagTxt.implicitWidth + 10
                                 height: 22; radius: 6
                                 color: root.chipBg
                                 Text {
@@ -536,7 +561,7 @@ FocusScope {
 
                             Rectangle {
                                 visible: gm.lastEditLatencyMs > 0
-                                implicitWidth: latTxt.implicitWidth + 12
+                                implicitWidth: latTxt.implicitWidth + 10
                                 height: 22; radius: 11
                                 color: root.okBg
                                 border.width: 1; border.color: root.okBorder
@@ -546,6 +571,26 @@ FocusScope {
                                     font.family: root.uiFont; font.pixelSize: 11; font.bold: true
                                     color: root.okText
                                 }
+                            }
+
+                            Rectangle {
+                                implicitWidth: 22; height: 22; radius: 6
+                                color: collapseMa.containsMouse ? root.chipActiveBg : root.chipBg
+                                border.width: 1; border.color: collapseMa.containsMouse ? root.chipActiveBorder : root.lineCol
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "⟩"
+                                    font.family: root.uiFont; font.pixelSize: 12; font.bold: true
+                                    color: collapseMa.containsMouse ? root.chipActiveText : root.textPrimary
+                                }
+                                MouseArea {
+                                    id: collapseMa; objectName: "collapseStudioPanelBtn"
+                                    anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                    onClicked: gm.studioPanelVisible = false
+                                }
+                                QQC.ToolTip.visible: collapseMa.containsMouse
+                                QQC.ToolTip.delay: 300
+                                QQC.ToolTip.text: root.trFmt("收起右侧工具栏 (%1)", "Hide Studio Panel (%1)", [root.isMac ? "⌘\\" : "Ctrl+\\"])
                             }
                         }
 
@@ -730,6 +775,40 @@ FocusScope {
         }
     }
 
+
+    // Floating slim right-edge reopen handle when Studio Panel is collapsed
+    Rectangle {
+        id: studioReopenTab
+        visible: !gm.studioPanelVisible
+        anchors.right: workspaceSplit.right
+        anchors.rightMargin: -5
+        anchors.verticalCenter: workspaceSplit.verticalCenter
+        width: 24
+        height: 60
+        radius: 7
+        z: 35
+        color: reopenMa.containsMouse ? root.chipActiveBg : root.cardBg
+        border.width: 1
+        border.color: reopenMa.containsMouse ? root.chipActiveBorder : root.lineCol
+        Text {
+            anchors.centerIn: parent
+            anchors.horizontalCenterOffset: -2
+            text: "⟨"
+            font.family: root.uiFont; font.pixelSize: 13; font.bold: true
+            color: reopenMa.containsMouse ? root.chipActiveText : root.textPrimary
+        }
+        MouseArea {
+            id: reopenMa
+            objectName: "expandStudioPanelBtn"
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: gm.studioPanelVisible = true
+        }
+        QQC.ToolTip.visible: reopenMa.containsMouse
+        QQC.ToolTip.delay: 300
+        QQC.ToolTip.text: root.trFmt("展开右侧工具栏 (%1)", "Show Studio Panel (%1)", [root.isMac ? "⌘\\" : "Ctrl+\\"])
+    }
 
     GracefulMelodyOverlays {
         id: overlaysLayer

@@ -14175,6 +14175,78 @@
       "it": "SoundFont orchestrale SF3 open source integrato e precaricato accanto a MS Basic nel Mixer.",
       "es": "SoundFont orquestal SF3 de código abierto integrado y precargado junto a MS Basic en el mezclador.",
       "ru": "Встроенный оркестровый SF3 SoundFont с открытым кодом, автоматически доступный в микшере наряду с MS Basic."
+    },
+    {
+      "zh_CN": "显示 / 隐藏右侧工具栏",
+      "zh_TW": "顯示／隱藏右側工具列",
+      "en": "Toggle Studio Panel",
+      "ja": "右側スタジオパネルの表示／非表示",
+      "ko": "오른쪽 작업 패널 표시/숨기기",
+      "fr": "Afficher / Masquer le panneau d'atelier",
+      "de": "Studio-Seitenleiste ein-/ausblenden",
+      "it": "Mostra / Nascondi pannello laterale",
+      "es": "Mostrar / Ocultar panel lateral",
+      "ru": "Показать / скрыть боковую панель"
+    },
+    {
+      "zh_CN": "收起右侧工具栏",
+      "zh_TW": "收合右側工具列",
+      "en": "Hide Studio Panel",
+      "ja": "右側スタジオパネルを折りたたむ",
+      "ko": "오른쪽 작업 패널 접기",
+      "fr": "Masquer le panneau d'atelier",
+      "de": "Studio-Seitenleiste ausblenden",
+      "it": "Nascondi pannello laterale",
+      "es": "Ocultar panel lateral",
+      "ru": "Скрыть боковую панель"
+    },
+    {
+      "zh_CN": "展开右侧工具栏",
+      "zh_TW": "展開右側工具列",
+      "en": "Show Studio Panel",
+      "ja": "右側スタジオパネルを展開",
+      "ko": "오른쪽 작업 패널 펼치기",
+      "fr": "Afficher le panneau d'atelier",
+      "de": "Studio-Seitenleiste einblenden",
+      "it": "Mostra pannello laterale",
+      "es": "Mostrar panel lateral",
+      "ru": "Показать боковую панель"
+    },
+    {
+      "zh_CN": "收起右侧工具栏 (%1)",
+      "zh_TW": "收合右側工具列 (%1)",
+      "en": "Hide Studio Panel (%1)",
+      "ja": "右側スタジオパネルを折りたたむ (%1)",
+      "ko": "오른쪽 작업 패널 접기 (%1)",
+      "fr": "Masquer le panneau d'atelier (%1)",
+      "de": "Studio-Seitenleiste ausblenden (%1)",
+      "it": "Nascondi pannello laterale (%1)",
+      "es": "Ocultar panel lateral (%1)",
+      "ru": "Скрыть боковую панель (%1)"
+    },
+    {
+      "zh_CN": "展开右侧工具栏 (%1)",
+      "zh_TW": "展開右側工具列 (%1)",
+      "en": "Show Studio Panel (%1)",
+      "ja": "右側スタジオパネルを展開 (%1)",
+      "ko": "오른쪽 작업 패널 펼치기 (%1)",
+      "fr": "Afficher le panneau d'atelier (%1)",
+      "de": "Studio-Seitenleiste einblenden (%1)",
+      "it": "Mostra pannello laterale (%1)",
+      "es": "Mostrar panel lateral (%1)",
+      "ru": "Показать боковую панель (%1)"
+    },
+    {
+      "zh_CN": "适应双页显示",
+      "zh_TW": "雙頁符合視窗",
+      "en": "Fit Two Pages",
+      "ja": "見開き2ページ表示に合わせる",
+      "ko": "두 페이지 화면에 맞추기",
+      "fr": "Ajuster sur deux pages",
+      "de": "Auf zwei Seiten anpassen",
+      "it": "Adatta a due pagine",
+      "es": "Ajustar a dos páginas",
+      "ru": "Поместить две страницы"
     }
   ]
 }

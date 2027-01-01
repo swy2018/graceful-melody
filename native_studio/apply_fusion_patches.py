@@ -281,6 +281,19 @@ def patch_themes_and_canvas() -> None:
         '    settings()->setDefaultValue(FOREGROUND_COLOR, Val(QColor("#f9f9f9")));',
         '    settings()->setDefaultValue(FOREGROUND_COLOR, Val(QColor("#FFFDF8")));',
     )
+    _replace_once(
+        not_cfg,
+        '    settings()->setDefaultValue(DEFAULT_ZOOM_TYPE, Val(ZoomType::Percentage));',
+        '''#ifdef Q_OS_MAC
+    // Graceful Melody: macOS Retina displays (13"–16" MacBooks @ 127+ DPI) overflow 2-page spreads at 100%,
+    // causing the right studio panel to cover Page 2; dynamic TwoPages fit keeps both pages fully visible
+    // and smoothly reflows whenever the window or right studio panel is resized or collapsed.
+    settings()->setDefaultValue(DEFAULT_ZOOM_TYPE, Val(ZoomType::TwoPages));
+#else
+    settings()->setDefaultValue(DEFAULT_ZOOM_TYPE, Val(ZoomType::Percentage));
+#endif''',
+        marker="Val(ZoomType::TwoPages)",
+    )
 
     # 5. Default language = zh_CN + live QTranslator reload on language switch (zero-restart native menus!)
     lang_cfg = MS_ROOT / "src" / "framework" / "languages" / "internal" / "languagesconfiguration.cpp"
@@ -347,6 +360,17 @@ def patch_app_boot_and_identity() -> None:
         "    set(EXECUTABLE_NAME ${MUSE_APP_NAME}${MUSE_APP_VERSION_MAJOR})",
         "    set(EXECUTABLE_NAME GracefulMelody)",
     )
+    # Upgrade already-patched trees whose MACOSX_BUNDLE_COPYRIGHT had an unescaped '&' (invalid plist XML)
+    app_cmake_txt = app_cmake.read_text(encoding="utf-8")
+    upgraded_cmake_txt, n_cr = re.subn(
+        r'set\(MACOSX_BUNDLE_COPYRIGHT "[^"]* & MuseScore Limited\."\)',
+        'set(MACOSX_BUNDLE_COPYRIGHT "Copyright © 2026 Wanyan Su (GPL-3.0) &amp; MuseScore Limited.")',
+        app_cmake_txt,
+        count=1,
+    )
+    if n_cr and upgraded_cmake_txt != app_cmake_txt:
+        app_cmake.write_text(upgraded_cmake_txt, encoding="utf-8", newline="\n")
+        print("  [OK]   upgraded app/CMakeLists.txt MACOSX_BUNDLE_COPYRIGHT with XML-escaped &amp;")
     _replace_once(
         app_cmake,
         '''elseif(OS_IS_MAC)
@@ -365,8 +389,8 @@ def patch_app_boot_and_identity() -> None:
     set(MACOSX_BUNDLE_LONG_VERSION_STRING "1.0.0-beta2")
     set(MACOSX_BUNDLE_SHORT_VERSION_STRING "1.0.0-beta2")
     set(MACOSX_BUNDLE_BUNDLE_VERSION ${CMAKE_BUILD_NUMBER})
-    set(MACOSX_BUNDLE_COPYRIGHT "Copyright © 2026 Wanyan Su (GPL-3.0) & MuseScore Limited.")''',
-        marker='set(MACOSX_BUNDLE_GUI_IDENTIFIER "com.gracefulmelody.studio")',
+    set(MACOSX_BUNDLE_COPYRIGHT "Copyright © 2026 Wanyan Su (GPL-3.0) &amp; MuseScore Limited.")''',
+        marker='&amp; MuseScore Limited.',
     )
     _replace_once(
         app_cmake,
@@ -1334,7 +1358,17 @@ MenuItem* AppMenuModel::makeFileMenu()
         makeMenuItem("file-export"),''',
         marker='makeGmMenuItem("gm-quick-pdf"',
     )
-    # View menu: add native Concert Pitch toggle & Side-by-Side Scan Compare right at top
+    # View menu: add native Concert Pitch toggle, Two-Page Fit, Studio Panel toggle & Scan Compare right at top
+    app_menu_txt = app_menu.read_text(encoding="utf-8")
+    old_view_scan = '        makeGmMenuItem("gm-toggle-scan", QStringLiteral("原稿高清对照"), QStringLiteral("Side-by-Side Scan Compare")),'
+    new_view_scan = (
+        '        makeGmMenuItem("gm-toggle-studio-panel", QStringLiteral("显示 / 隐藏右侧工具栏"), QStringLiteral("Toggle Studio Panel")),\n'
+        '        makeGmMenuItem("gm-zoom-two-pages", QStringLiteral("适应双页显示"), QStringLiteral("Fit Two Pages")),\n'
+        '        makeGmMenuItem("gm-toggle-scan", QStringLiteral("原稿高清对照"), QStringLiteral("Side-by-Side Scan Compare")),'
+    )
+    if old_view_scan in app_menu_txt and 'makeGmMenuItem("gm-toggle-studio-panel"' not in app_menu_txt:
+        app_menu.write_text(app_menu_txt.replace(old_view_scan, new_view_scan, 1), encoding="utf-8", newline="\n")
+        print("  [OK]   upgraded appmenumodel.cpp View menu with Studio Panel & Fit Two Pages")
     _replace_once(
         app_menu,
         '''    MenuItemList viewItems {
@@ -1343,12 +1377,14 @@ MenuItem* AppMenuModel::makeFileMenu()
 #endif''',
         '''    MenuItemList viewItems {
         makeMenuItem("concert-pitch"),
+        makeGmMenuItem("gm-toggle-studio-panel", QStringLiteral("显示 / 隐藏右侧工具栏"), QStringLiteral("Toggle Studio Panel")),
+        makeGmMenuItem("gm-zoom-two-pages", QStringLiteral("适应双页显示"), QStringLiteral("Fit Two Pages")),
         makeGmMenuItem("gm-toggle-scan", QStringLiteral("原稿高清对照"), QStringLiteral("Side-by-Side Scan Compare")),
         makeSeparator(),
 #ifndef Q_OS_MAC
         makeMenuItem("fullscreen"),
 #endif''',
-        marker='makeGmMenuItem("gm-toggle-scan"',
+        marker='makeGmMenuItem("gm-toggle-studio-panel"',
     )
     # Tools menu: place Graceful Melody orchestral librarian operations at top & fold Plugins at bottom
     _replace_once(
