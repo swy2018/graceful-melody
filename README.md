@@ -11,10 +11,10 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GNU%20GPL%20v3.0-1F5B37.svg" alt="License: GPL v3.0" /></a>
-  <img src="https://img.shields.io/badge/Release-v1.0.0--beta1-8B1E24.svg" alt="Version 1.0.0-beta1" />
+  <img src="https://img.shields.io/badge/Release-v1.0.0--beta2-8B1E24.svg" alt="Version 1.0.0-beta2" />
   <img src="https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20macOS%20Apple%20Silicon-1C1917.svg" alt="Windows x64 & macOS arm64" />
   <img src="https://img.shields.io/badge/Locales-10%20Conservatory%20Languages-8F6227.svg" alt="10 Languages" />
-  <img src="https://img.shields.io/badge/Core-C%2B%2B20%2FQt6%20%2B%20MuseScore%204.7.8%20%2B%20Rust-5C544B.svg" alt="Tech Stack" />
+  <img src="https://img.shields.io/badge/Core-C%2B%2B20%2FQt6%20%2B%20MuseScore%204.7.8%20%2B%20VST3%20%2B%20Rust-5C544B.svg" alt="Tech Stack" />
 </p>
 
 <p align="center">
@@ -23,7 +23,7 @@
 
 <p align="center">
   <a href="https://swy2018.github.io/graceful-melody-site/">官方网站 · Official Website</a> ·
-  <a href="https://github.com/swy2018/graceful-melody/releases/tag/v1.0.0-beta1">下载 v1.0.0-beta1 · Releases</a> ·
+  <a href="https://github.com/swy2018/graceful-melody/releases/tag/v1.0.0-beta2">下载 v1.0.0-beta2 · Releases</a> ·
   <a href="https://afdian.com/a/swy2026">GracefulOMR Pro 授权 · Afdian</a>
 </p>
 
@@ -47,11 +47,11 @@
 | 4 | **`OLiMPiC dev`**<br/>30 页 1890s 历史钢琴印谱整页扫描 | **`82.52%`**<br/>语法 100% · Onset `87.58%` · 音高集 `93.94%` | `79.45%` | `33.88%` | `11.12%` / `0.33%` | **领先基线 `+3.07%`** |
 | 5 | **`OMR-NorthStar v0.1`**<br/>125 整页（含 600 DPI 档案扫描）+ 4 负样本 | **`47.46%`**<br/>历史印谱 ALS `42.11%` · 手稿 HWM `4.87%` · 负样本 `4/4` 零误识 | `46.19%`<br/>ALS `27.22%` · HWM `1.40%` | `19.74%`<br/>ALS `0.09%` | — | **综合领先 · ALS `+14.89%` · HWM `3.48×`** |
 
-> **编辑与能力边界说明**：当前 `v1.0.0-beta1` 在古典印刷谱、1890s 百年扫谱与倾斜污渍多声部总谱上已达高实用音符准确度；对于非受限自由手写手稿（HWM），虽在节奏、连线与声部结构上达到离线基线的 `3.48–4.57×`，但单音音高仍存在误差，须通过工作站内置的「原稿高清对照 + `GSCORE_UNCERTAIN` 像素定位校对台」逐小节人工校订，手写音高精度将作为后续迭代重点持续攻关。
+> **编辑与能力边界说明**：当前 `v1.0.0-beta2` 在古典印刷谱、1890s 百年扫谱与倾斜污渍多声部总谱上已达高实用音符准确度；对于非受限自由手写手稿（HWM），虽在节奏、连线与声部结构上达到离线基线的 `3.48–4.57×`，但单音音高仍存在误差，须通过工作站内置的「原稿高清对照 + `GSCORE_UNCERTAIN` 像素定位校对台」逐小节人工校订，手写音高精度将作为后续迭代重点持续攻关。
 
 ---
 
-## 二、核心业务场景实景（v1.0.0-beta1 原生运行实拍）
+## 二、核心业务场景实景（v1.0.0-beta2 原生运行实拍）
 
 ### 1. 双引擎光学识谱与原稿像素级对照校对
 

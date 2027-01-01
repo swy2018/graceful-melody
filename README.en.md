@@ -11,10 +11,10 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GNU%20GPL%20v3.0-1F5B37.svg" alt="License: GPL v3.0" /></a>
-  <img src="https://img.shields.io/badge/Release-v1.0.0--beta1-8B1E24.svg" alt="Version 1.0.0-beta1" />
+  <img src="https://img.shields.io/badge/Release-v1.0.0--beta2-8B1E24.svg" alt="Version 1.0.0-beta2" />
   <img src="https://img.shields.io/badge/Platform-Windows%20x64%20%7C%20macOS%20Apple%20Silicon-1C1917.svg" alt="Windows x64 & macOS arm64" />
   <img src="https://img.shields.io/badge/Locales-10%20Conservatory%20Languages-8F6227.svg" alt="10 Languages" />
-  <img src="https://img.shields.io/badge/Core-C%2B%2B20%2FQt6%20%2B%20MuseScore%204.7.8%20%2B%20Rust-5C544B.svg" alt="Tech Stack" />
+  <img src="https://img.shields.io/badge/Core-C%2B%2B20%2FQt6%20%2B%20MuseScore%204.7.8%20%2B%20VST3%20%2B%20Rust-5C544B.svg" alt="Tech Stack" />
 </p>
 
 <p align="center">
@@ -23,7 +23,7 @@
 
 <p align="center">
   <a href="https://swy2018.github.io/graceful-melody-site/en/">Official Website</a> ·
-  <a href="https://github.com/swy2018/graceful-melody/releases/tag/v1.0.0-beta1">Download v1.0.0-beta1</a> ·
+  <a href="https://github.com/swy2018/graceful-melody/releases/tag/v1.0.0-beta2">Download v1.0.0-beta2</a> ·
   <a href="https://afdian.com/a/swy2026">GracefulOMR Pro Licensing (Afdian)</a>
 </p>
 
@@ -47,11 +47,11 @@ All scores below were measured on strictly disjoint validation sets using the sa
 | 4 | **`OLiMPiC dev`**<br/>30 full-page 1890s historical piano scans | **`82.52%`**<br/>100% syntax · Onset `87.58%` · Pitch set `93.94%` | `79.45%` | `33.88%` | `11.12%` / `0.33%` | **`+3.07%` vs. Baseline** |
 | 5 | **`OMR-NorthStar v0.1`**<br/>125 full pages (incl. 600 DPI archival) + 4 negative controls | **`47.46%`**<br/>Archival ALS `42.11%` · HWM `4.87%` · NC-Gate `4/4` zero false notes | `46.19%`<br/>ALS `27.22%` · HWM `1.40%` | `19.74%`<br/>ALS `0.09%` | — | **Overall Lead · ALS `+14.89%` · HWM `3.48×`** |
 
-> **Current Scope Note**: In `v1.0.0-beta1`, printed classical scores, 1890s piano scans, and degraded multi-part scores achieve high practical note accuracy. On unconstrained wild handwritten manuscripts (HWM), GracefulOMR Pro leads the offline baseline by `3.48–4.57×` on rhythm and structure, while note-level pitch still requires verification in the built-in pixel-grounded proofreader and remains a primary focus for upcoming releases.
+> **Current Scope Note**: In `v1.0.0-beta2`, printed classical scores, 1890s piano scans, and degraded multi-part scores achieve high practical note accuracy. On unconstrained wild handwritten manuscripts (HWM), GracefulOMR Pro leads the offline baseline by `3.48–4.57×` on rhythm and structure, while note-level pitch still requires verification in the built-in pixel-grounded proofreader and remains a primary focus for upcoming releases.
 
 ---
 
-## 2. Core Orchestral Workflows (Native v1.0.0-beta1 Captures)
+## 2. Core Orchestral Workflows (Native v1.0.0-beta2 Captures)
 
 ### 1. Dual-Engine OMR & Pixel-Grounded Scan Proofreading
 
