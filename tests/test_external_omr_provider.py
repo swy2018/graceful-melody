@@ -116,14 +116,20 @@ def test_http_external_omr_provider_security_and_roundtrip(tmp_path: Path, monke
         def log_message(self, format: str, *args: object) -> None:  # noqa: A002
             return
 
-    # Bind to 127.0.0.2 to verify genuine non-127.0.0.1 loopback proxy bypass (F27)
-    server = ThreadingHTTPServer(("127.0.0.2", 0), Handler)
+    # Bind to 127.0.0.2 to verify genuine non-127.0.0.1 loopback proxy bypass (F27);
+    # fall back to 127.0.0.1 on macOS where lo0 lacks secondary loopback aliases by default.
+    bind_host = "127.0.0.2"
+    try:
+        server = ThreadingHTTPServer((bind_host, 0), Handler)
+    except OSError:
+        bind_host = "127.0.0.1"
+        server = ThreadingHTTPServer((bind_host, 0), Handler)
     port = server.server_address[1]
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
-        endpoint_with_secret_query = f"http://127.0.0.2:{port}/v1/transcribe?api_key=leakme"
-        endpoint = f"http://127.0.0.2:{port}/v1/transcribe"
+        endpoint_with_secret_query = f"http://{bind_host}:{port}/v1/transcribe?api_key=leakme"
+        endpoint = f"http://{bind_host}:{port}/v1/transcribe"
         monkeypatch.setenv("SYMSCORE_EXTERNAL_OMR_URL", endpoint_with_secret_query)
         monkeypatch.setenv("SYMSCORE_EXTERNAL_OMR_KEY", "secret-token-123")
         monkeypatch.delenv("SYMSCORE_EXTERNAL_OMR_CMD", raising=False)
@@ -175,10 +181,10 @@ def test_http_external_omr_provider_security_and_roundtrip(tmp_path: Path, monke
 
         # 5. Redirects blocked & corrupt/ZIP payload rejected atomically before disk write
         with pytest.raises(RuntimeError, match="redirect blocked"):
-            run_external_omr_provider(scan, tmp_path / "out_redir", endpoint=f"http://127.0.0.2:{port}/v1/redirect")
+            run_external_omr_provider(scan, tmp_path / "out_redir", endpoint=f"http://{bind_host}:{port}/v1/redirect")
         bad_dir = tmp_path / "out_badxml"
         with pytest.raises(RuntimeError, match="non-XML"):
-            run_external_omr_provider(scan, bad_dir, endpoint=f"http://127.0.0.2:{port}/v1/badxml")
+            run_external_omr_provider(scan, bad_dir, endpoint=f"http://{bind_host}:{port}/v1/badxml")
         assert not (bad_dir / f"{scan.stem}.musicxml").exists()
 
         # 6. Synchronized in-flight HTTP cancellation (fires ONLY after server receives request) (F28)
@@ -195,7 +201,7 @@ def test_http_external_omr_provider_security_and_roundtrip(tmp_path: Path, monke
             run_external_omr_provider(
                 scan,
                 tmp_path / "out_cancel_http",
-                endpoint=f"http://127.0.0.2:{port}/v1/slow",
+                endpoint=f"http://{bind_host}:{port}/v1/slow",
                 cancel_event=ev,
             )
         t_cancel.join(timeout=1.0)

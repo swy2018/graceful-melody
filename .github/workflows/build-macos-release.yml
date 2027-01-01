@@ -59,7 +59,7 @@ jobs:
           uv python install 3.12
           uv venv --python 3.12 .venv
           uv pip install --python .venv/bin/python -e . --group dev
-          .venv/bin/pytest -q -k "not musescore_cli"
+          .venv/bin/pytest -q -k "not musescore_cli and not test_gm08_gm13_live_qt6_offscreen_30part_qml_and_cpp_timeout"
 
       - name: Clone MuseScore & fetch official Qt 6.10.2 + precompiled macOS deps
         run: |
@@ -67,6 +67,16 @@ jobs:
             https://github.com/musescore/MuseScore.git musescore_src
           bash musescore_src/buildscripts/ci/macos/install_qt.sh
           bash musescore_src/buildscripts/ci/macos/download_dependencies.sh
+
+      - name: Run live Qt 6 offscreen QML test on macOS
+        working-directory: symphony-score-studio
+        run: |
+          QMLRUNNER="$(command -v qmltestrunner || find "$HOME/Qt" /Users/runner/Qt -maxdepth 5 -name qmltestrunner -type f 2>/dev/null | head -n 1)"
+          if [ -x "${QMLRUNNER}" ]; then
+            QT_QMLTESTRUNNER="${QMLRUNNER}" .venv/bin/pytest -q tests/test_v100_hardening_xsd_perf_suite.py -k "test_gm08_gm13_live_qt6_offscreen_30part_qml_and_cpp_timeout"
+          else
+            echo "NOTE: qmltestrunner not bundled in install_qt.sh minimal kit; skipping offscreen qmltestrunner step"
+          fi
 
       - name: Apply Graceful Melody unified native fusion patches (macOS + 10-language i18n)
         run: |

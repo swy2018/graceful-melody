@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import pymupdf
@@ -17,7 +18,7 @@ from symscore.ops import split_score
 from symscore.web.app import _job_file_url, _parse_pages, app
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-RUST_EXE = REPO_ROOT / "rust_core" / "target" / "release" / "symscore_rs.exe"
+RUST_EXE = REPO_ROOT / "rust_core" / "target" / "release" / ("symscore_rs.exe" if sys.platform == "win32" else "symscore_rs")
 
 
 def test_parse_pages_variants_and_rejection() -> None:
@@ -154,7 +155,7 @@ def test_rust_core_bom_compound_meter_forward_tremolo_and_part_name(tmp_path: Pa
 </score-partwise>"""
     p = tmp_path / "rust_edge.musicxml"
     p.write_text(xml_bom, encoding="utf-8")
-    proc = subprocess.run([str(RUST_EXE), "validate", str(p)], capture_output=True, text=True, check=True)
+    proc = subprocess.run([str(RUST_EXE), "validate", str(p)], capture_output=True, text=True, encoding="utf-8", check=True)
     res = json.loads(proc.stdout)
     assert res["ok"] is True, f"Expected 0 errors (compound 3+2/8 + forward + tremolo): {res}"
     assert res["error_count"] == 0

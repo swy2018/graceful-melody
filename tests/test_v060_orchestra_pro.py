@@ -394,10 +394,17 @@ def test_v060_fastapi_endpoints_cue_notes_pitch_mode_and_split() -> None:
 
 
 def _musicxml40_xsd() -> ET.XMLSchema | None:
-    schema_dir = Path(__file__).resolve().parents[2] / "gm_v2_native" / "MuseScore" / "src" / "importexport" / "musicxml" / "schema"
-    xsd_path = schema_dir / "musicxml.xsd"
-    if not xsd_path.is_file():
+    schema_dir = None
+    for cand_dir in (
+        Path(__file__).resolve().parents[1] / "src" / "symscore" / "schema",
+        Path(__file__).resolve().parents[2] / "gm_v2_native" / "MuseScore" / "src" / "importexport" / "musicxml" / "schema",
+    ):
+        if (cand_dir / "musicxml.xsd").is_file():
+            schema_dir = cand_dir
+            break
+    if schema_dir is None:
         return None
+    xsd_path = schema_dir / "musicxml.xsd"
 
     class _LocalResolver(ET.Resolver):
         def resolve(self, url, id, context):  # noqa: ANN001, A002

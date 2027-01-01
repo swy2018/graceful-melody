@@ -79,6 +79,7 @@ def _resolve_xsd_dir() -> Path:
         candidates.append(Path(env_dir))
     candidates.extend(
         [
+            REPO_ROOT / "src" / "symscore" / "schema",
             REPO_ROOT / "schema",
             REPO_ROOT.parent / "gm_v2_native" / "MuseScore" / "src" / "importexport" / "musicxml" / "schema",
         ]
@@ -109,10 +110,15 @@ def _load_xsd_schema() -> etree.XMLSchema:
 
 
 def _resolve_qt_qmltestrunner() -> Path:
+    import shutil
+
     candidates: list[Path] = []
     env_qt = (os.environ.get("QT_QMLTESTRUNNER") or "").strip()
     if env_qt:
         candidates.append(Path(env_qt))
+    which_qt = shutil.which("qmltestrunner")
+    if which_qt:
+        candidates.append(Path(which_qt))
     candidates.append(
         REPO_ROOT.parent / "gm_v2_native" / "Qt" / "6.10.2" / "msvc2022_64" / "bin" / "qmltestrunner.exe"
     )
@@ -120,7 +126,7 @@ def _resolve_qt_qmltestrunner() -> Path:
         if p.is_file():
             return p
     pytest.fail(
-        "Qt 6 qmltestrunner.exe not found (set QT_QMLTESTRUNNER or ensure ../gm_v2_native/Qt/6.10.2 exists). "
+        "Qt 6 qmltestrunner not found (set QT_QMLTESTRUNNER or ensure ../gm_v2_native/Qt/6.10.2 exists). "
         "Refusing to fall back to string-only QML checks (GM13)."
     )
 

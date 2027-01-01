@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import sys
+
 from symscore.updater import parse_version, select_best_release
 
 
@@ -13,13 +15,14 @@ def test_semver_ordering_stable_beats_beta() -> None:
 
 
 def test_channel_never_reuses_a_different_installer_or_an_empty_release_list():
-    installer = "GracefulMelody-0.6.0-Setup-x64.exe"
+    suffix = "macOS-arm64.dmg" if sys.platform == "darwin" else "Setup-x64.exe"
+    installer = f"GracefulMelody-0.6.0-{suffix}"
     release = {
         "tag_name": "v0.6.0",
         "assets": [
             {"name": installer, "browser_download_url": "official"},
             {"name": installer + ".sha256", "browser_download_url": "checksum"},
-            {"name": "GracefulMelody-0.5.0-Setup-x64.exe", "browser_download_url": "older"},
+            {"name": f"GracefulMelody-0.5.0-{suffix}", "browser_download_url": "older"},
             {"name": "Other-Setup.exe", "browser_download_url": "unrelated"},
         ],
     }
@@ -58,6 +61,8 @@ def test_mismatched_release_size_never_replaces_a_previous_copy(monkeypatch, tmp
 
 
 def test_channel_filtering_and_asset_selection() -> None:
+    suffix = "macOS-arm64.dmg" if sys.platform == "darwin" else "Setup-x64.exe"
+    expected_stable_asset = f"GracefulMelody-0.1.1-{suffix}"
     releases = [
         {
             "tag_name": "v0.2.0-beta.1",
@@ -67,8 +72,8 @@ def test_channel_filtering_and_asset_selection() -> None:
             "body": "Beta features",
             "assets": [
                 {
-                    "name": "GracefulMelody-0.2.0-beta.1-Setup-x64.exe",
-                    "browser_download_url": "https://example.com/beta.exe",
+                    "name": f"GracefulMelody-0.2.0-beta.1-{suffix}",
+                    "browser_download_url": "https://example.com/beta.bin",
                     "size": 123456,
                 }
             ],
@@ -81,12 +86,12 @@ def test_channel_filtering_and_asset_selection() -> None:
             "body": "Stable bugfix",
             "assets": [
                 {
-                    "name": "GracefulMelody-0.1.1-Setup-x64.exe",
-                    "browser_download_url": "https://example.com/stable.exe",
+                    "name": expected_stable_asset,
+                    "browser_download_url": "https://example.com/stable.bin",
                     "size": 223344,
                 },
                 {
-                    "name": "GracefulMelody-0.1.1-Setup-x64.exe.sha256",
+                    "name": expected_stable_asset + ".sha256",
                     "browser_download_url": "https://example.com/stable.sha256",
                     "size": 96,
                 },
@@ -97,7 +102,7 @@ def test_channel_filtering_and_asset_selection() -> None:
     stable = select_best_release(releases, current_version="0.1.0", channel="stable")
     assert stable["update_available"] is True
     assert stable["latest_version"] == "0.1.1"
-    assert stable["asset_name"] == "GracefulMelody-0.1.1-Setup-x64.exe"
+    assert stable["asset_name"] == expected_stable_asset
     assert stable["sha256_url"] == "https://example.com/stable.sha256"
 
     beta = select_best_release(releases, current_version="0.1.0", channel="beta")

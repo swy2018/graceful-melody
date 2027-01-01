@@ -285,9 +285,13 @@ def test_detect_individual_staves_unicode_chinese_path(tmp_path: Path):
 
 
 def test_api_split_and_merge_accept_native_mscz():
+    from symscore.musescore import find_musescore
+
     demo_mscz = Path(__file__).resolve().parents[1] / "assets" / "demo_canon.mscz"
     if not demo_mscz.is_file():
         pytest.skip("Missing local fixture: demo_mscz")
+    if find_musescore() is None:
+        pytest.skip("MuseScore 4 executable not installed in backend-only CI")
     client = TestClient(app)
     raw = demo_mscz.read_bytes()
     r_sp = client.post("/api/split", files={"file": ("demo_canon.mscz", raw, "application/octet-stream")})
