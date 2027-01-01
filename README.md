@@ -18,6 +18,10 @@
 </p>
 
 <p align="center">
+  <strong>中文</strong> · <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
   <a href="https://swy2018.github.io/graceful-melody-site/">官方网站 · Official Website</a> ·
   <a href="https://github.com/swy2018/graceful-melody/releases/tag/v1.0.0-beta1">下载 v1.0.0-beta1 · Releases</a> ·
   <a href="https://afdian.com/a/swy2026">GracefulOMR Pro 授权 · Afdian</a>
