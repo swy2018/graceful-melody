@@ -133,9 +133,10 @@ Flickable {
                         return mode1Root.studio.zh ? fallbackZh : fallbackEn
                     }
                     readonly property string pMode: String(pSt.mode || (mode1Root.studio.controller.externalOmrReady ? "ready" : "unconfigured"))
+                    readonly property bool isChecking: pMode === "checking"
                     readonly property bool isLicensed: Boolean(pSt.valid) && (pMode === "licensed" || pMode === "unrestricted")
                     readonly property bool isPermanentPlan: String(pSt.plan || "") === "operator" || pMode === "unrestricted"
-                    readonly property bool showBuyAndInput: selected && (!isLicensed || showLicenseSwitchForm)
+                    readonly property bool showBuyAndInput: selected && !isChecking && (!isLicensed || showLicenseSwitchForm)
                     readonly property string activatedValidityText: {
                         if (isPermanentPlan) {
                             return mode1Root.studio.tr("永久有效 · 不限绑定设备", "Permanent · Unlimited workstations")
@@ -162,6 +163,7 @@ Flickable {
                     readonly property bool isBlocked: pMode === "exhausted" || pMode === "expired_key" || pMode === "invalid_key" || pMode === "revoked_key" || pMode === "device_limit" || pMode === "invalid_endpoint" || pMode === "error" || (pMode === "trial" && Number(pSt.trial_remaining || 0) <= 0)
                     readonly property bool isOffline: pMode === "offline"
                     readonly property string badgeText: {
+                        if (isChecking) return mode1Root.studio.tr("校验中…", "Verifying…")
                         if (Boolean(pSt.valid) && pMode === "unrestricted") return mode1Root.studio.tr("已授权", "Licensed")
                         if (Boolean(pSt.valid) && pMode === "licensed") {
                             if (isPermanentPlan) return mode1Root.studio.tr("永久授权", "Lifetime License")
@@ -389,6 +391,14 @@ Flickable {
                         ColumnLayout {
                             visible: proOmrCard.selected
                             Layout.fillWidth: true; spacing: 6
+
+                            Text {
+                                visible: proOmrCard.isChecking
+                                Layout.fillWidth: true; wrapMode: Text.WordWrap
+                                text: mode1Root.studio.tr("正在校验已保存的激活码…", "Verifying saved activation code…")
+                                font.family: mode1Root.studio.uiFont; font.pixelSize: 11
+                                color: mode1Root.studio.textSecondary
+                            }
 
                             Text {
                                 visible: !proOmrCard.isLicensed && String(proOmrCard.pSt.masked_key || "").length > 0

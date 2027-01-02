@@ -725,7 +725,10 @@ FocusScope {
 
                     onCurrentIndexChanged: {
                         modeFadeAnim.restart()
-                        if (gm.activeMode === 1 && !gm.sidecarBusy && gm.omrProviderStatus.mode === undefined) {
+                        if (gm.activeMode === 1
+                            && (gm.omrProviderStatus.mode === undefined
+                                || gm.omrProviderStatus.mode === "checking"
+                                || gm.omrProviderStatus.cached === true)) {
                             gm.refreshOmrProviderStatus()
                         }
                     }

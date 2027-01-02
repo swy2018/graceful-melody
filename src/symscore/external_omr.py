@@ -186,6 +186,10 @@ def save_provider_config(*, endpoint: str | None = None, license_key: str | None
 
 
 def clear_provider_license_key() -> dict[str, str]:
+    try:
+        (_default_user_data_root() / "omr_status_cache.json").unlink(missing_ok=True)
+    except OSError:
+        pass
     return save_provider_config(license_key="")
 
 

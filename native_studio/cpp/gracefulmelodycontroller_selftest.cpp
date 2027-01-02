@@ -136,6 +136,40 @@ void GracefulMelodyController::runNativeSelfTest(const QString& outDir)
     report[QStringLiteral("initial_dark_mode")] = isDarkMode();
     report[QStringLiteral("initial_zh_lang")] = isZhLang();
 
+    if (qEnvironmentVariableIsSet("GM_QA_LICENSE_CACHE")
+        && QDir(outDir).absoluteFilePath("UserData") == QDir(userDataRoot()).absolutePath()) {
+        QJsonObject checks;
+        const bool expectCached = qEnvironmentVariableIsSet("GM_QA_LICENSE_EXPECT_CACHED");
+        // Snapshot t=0 hydrated status BEFORE any network refresh runs!
+        report[QStringLiteral("initial_status")] = QJsonObject::fromVariantMap(m_omrProviderStatus);
+        report[QStringLiteral("sidecar_before_refresh")] = (sharedSidecar().proc != nullptr);
+        if (expectCached) {
+            checks[QStringLiteral("hydrated_licensed_0ms")] =
+                m_omrProviderStatus.value(QStringLiteral("valid")).toBool()
+                && m_omrProviderStatus.value(QStringLiteral("mode")).toString() == QStringLiteral("licensed")
+                && m_omrProviderStatus.value(QStringLiteral("cached")).toBool();
+        } else {
+            checks[QStringLiteral("hydrated_checking_0ms")] =
+                m_omrProviderStatus.value(QStringLiteral("mode")).toString() == QStringLiteral("checking")
+                && m_omrProviderStatus.value(QStringLiteral("has_license_key")).toBool();
+        }
+        // Trigger native C++ direct refresh (must NOT start Python sidecar!)
+        refreshOmrProviderStatus();
+        for (int i = 0; i < 120 && m_omrProviderRefreshing; ++i) pump(50);
+        report[QStringLiteral("after_status")] = QJsonObject::fromVariantMap(m_omrProviderStatus);
+        report[QStringLiteral("sidecar_after_refresh")] = (sharedSidecar().proc != nullptr);
+        checks[QStringLiteral("zero_sidecar_spawn")] = (sharedSidecar().proc == nullptr);
+        checks[QStringLiteral("live_verified")] =
+            m_omrProviderStatus.value(QStringLiteral("reachable")).toBool()
+            && !m_omrProviderStatus.value(QStringLiteral("cached")).toBool();
+        checks[QStringLiteral("cache_file_exists")] =
+            QFileInfo::exists(userDataRoot() + QStringLiteral("/omr_status_cache.json"));
+        report[QStringLiteral("checks")] = checks;
+        writeAtomic(outDir + QStringLiteral("/license_cache.json"), QJsonDocument(report).toJson(QJsonDocument::Indented));
+        QTimer::singleShot(250, qApp, &QCoreApplication::quit);
+        return;
+    }
+
     if (qEnvironmentVariableIsSet("GM_QA_SHOWCASE")) {
         auto* window = findMainQQuickWindow();
         if (window && m_hasScore) {

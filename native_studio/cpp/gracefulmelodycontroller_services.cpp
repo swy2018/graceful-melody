@@ -4,6 +4,8 @@
  */
 
 #include "gracefulmelodycontroller_internal.h"
+#include <QNetworkProxy>
+#include <QThread>
 
 using namespace mu::appshell;
 using namespace mu::appshell::gm_internal;
@@ -380,67 +382,514 @@ void GracefulMelodyController::cancelAllOmrRefreshes()
     }
 }
 
+namespace {
+QString maskOmrLicenseKey(const QString& rawKey)
+{
+    const QString k = rawKey.trimmed();
+    if (k.isEmpty()) return QString();
+    if (k.size() <= 10) return k.left(3) + QStringLiteral("****");
+    return k.left(8) + QStringLiteral("****") + k.right(4);
+}
+
+QString hashOmrLicenseKey(const QString& rawKey)
+{
+    const QString k = rawKey.trimmed();
+    if (k.isEmpty()) return QString();
+    return QString::fromLatin1(QCryptographicHash::hash(k.toUtf8(), QCryptographicHash::Sha256).toHex()).toLower();
+}
+
+bool parseValidOmrEndpoint(const QString& rawUrl, QString* outNormalized, QString* outBaseUrl,
+                           QString* outOrigin, QString* outRedacted, QString* outErr = nullptr)
+{
+    const QString cleaned = rawUrl.trimmed();
+    if (cleaned.isEmpty()) {
+        if (outErr) *outErr = QStringLiteral("Empty endpoint URL");
+        return false;
+    }
+    for (const QChar ch : cleaned) {
+        const ushort uc = ch.unicode();
+        if (uc <= 32 || uc == 127 || ch == QLatin1Char('\\')) {
+            if (outErr) *outErr = QStringLiteral("Invalid characters in endpoint URL");
+            return false;
+        }
+    }
+    const QUrl u(cleaned, QUrl::StrictMode);
+    const QString sch = u.scheme().toLower();
+    const QString host = u.host().toLower();
+    const int rawPort = u.port();
+    if (!u.isValid() || (sch != QStringLiteral("http") && sch != QStringLiteral("https"))
+        || host.isEmpty() || u.authority().contains(QLatin1Char('@'))
+        || !u.userName().isNull() || !u.password().isNull()
+        || (rawPort != -1 && (rawPort < 1 || rawPort > 65535))) {
+        if (outErr) *outErr = QStringLiteral("Invalid HTTP/HTTPS endpoint URL");
+        return false;
+    }
+    if (sch == QStringLiteral("http") && host != QStringLiteral("localhost")) {
+        QHostAddress addr;
+        if (!addr.setAddress(host) || !addr.isLoopback()) {
+            if (outErr) *outErr = QStringLiteral("Non-loopback endpoints must use HTTPS");
+            return false;
+        }
+    }
+    const int port = (rawPort > 0) ? rawPort : (sch == QStringLiteral("https") ? 443 : 80);
+    if (outOrigin) *outOrigin = QStringLiteral("%1://%2:%3").arg(sch, host).arg(port);
+
+    QString path = u.path();
+    while (path.endsWith(QLatin1Char('/'))) path.chop(1);
+    const QString normPath = path.isEmpty() ? QStringLiteral("/v1/transcribe") : path;
+    QUrl normU = u;
+    normU.setPath(normPath);
+    normU.setFragment(QString());
+    if (outNormalized) *outNormalized = normU.toString();
+
+    QUrl redU = normU;
+    redU.setQuery(QString());
+    if (outRedacted) *outRedacted = redU.toString();
+
+    QString basePath = normPath;
+    if (basePath.endsWith(QStringLiteral("/v1/transcribe"))) {
+        basePath.chop(14);
+    } else if (basePath.endsWith(QStringLiteral("/transcribe"))) {
+        basePath.chop(11);
+    }
+    QUrl baseU = redU;
+    baseU.setPath(basePath);
+    if (outBaseUrl) *outBaseUrl = baseU.toString();
+    return true;
+}
+
+bool isLoopbackHostUrl(const QUrl& u)
+{
+    const QString host = u.host().trimmed().toLower();
+    if (host == QStringLiteral("localhost") || host.endsWith(QStringLiteral(".localhost"))) return true;
+    QHostAddress addr;
+    return addr.setAddress(host) && addr.isLoopback();
+}
+
+QVariantList defaultOmrPlansList()
+{
+    return {
+        QVariantMap {
+            { QStringLiteral("code"), QStringLiteral("day") },
+            { QStringLiteral("label_zh"), QStringLiteral("天卡") },
+            { QStringLiteral("label_en"), QStringLiteral("Day Pass") },
+            { QStringLiteral("duration_days"), 1 },
+            { QStringLiteral("price_cny"), 28 },
+            { QStringLiteral("price_usd"), 4.99 },
+        },
+        QVariantMap {
+            { QStringLiteral("code"), QStringLiteral("month") },
+            { QStringLiteral("label_zh"), QStringLiteral("月卡") },
+            { QStringLiteral("label_en"), QStringLiteral("Monthly Pass") },
+            { QStringLiteral("duration_days"), 30 },
+            { QStringLiteral("price_cny"), 58 },
+            { QStringLiteral("price_usd"), 9.99 },
+        },
+        QVariantMap {
+            { QStringLiteral("code"), QStringLiteral("year") },
+            { QStringLiteral("label_zh"), QStringLiteral("年卡") },
+            { QStringLiteral("label_en"), QStringLiteral("Annual Pass") },
+            { QStringLiteral("duration_days"), 365 },
+            { QStringLiteral("price_cny"), 598 },
+            { QStringLiteral("price_usd"), 99.99 },
+        },
+    };
+}
+} // namespace
+
+GracefulMelodyController::ResolvedOmrProvider GracefulMelodyController::resolveActiveOmrProvider(bool createClientIdIfMissing) const
+{
+    ResolvedOmrProvider r;
+    const QString baseDir = userDataRoot();
+    const QString cfgPath = baseDir + QStringLiteral("/omr_provider_config.json");
+    auto readConfigOnce = [&](QJsonObject& outObj, bool& outExisted, bool& outParsed) {
+        outObj = QJsonObject();
+        outExisted = QFileInfo::exists(cfgPath);
+        outParsed = false;
+        if (!outExisted) return;
+        for (int attempt = 0; attempt < 3; ++attempt) {
+            QFile cfgFile(cfgPath);
+            if (cfgFile.open(QIODevice::ReadOnly)) {
+                const QJsonDocument doc = QJsonDocument::fromJson(cfgFile.readAll());
+                if (doc.isObject()) {
+                    outObj = doc.object();
+                    outParsed = true;
+                    return;
+                }
+            }
+            if (attempt < 2) QThread::msleep(25);
+        }
+    };
+
+    QJsonObject cfgObj;
+    bool fileExisted = false;
+    bool parsedOk = false;
+    readConfigOnce(cfgObj, fileExisted, parsedOk);
+    r.clientId = cfgObj.value(QStringLiteral("client_id")).toString().trimmed();
+    if (r.clientId.isEmpty() && createClientIdIfMissing && (!fileExisted || parsedOk)) {
+        // F1: Lock + re-read before persisting client_id so concurrent Python/C++ writes never wipe saved keys.
+        QDir().mkpath(baseDir);
+        QFile lockFile(baseDir + QStringLiteral("/.omr_provider_config.lock"));
+        bool locked = false;
+        for (int i = 0; i < 5 && !locked; ++i) {
+            locked = tryProfileLock(lockFile);
+            if (!locked) {
+                lockFile.close();
+                if (i < 4) QThread::msleep(20);
+            }
+        }
+        if (locked) {
+            readConfigOnce(cfgObj, fileExisted, parsedOk);
+            r.clientId = cfgObj.value(QStringLiteral("client_id")).toString().trimmed();
+            if (r.clientId.isEmpty() && (!fileExisted || parsedOk)) {
+                r.clientId = QStringLiteral("gm-") + QUuid::createUuid().toString(QUuid::Id128);
+                cfgObj[QStringLiteral("client_id")] = r.clientId;
+                if (writeAtomic(cfgPath, QJsonDocument(cfgObj).toJson(QJsonDocument::Indented))) {
+#ifndef Q_OS_WIN
+                    QFile::setPermissions(cfgPath, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+#endif
+                }
+            }
+            lockFile.close();
+        }
+        if (r.clientId.isEmpty()) {
+            r.clientId = QStringLiteral("gm-") + QUuid::createUuid().toString(QUuid::Id128);
+        }
+    }
+
+    const QString envUrl = qEnvironmentVariable("SYMSCORE_EXTERNAL_OMR_URL").trimmed();
+    QString envOrigin;
+    bool envValid = false;
+    if (!envUrl.isEmpty()) {
+        envValid = parseValidOmrEndpoint(envUrl, &r.endpoint, &r.baseUrl, &envOrigin, &r.redactedEndpoint, &r.configError);
+        if (envValid) {
+            r.origin = envOrigin;
+        } else {
+            r.endpoint.clear();
+            r.baseUrl.clear();
+            r.origin.clear();
+            r.redactedEndpoint.clear();
+        }
+    } else {
+        const QString cfgEp = cfgObj.value(QStringLiteral("endpoint")).toString().trimmed();
+        if (!cfgEp.isEmpty()) {
+            if (!parseValidOmrEndpoint(cfgEp, &r.endpoint, &r.baseUrl, &r.origin, &r.redactedEndpoint, &r.configError)) {
+                r.endpoint.clear();
+                r.baseUrl.clear();
+                r.origin.clear();
+                r.redactedEndpoint.clear();
+            }
+        }
+        if (r.endpoint.isEmpty() && cfgEp.isEmpty()) {
+            const QString offUrl = qEnvironmentVariable("GRACEFUL_OMR_OFFICIAL_ENDPOINT").trimmed();
+            if (!offUrl.isEmpty()) {
+                parseValidOmrEndpoint(offUrl, &r.endpoint, &r.baseUrl, &r.origin, &r.redactedEndpoint, &r.configError);
+            }
+        }
+    }
+
+    if (!r.endpoint.isEmpty() && !r.origin.isEmpty()) {
+        const QString envKey = qEnvironmentVariable("SYMSCORE_EXTERNAL_OMR_KEY").trimmed();
+        if (!envKey.isEmpty() && envValid && r.origin == envOrigin) {
+            r.licenseKey = envKey;
+        } else {
+            const QString savedKey = cfgObj.value(QStringLiteral("license_key")).toString().trimmed();
+            if (!savedKey.isEmpty()) {
+                QString keyOrigin = cfgObj.value(QStringLiteral("key_origin")).toString().trimmed();
+                if (keyOrigin.isEmpty()) {
+                    const QString cfgEp = cfgObj.value(QStringLiteral("endpoint")).toString().trimmed();
+                    if (!cfgEp.isEmpty()) {
+                        parseValidOmrEndpoint(cfgEp, nullptr, nullptr, &keyOrigin, nullptr);
+                    }
+                }
+                if (!keyOrigin.isEmpty() && keyOrigin == r.origin) {
+                    r.licenseKey = savedKey;
+                }
+            }
+        }
+    }
+    return r;
+}
+
+void GracefulMelodyController::clearOmrStatusCache() const
+{
+    QFile::remove(userDataRoot() + QStringLiteral("/omr_status_cache.json"));
+}
+
+void GracefulMelodyController::saveOmrStatusCache(const QVariantMap& status, const ResolvedOmrProvider& resolved) const
+{
+    if (resolved.origin.isEmpty()) return;
+    const QString mode = status.value(QStringLiteral("mode")).toString();
+    const bool valid = status.value(QStringLiteral("valid")).toBool();
+    if (!valid || (mode != QStringLiteral("licensed") && mode != QStringLiteral("unrestricted"))) {
+        clearOmrStatusCache();
+        return;
+    }
+    QVariantMap cleanSt = status;
+    cleanSt.remove(QStringLiteral("cached"));
+    QJsonObject wrap;
+    wrap[QStringLiteral("endpoint_origin")] = resolved.origin;
+    wrap[QStringLiteral("key_sha256")] = hashOmrLicenseKey(resolved.licenseKey);
+    wrap[QStringLiteral("cached_at")] = QDateTime::currentDateTimeUtc().toString(Qt::ISODate);
+    wrap[QStringLiteral("status")] = QJsonObject::fromVariantMap(cleanSt);
+    const QString baseDir = userDataRoot();
+    QDir().mkpath(baseDir);
+    writeAtomic(baseDir + QStringLiteral("/omr_status_cache.json"), QJsonDocument(wrap).toJson(QJsonDocument::Compact));
+}
+
+void GracefulMelodyController::hydrateCachedOmrProviderStatus()
+{
+    const ResolvedOmrProvider r = resolveActiveOmrProvider(false);
+    if (r.endpoint.isEmpty()) return;
+
+    const QString expectedKeyHash = hashOmrLicenseKey(r.licenseKey);
+    QFile f(userDataRoot() + QStringLiteral("/omr_status_cache.json"));
+    if (f.open(QIODevice::ReadOnly)) {
+        const QJsonObject wrap = QJsonDocument::fromJson(f.readAll()).object();
+        f.close();
+        if (wrap.value(QStringLiteral("endpoint_origin")).toString() == r.origin
+            && wrap.value(QStringLiteral("key_sha256")).toString() == expectedKeyHash) {
+            const QDateTime cachedAt = QDateTime::fromString(wrap.value(QStringLiteral("cached_at")).toString().trimmed(), Qt::ISODate).toUTC();
+            const qint64 cacheAgeSecs = cachedAt.isValid() ? cachedAt.secsTo(QDateTime::currentDateTimeUtc()) : -1;
+            const bool cacheFresh = cachedAt.isValid() && cacheAgeSecs >= -300 && cacheAgeSecs <= 30LL * 86400;
+            QVariantMap st = wrap.value(QStringLiteral("status")).toObject().toVariantMap();
+            const QString mode = st.value(QStringLiteral("mode")).toString();
+            const bool valid = st.value(QStringLiteral("valid")).toBool();
+            const bool keyRequiredOk = (mode == QStringLiteral("unrestricted")) || !r.licenseKey.isEmpty();
+            if (cacheFresh && valid && keyRequiredOk && (mode == QStringLiteral("licensed") || mode == QStringLiteral("unrestricted"))) {
+                bool expired = false;
+                const QVariant expVar = st.value(QStringLiteral("expires_at"));
+                if (expVar.isValid() && !expVar.isNull()) {
+                    const QString expStr = expVar.toString().trimmed();
+                    if (!expStr.isEmpty()) {
+                        const QDateTime expDt = QDateTime::fromString(expStr, Qt::ISODate).toUTC();
+                        if (!expDt.isValid()) {
+                            expired = true;
+                        } else {
+                            const qint64 secsLeft = QDateTime::currentDateTimeUtc().secsTo(expDt);
+                            if (secsLeft <= 0) {
+                                expired = true;
+                            } else {
+                                st[QStringLiteral("remaining_days")] = static_cast<double>(secsLeft) / 86400.0;
+                            }
+                        }
+                    }
+                }
+                if (!expired) {
+                    st[QStringLiteral("configured")] = true;
+                    st[QStringLiteral("endpoint")] = r.redactedEndpoint;
+                    st[QStringLiteral("has_license_key")] = !r.licenseKey.isEmpty();
+                    st[QStringLiteral("masked_key")] = maskOmrLicenseKey(r.licenseKey);
+                    st[QStringLiteral("cached")] = true;
+                    m_omrProviderStatus = st;
+                    m_externalOmrReady = true;
+                    emit extensionsStateChanged();
+                    return;
+                }
+            }
+        }
+    }
+
+    // No valid cache yet, but user already has a saved license key for this origin: show calm "Verifying..." instead of "Unlicensed".
+    if (!r.licenseKey.isEmpty()) {
+        m_omrProviderStatus = QVariantMap {
+            { QStringLiteral("configured"), true },
+            { QStringLiteral("reachable"), false },
+            { QStringLiteral("endpoint"), r.redactedEndpoint },
+            { QStringLiteral("has_license_key"), true },
+            { QStringLiteral("masked_key"), maskOmrLicenseKey(r.licenseKey) },
+            { QStringLiteral("valid"), false },
+            { QStringLiteral("mode"), QStringLiteral("checking") },
+            { QStringLiteral("plans"), defaultOmrPlansList() },
+            { QStringLiteral("cached"), false },
+        };
+        m_externalOmrReady = true;
+        emit extensionsStateChanged();
+    }
+}
+
 void GracefulMelodyController::refreshOmrProviderStatus()
 {
-    if (m_sidecarBusy || m_omrProviderRefreshing) return;
+    if (m_omrLicenseBusy || m_omrProviderRefreshing) return;
     m_omrProviderRefreshing = true;
     const int refreshSeq = ++m_omrRefreshSeq;
-    QPointer<GracefulMelodyController> self(this);
 
-    QString err;
-    if (!ensureSidecarRunning(&err)) {
-        if (!self) return;
-        if (refreshSeq != m_omrRefreshSeq) return;
+    const ResolvedOmrProvider resolved = resolveActiveOmrProvider(true);
+    if (resolved.endpoint.isEmpty()) {
         m_omrProviderRefreshing = false;
-        m_sidecarError = err;
-        emit sidecarStateChanged();
-        broadcastStateToAllInstances(this);
-        return;
-    }
-    if (!self) return;
-    if (refreshSeq != m_omrRefreshSeq) return;
-    if (m_sidecarBusy) {
-        m_omrProviderRefreshing = false;
-        return;
-    }
-    if (m_omrProviderReply) {
-        m_omrProviderReply->disconnect(this);
-        m_omrProviderReply->abort();
-        m_omrProviderReply->deleteLater();
-        m_omrProviderReply = nullptr;
-    }
-    QNetworkRequest req(QUrl(sidecarBaseUrl() + QStringLiteral("/api/omr/provider/status")));
-    req.setTransferTimeout(38000);
-    QNetworkReply* reply = m_nam->get(req);
-    m_omrProviderReply = reply;
-    connect(reply, &QNetworkReply::finished, this, [this, reply, refreshSeq]() {
-        if (m_omrProviderReply == reply) {
-            m_omrProviderReply = nullptr;
-            if (refreshSeq == m_omrRefreshSeq) m_omrProviderRefreshing = false;
-        }
-        const QByteArray raw = reply->readAll();
-        const auto netErr = reply->error();
-        const QString errText = reply->errorString();
-        reply->deleteLater();
-        if (refreshSeq != m_omrRefreshSeq || m_sidecarBusy) return;
-        const QJsonDocument doc = QJsonDocument::fromJson(raw);
-        if (netErr != QNetworkReply::NoError || !doc.isObject()) {
-            m_sidecarError = doc.isObject()
-                ? doc.object().value(QStringLiteral("detail")).toString(errText)
-                : errText;
-            emit sidecarStateChanged();
-            broadcastStateToAllInstances(this);
-            return;
-        }
-        const QVariantMap st = doc.object().toVariantMap();
-        m_omrProviderStatus = st;
-        m_externalOmrReady = st.value(QStringLiteral("configured")).toBool() || hasCliExternalOmr();
+        m_omrProviderStatus = QVariantMap {
+            { QStringLiteral("configured"), false },
+            { QStringLiteral("reachable"), false },
+            { QStringLiteral("endpoint"), QString() },
+            { QStringLiteral("has_license_key"), false },
+            { QStringLiteral("masked_key"), QString() },
+            { QStringLiteral("client_id"), resolved.clientId },
+            { QStringLiteral("valid"), false },
+            { QStringLiteral("mode"), resolved.configError.isEmpty() ? QStringLiteral("unconfigured") : QStringLiteral("invalid_endpoint") },
+            { QStringLiteral("trial_used"), 0 },
+            { QStringLiteral("trial_limit"), 3 },
+            { QStringLiteral("trial_remaining"), 3 },
+            { QStringLiteral("trial_max_pages"), 10 },
+            { QStringLiteral("plans"), defaultOmrPlansList() },
+            { QStringLiteral("message"), resolved.configError.isEmpty()
+                ? trText(QStringLiteral("未配置云端识谱服务地址；如需接入团队内网或自建节点，可展开「高级：自定义引擎节点」。"),
+                         QStringLiteral("Cloud OMR endpoint not configured."))
+                : (trText(QStringLiteral("服务地址配置无效："), QStringLiteral("Invalid endpoint URL: ")) + resolved.configError) },
+            { QStringLiteral("cached"), false },
+        };
+        m_externalOmrReady = hasCliExternalOmr();
         emit extensionsStateChanged();
         broadcastStateToAllInstances(this);
-        if (st.value(QStringLiteral("configured")).toBool()) {
-            refreshOmrBillingChannels();
+        return;
+    }
+
+    // Native C++ direct HTTP status check (zero Python sidecar cold-start wait!) with 1 silent cold-start retry.
+    auto runAttempt = std::make_shared<std::function<void(int)>>();
+    std::weak_ptr<std::function<void(int)>> weakRun = runAttempt;
+    *runAttempt = [this, resolved, refreshSeq, weakRun](int attempt) {
+        auto runAttempt = weakRun.lock();
+        if (!runAttempt) return;
+        if (refreshSeq != m_omrRefreshSeq || m_omrLicenseBusy) {
+            if (refreshSeq == m_omrRefreshSeq) m_omrProviderRefreshing = false;
+            return;
         }
-    });
+        if (m_omrProviderReply) {
+            m_omrProviderReply->disconnect(this);
+            m_omrProviderReply->abort();
+            m_omrProviderReply->deleteLater();
+            m_omrProviderReply = nullptr;
+        }
+        QString statusUrlStr = resolved.baseUrl;
+        while (statusUrlStr.endsWith(QLatin1Char('/'))) statusUrlStr.chop(1);
+        statusUrlStr += QStringLiteral("/v1/license/status");
+
+        const QUrl statusUrl(statusUrlStr);
+        QNetworkRequest req{ statusUrl };
+        req.setRawHeader("Accept", "application/json");
+        req.setRawHeader("User-Agent", appUserAgent());
+        req.setRawHeader("X-Graceful-Client-Id", resolved.clientId.toUtf8());
+        if (!resolved.licenseKey.isEmpty()) {
+            req.setRawHeader("X-License-Key", resolved.licenseKey.toUtf8());
+            req.setRawHeader("Authorization", QByteArray("Bearer ") + resolved.licenseKey.toUtf8());
+        }
+        // Strict parity with Python _NoRedirectHandler: never leak X-License-Key across HTTP redirects!
+        req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
+        req.setTransferTimeout(15000);
+
+        // F6: Bypass system proxy on loopback endpoints (matches Python _build_safe_opener ProxyHandler({})).
+        QNetworkAccessManager* directNam = m_nam;
+        QNetworkAccessManager* loopbackNam = nullptr;
+        if (isLoopbackHostUrl(statusUrl) && m_nam && m_nam->metaObject() == &QNetworkAccessManager::staticMetaObject) {
+            loopbackNam = new QNetworkAccessManager(this);
+            loopbackNam->setProxy(QNetworkProxy::NoProxy);
+            directNam = loopbackNam;
+        }
+        QNetworkReply* reply = directNam->get(req);
+        if (loopbackNam) {
+            connect(reply, &QObject::destroyed, loopbackNam, &QObject::deleteLater);
+        }
+        m_omrProviderReply = reply;
+        connect(reply, &QNetworkReply::finished, this, [this, reply, resolved, refreshSeq, attempt, runAttempt]() {
+            if (m_omrProviderReply == reply) m_omrProviderReply = nullptr;
+            const QByteArray raw = reply->readAll();
+            const auto netErr = reply->error();
+            const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+            reply->deleteLater();
+
+            if (refreshSeq != m_omrRefreshSeq || m_omrLicenseBusy) {
+                if (refreshSeq == m_omrRefreshSeq) m_omrProviderRefreshing = false;
+                return;
+            }
+
+            const bool isTransientHttp = (httpStatus == 502 || httpStatus == 503 || httpStatus == 504);
+            const bool isTransientNet = (httpStatus == 0
+                && (netErr == QNetworkReply::TimeoutError
+                    || netErr == QNetworkReply::OperationCanceledError
+                    || netErr == QNetworkReply::RemoteHostClosedError
+                    || netErr == QNetworkReply::TemporaryNetworkFailureError
+                    || netErr == QNetworkReply::NetworkSessionFailedError
+                    || netErr == QNetworkReply::UnknownNetworkError));
+            if (attempt == 0 && (isTransientHttp || isTransientNet)) {
+                QPointer<GracefulMelodyController> self(this);
+                QTimer::singleShot(800, this, [self, runAttempt]() {
+                    if (self) (*runAttempt)(1);
+                });
+                return;
+            }
+
+            m_omrProviderRefreshing = false;
+            QVariantMap st {
+                { QStringLiteral("configured"), true },
+                { QStringLiteral("reachable"), false },
+                { QStringLiteral("endpoint"), resolved.redactedEndpoint },
+                { QStringLiteral("has_license_key"), !resolved.licenseKey.isEmpty() },
+                { QStringLiteral("masked_key"), maskOmrLicenseKey(resolved.licenseKey) },
+                { QStringLiteral("client_id"), resolved.clientId },
+                { QStringLiteral("valid"), false },
+                { QStringLiteral("mode"), QStringLiteral("offline") },
+                { QStringLiteral("trial_used"), 0 },
+                { QStringLiteral("trial_limit"), 3 },
+                { QStringLiteral("trial_remaining"), 3 },
+                { QStringLiteral("trial_max_pages"), 10 },
+                { QStringLiteral("plans"), defaultOmrPlansList() },
+                { QStringLiteral("cached"), false },
+            };
+
+            const QJsonDocument doc = QJsonDocument::fromJson(raw);
+            if (netErr == QNetworkReply::NoError && httpStatus >= 200 && httpStatus < 300 && doc.isObject()) {
+                const QJsonObject data = doc.object();
+                st[QStringLiteral("reachable")] = true;
+                st[QStringLiteral("valid")] = data.value(QStringLiteral("valid")).toBool(false);
+                const QString mStr = data.value(QStringLiteral("mode")).toString();
+                st[QStringLiteral("mode")] = mStr.isEmpty() ? QStringLiteral("trial") : mStr;
+                if (!data.value(QStringLiteral("plan")).isNull() && !data.value(QStringLiteral("plan")).isUndefined()) {
+                    st[QStringLiteral("plan")] = data.value(QStringLiteral("plan")).toVariant();
+                }
+                st[QStringLiteral("plan_label_zh")] = data.value(QStringLiteral("plan_label_zh")).toString();
+                st[QStringLiteral("plan_label_en")] = data.value(QStringLiteral("plan_label_en")).toString();
+                st[QStringLiteral("trial_used")] = data.value(QStringLiteral("trial_used")).toInt(0);
+                st[QStringLiteral("trial_limit")] = data.value(QStringLiteral("trial_limit")).toInt(3);
+                st[QStringLiteral("trial_remaining")] = data.value(QStringLiteral("trial_remaining")).toInt(0);
+                st[QStringLiteral("trial_max_pages")] = data.value(QStringLiteral("trial_max_pages")).toInt(10);
+                st[QStringLiteral("bound_devices")] = data.value(QStringLiteral("bound_devices")).toInt(0);
+                st[QStringLiteral("max_devices")] = data.value(QStringLiteral("max_devices")).toInt(0);
+                st[QStringLiteral("daily_pages_used")] = data.value(QStringLiteral("daily_pages_used")).toInt(0);
+                st[QStringLiteral("daily_pages_limit")] = data.value(QStringLiteral("daily_pages_limit")).toInt(0);
+                if (!data.value(QStringLiteral("expires_at")).isNull() && !data.value(QStringLiteral("expires_at")).isUndefined()) {
+                    st[QStringLiteral("expires_at")] = data.value(QStringLiteral("expires_at")).toVariant();
+                }
+                if (!data.value(QStringLiteral("remaining_days")).isNull() && !data.value(QStringLiteral("remaining_days")).isUndefined()) {
+                    st[QStringLiteral("remaining_days")] = data.value(QStringLiteral("remaining_days")).toVariant();
+                }
+                const QVariantList plans = data.value(QStringLiteral("plans")).toArray().toVariantList();
+                if (!plans.isEmpty()) st[QStringLiteral("plans")] = plans;
+                st[QStringLiteral("message")] = data.value(QStringLiteral("message")).toString();
+                saveOmrStatusCache(st, resolved);
+            } else if (httpStatus >= 400) {
+                st[QStringLiteral("reachable")] = true;
+                st[QStringLiteral("mode")] = QStringLiteral("error");
+                const QString srvDetail = doc.isObject() ? doc.object().value(QStringLiteral("detail")).toString().trimmed() : QString();
+                st[QStringLiteral("message")] = srvDetail.isEmpty()
+                    ? QStringLiteral("HTTP %1").arg(httpStatus)
+                    : srvDetail;
+                if (httpStatus < 500) clearOmrStatusCache();
+            } else {
+                st[QStringLiteral("reachable")] = false;
+                st[QStringLiteral("mode")] = QStringLiteral("offline");
+                st[QStringLiteral("message")] = (netErr == QNetworkReply::TimeoutError || netErr == QNetworkReply::OperationCanceledError)
+                    ? trText(QStringLiteral("云端引擎正在唤醒或网络较慢，请稍后点击「刷新额度」重试；也可改用下方离线 HOMR。"),
+                             QStringLiteral("Cloud engine is waking or network is slow. Click Refresh shortly, or use offline HOMR."))
+                    : trText(QStringLiteral("暂时无法连接云端服务，请检查网络后点击「刷新额度」重试。"),
+                             QStringLiteral("Unable to reach cloud service. Check your network and click Refresh."));
+            }
+
+            m_omrProviderStatus = st;
+            m_externalOmrReady = true;
+            emit extensionsStateChanged();
+            broadcastStateToAllInstances(this);
+        });
+    };
+    (*runAttempt)(0);
 }
 
 void GracefulMelodyController::warmupOmrProvider()
@@ -526,6 +975,7 @@ void GracefulMelodyController::activateOmrLicense(const QString& endpoint, const
         const QVariantMap st = doc.object().toVariantMap();
         const bool isConfigured = st.value(QStringLiteral("configured")).toBool();
         m_omrProviderStatus = st;
+        saveOmrStatusCache(st, resolveActiveOmrProvider(false));
         m_lastPurchasedKey.clear();
         m_lastPurchasedActivated = false;
         m_externalOmrReady = isConfigured || hasCliExternalOmr();
@@ -537,10 +987,6 @@ void GracefulMelodyController::activateOmrLicense(const QString& endpoint, const
         emit extensionsStateChanged();
         emit sidecarStateChanged();
         broadcastStateToAllInstances(this);
-        // D2-4: Call refreshOmrBillingChannels() AFTER emitting & broadcasting unblock!
-        if (isConfigured) {
-            refreshOmrBillingChannels();
-        }
     });
 }
 
@@ -590,6 +1036,7 @@ void GracefulMelodyController::clearOmrLicense()
         if (netErr != QNetworkReply::NoError || !doc.isObject()) {
             m_sidecarError = doc.isObject() ? doc.object().value(QStringLiteral("detail")).toString(errText) : errText;
         } else {
+            clearOmrStatusCache();
             const QVariantMap st = doc.object().toVariantMap();
             m_omrProviderStatus = st;
             m_lastPurchasedKey.clear();
@@ -943,9 +1390,11 @@ void GracefulMelodyController::pollActiveBillingOrder()
             m_activeBillingOrder.clear();
             m_lastPurchasedKey = rawKey;
             m_lastPurchasedActivated = true;
-            const QVariantMap pst = obj.value(QStringLiteral("provider_status")).toObject().toVariantMap();
+            QVariantMap pst = obj.value(QStringLiteral("provider_status")).toObject().toVariantMap();
             if (!pst.isEmpty()) {
+                pst[QStringLiteral("cached")] = false;
                 m_omrProviderStatus = pst;
+                saveOmrStatusCache(pst, resolveActiveOmrProvider(false));
                 m_externalOmrReady = pst.value(QStringLiteral("configured")).toBool() || hasCliExternalOmr();
             }
             m_sidecarError.clear();
@@ -966,9 +1415,11 @@ void GracefulMelodyController::pollActiveBillingOrder()
                 m_lastPurchasedKey = rawKey;
             }
             m_lastPurchasedActivated = false;
-            const QVariantMap pst = obj.value(QStringLiteral("provider_status")).toObject().toVariantMap();
+            QVariantMap pst = obj.value(QStringLiteral("provider_status")).toObject().toVariantMap();
             if (!pst.isEmpty()) {
+                pst[QStringLiteral("cached")] = false;
                 m_omrProviderStatus = pst;
+                saveOmrStatusCache(pst, resolveActiveOmrProvider(false));
                 m_externalOmrReady = pst.value(QStringLiteral("configured")).toBool() || hasCliExternalOmr();
             }
             m_sidecarError.clear();

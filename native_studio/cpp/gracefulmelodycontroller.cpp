@@ -148,6 +148,9 @@ GracefulMelodyController::~GracefulMelodyController()
     if (sharedSidecarBusyOwner() == this) sharedSidecarBusyOwner().clear();
     const bool ownedBusyLock = m_billingCreatingOrder || m_omrLicenseBusy || ownedSidecarTask;
     const bool ownedRustCheck = (m_rustCheckProc != nullptr);
+    const bool handoffOmrRefresh = m_omrProviderRefreshing
+        || m_omrProviderStatus.value(QStringLiteral("mode")).toString() == QStringLiteral("checking")
+        || m_omrProviderStatus.value(QStringLiteral("cached")).toBool();
     if (m_omrProviderReply) {
         m_omrProviderReply->disconnect(this);
         m_omrProviderReply->abort();
@@ -225,6 +228,17 @@ GracefulMelodyController::~GracefulMelodyController()
         m_omrPollTimer->stop();
         m_omrPollTimer->deleteLater();
         m_omrPollTimer = nullptr;
+    }
+    if (handoffOmrRefresh && !activeInstances().isEmpty() && !qEnvironmentVariableIsSet("GRACEFUL_MELODY_SELFTEST_DIR")) {
+        for (auto* peer : activeInstances()) {
+            if (peer && peer->m_inited && !peer->m_omrProviderRefreshing) {
+                QPointer<GracefulMelodyController> targetPeer(peer);
+                QTimer::singleShot(150, peer, [targetPeer]() {
+                    if (targetPeer) targetPeer->refreshOmrProviderStatus();
+                });
+                break;
+            }
+        }
     }
     if (activeInstances().isEmpty()) {
         ApplicationActionController::setGlobalUndoRedoHandlers(nullptr, nullptr);
@@ -541,7 +555,11 @@ void GracefulMelodyController::init()
     loadCustomSymbols();
     ensureUserSoundFontDirRegistered();
     refreshExtensionPacks();
+    hydrateCachedOmrProviderStatus();
     if (firstView) {
+        if (!qEnvironmentVariableIsSet("GRACEFUL_MELODY_SELFTEST_DIR") && m_externalOmrReady) {
+            QTimer::singleShot(150, this, &GracefulMelodyController::refreshOmrProviderStatus);
+        }
         checkPendingCrashRecovery();
         // Prune orphaned >24h temp files from crashed/aborted sessions without traversing symlinks or NTFS junctions
         const QString baseTempCanon = QFileInfo(QDir::tempPath()).canonicalFilePath();
@@ -5104,7 +5122,9 @@ void GracefulMelodyController::pollOmrJobStatus()
                 }
                 merged[QStringLiteral("configured")] = true;
                 merged[QStringLiteral("reachable")] = true;
+                merged[QStringLiteral("cached")] = false;
                 m_omrProviderStatus = merged;
+                saveOmrStatusCache(merged, resolveActiveOmrProvider(false));
                 m_externalOmrReady = true;
                 emit extensionsStateChanged();
             }

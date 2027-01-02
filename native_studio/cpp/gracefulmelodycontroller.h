@@ -674,6 +674,19 @@ private:
                                    qint64 expectedSize, const QString& installDir, bool isZip);
     void fetchExpectedSha256AndLaunchInstaller(const QString& installerPath, const QString& sha256Url);
     void launchInstallerDetached(const QString& installerPath);
+    struct ResolvedOmrProvider {
+        QString endpoint;
+        QString origin;
+        QString baseUrl;
+        QString redactedEndpoint;
+        QString licenseKey;
+        QString clientId;
+        QString configError;
+    };
+    ResolvedOmrProvider resolveActiveOmrProvider(bool createClientIdIfMissing = false) const;
+    void hydrateCachedOmrProviderStatus();
+    void saveOmrStatusCache(const QVariantMap& status, const ResolvedOmrProvider& resolved) const;
+    void clearOmrStatusCache() const;
     void startSingleStreamUpdateDownload(const QString& urlStr, const QString& shaUrl, qint64 expectedSize, int sessionId);
     void startParallelUpdateDownload(const QString& canonicalUrl, const QString& resolvedUrl, const QString& shaUrl,
                                      qint64 totalSize, int sessionId);

@@ -12,7 +12,7 @@
     "es",
     "ru"
   ],
-  "count": 1207,
+  "count": 1213,
   "entries": [
     {
       "id": 0,
@@ -15535,6 +15535,84 @@
       "it": "Download interrotto. Fai clic su Scarica per riprendere.",
       "es": "Descarga interrumpida. Haz clic en Descargar para reanudar.",
       "ru": "Загрузка прервана. Нажмите «Скачать» для продолжения."
+    },
+    {
+      "id": 1038,
+      "zh_CN": "校验中…",
+      "zh_TW": "驗證中…",
+      "en": "Verifying…",
+      "ja": "確認中…",
+      "ko": "확인 중…",
+      "fr": "Vérification…",
+      "de": "Wird geprüft…",
+      "it": "Verifica…",
+      "es": "Verificando…",
+      "ru": "Проверка…"
+    },
+    {
+      "id": 1039,
+      "zh_CN": "正在校验已保存的激活码…",
+      "zh_TW": "正在驗證已儲存的啟用碼…",
+      "en": "Verifying saved activation code…",
+      "ja": "保存済みのライセンスキーを確認中…",
+      "ko": "저장된 활성화 코드를 확인하는 중…",
+      "fr": "Vérification du code d’activation enregistré…",
+      "de": "Gespeicherter Aktivierungscode wird geprüft…",
+      "it": "Verifica del codice di attivazione salvato…",
+      "es": "Verificando el código de activación guardado…",
+      "ru": "Проверка сохранённого кода активации…"
+    },
+    {
+      "id": 1040,
+      "zh_CN": "未配置云端识谱服务地址；如需接入团队内网或自建节点，可展开「高级：自定义引擎节点」。",
+      "zh_TW": "尚未設定雲端辨識服務網址；如需接入團隊內網或自建節點，可展開「進階：自訂引擎節點」。",
+      "en": "Cloud OMR endpoint not configured.",
+      "ja": "クラウド楽譜認識の接続先が未設定です。",
+      "ko": "클라우드 악보 인식 서버 주소가 설정되지 않았습니다.",
+      "fr": "Adresse du moteur OMR cloud non configurée.",
+      "de": "Cloud-OMR-Endpunkt nicht konfiguriert.",
+      "it": "Indirizzo del servizio OMR cloud non configurato.",
+      "es": "Dirección del servicio OMR en la nube no configurada.",
+      "ru": "Адрес облачного OMR-сервиса не настроен."
+    },
+    {
+      "id": 1041,
+      "zh_CN": "服务地址配置无效：",
+      "zh_TW": "服務網址設定無效：",
+      "en": "Invalid endpoint URL: ",
+      "ja": "無効な接続先 URL：",
+      "ko": "잘못된 서버 주소: ",
+      "fr": "Adresse de service invalide : ",
+      "de": "Ungültige Endpunkt-URL: ",
+      "it": "URL del servizio non valido: ",
+      "es": "URL de servicio no válida: ",
+      "ru": "Некорректный адрес сервиса: "
+    },
+    {
+      "id": 1042,
+      "zh_CN": "云端引擎正在唤醒或网络较慢，请稍后点击「刷新额度」重试；也可改用下方离线 HOMR。",
+      "zh_TW": "雲端引擎正在喚醒或連線較慢，請稍後點擊「重新整理額度」重試；亦可改用下方離線 HOMR。",
+      "en": "Cloud engine is waking or network is slow. Click Refresh shortly, or use offline HOMR.",
+      "ja": "クラウドエンジンを起動中か回線が混み合っています。しばらくしてから更新するか、オフライン HOMR をお使いください。",
+      "ko": "클라우드 엔진을 깨우는 중이거나 연결이 느립니다. 잠시 후 새로고침하거나 오프라인 HOMR을 사용하세요.",
+      "fr": "Le moteur cloud démarre ou le réseau est lent. Actualisez dans un instant ou utilisez HOMR hors ligne.",
+      "de": "Die Cloud-Engine startet oder die Verbindung ist langsam. Kurz aktualisieren oder Offline-HOMR nutzen.",
+      "it": "Il motore cloud si sta avviando o la rete è lenta. Aggiorna tra poco oppure usa HOMR offline.",
+      "es": "El motor en la nube está iniciando o la red es lenta. Actualiza en un momento o usa HOMR sin conexión.",
+      "ru": "Облачный движок запускается или сеть работает медленно. Обновите чуть позже или используйте автономный HOMR."
+    },
+    {
+      "id": 1043,
+      "zh_CN": "暂时无法连接云端服务，请检查网络后点击「刷新额度」重试。",
+      "zh_TW": "暫時無法連線至雲端服務，請檢查連線後點擊「重新整理額度」重試。",
+      "en": "Unable to reach cloud service. Check your network and click Refresh.",
+      "ja": "クラウドサービスに接続できません。通信環境を確認のうえ更新してください。",
+      "ko": "클라우드 서비스에 연결할 수 없습니다. 연결 상태를 확인한 뒤 새로고침하세요.",
+      "fr": "Impossible de joindre le service cloud. Vérifiez votre connexion puis actualisez.",
+      "de": "Cloud-Dienst derzeit nicht erreichbar. Verbindung prüfen und aktualisieren.",
+      "it": "Impossibile contattare il servizio cloud. Controlla la connessione e aggiorna.",
+      "es": "No se puede conectar con el servicio en la nube. Comprueba la conexión y actualiza.",
+      "ru": "Не удалось подключиться к облачному сервису. Проверьте сеть и обновите."
     }
   ]
 }
