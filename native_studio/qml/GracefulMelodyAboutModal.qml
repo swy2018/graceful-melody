@@ -292,7 +292,7 @@ Rectangle {
 
                         Rectangle {
                             visible: !gm.downloadingUpdate && gm.downloadProgress.state !== "launching"
-                            implicitWidth: Math.max(132, dlUpdTxt.implicitWidth + 24); height: 32; radius: 6; color: root.accentCol
+                            implicitWidth: Math.max(120, dlUpdTxt.implicitWidth + 24); height: 32; radius: 6; color: root.accentCol
                             Text { id: dlUpdTxt; anchors.centerIn: parent; text: root.tr("下载并安装", "Download & Install"); font.family: root.uiFont; font.pixelSize: 13; font.bold: true; color: "#FFFFFF" }
                             MouseArea { objectName: "downloadUpdate"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: gm.startUpdateDownload() }
                         }
@@ -300,15 +300,22 @@ Rectangle {
                         QQC.ProgressBar {
                             visible: gm.downloadingUpdate
                             Layout.fillWidth: true
+                            Layout.minimumWidth: 70
                             from: 0; to: 100
                             value: gm.downloadProgress.percent ? gm.downloadProgress.percent : 0
                         }
 
                         Text {
                             visible: gm.downloadingUpdate
-                            text: (gm.downloadProgress.percent ? gm.downloadProgress.percent.toFixed(1) : "0") + "% · "
-                                  + (gm.downloadProgress.downloadedMb ? gm.downloadProgress.downloadedMb.toFixed(1) : "0") + "/"
-                                  + (gm.downloadProgress.totalMb ? gm.downloadProgress.totalMb.toFixed(1) : "0") + " MB"
+                            text: {
+                                var pct = gm.downloadProgress.percent ? gm.downloadProgress.percent.toFixed(1) : "0"
+                                var dl = gm.downloadProgress.downloadedMb ? gm.downloadProgress.downloadedMb.toFixed(1) : "0"
+                                var tot = gm.downloadProgress.totalMb ? gm.downloadProgress.totalMb.toFixed(1) : "0"
+                                var spd = gm.downloadProgress.speedMbps && gm.downloadProgress.speedMbps > 0.01
+                                    ? (" · " + gm.downloadProgress.speedMbps.toFixed(1) + " MB/s")
+                                    : ""
+                                return pct + "% · " + dl + "/" + tot + " MB" + spd
+                            }
                             font.family: root.uiFont; font.pixelSize: 12; color: root.textPrimary
                         }
 
@@ -318,6 +325,23 @@ Rectangle {
                             color: root.chipBg; border.width: 1; border.color: root.lineCol
                             Text { id: cancelUpdTxt; anchors.centerIn: parent; text: root.tr("取消", "Cancel"); font.family: root.uiFont; font.pixelSize: 12; color: root.textPrimary }
                             MouseArea { objectName: "cancelUpdate"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: gm.cancelUpdateDownload() }
+                        }
+
+                        Rectangle {
+                            visible: gm.downloadProgress.state !== "launching" && Boolean(gm.updateInfo.assetUrl || gm.updateInfo.releaseUrl)
+                            implicitWidth: Math.max(92, brDlTxt.implicitWidth + 18); height: gm.downloadingUpdate ? 28 : 32; radius: gm.downloadingUpdate ? 4 : 6
+                            color: root.chipBg; border.width: 1; border.color: root.lineCol
+                            Text { id: brDlTxt; anchors.centerIn: parent; text: root.tr("浏览器下载", "Browser Download"); font.family: root.uiFont; font.pixelSize: 12; color: root.textPrimary }
+                            MouseArea {
+                                objectName: "openBrowserDownload"
+                                anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                                onClicked: gm.openExternalUrl(gm.updateInfo.assetUrl || gm.updateInfo.releaseUrl)
+                            }
+                        }
+
+                        Item {
+                            visible: !gm.downloadingUpdate
+                            Layout.fillWidth: true
                         }
                     }
                 }

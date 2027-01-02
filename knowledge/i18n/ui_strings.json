@@ -12,7 +12,7 @@
     "es",
     "ru"
   ],
-  "count": 1203,
+  "count": 1207,
   "entries": [
     {
       "id": 0,
@@ -15483,6 +15483,58 @@
       "it": "Servizio locale non disponibile. Fai clic su Aggiorna per riprovare.",
       "es": "Servicio local no disponible. Haga clic en Actualizar para reintentar.",
       "ru": "Локальная служба недоступна. Нажмите «Обновить», чтобы повторить."
+    },
+    {
+      "id": 1034,
+      "zh_CN": "浏览器下载",
+      "zh_TW": "瀏覽器下載",
+      "en": "Browser Download",
+      "ja": "ブラウザで取得",
+      "ko": "브라우저 다운로드",
+      "fr": "Via navigateur",
+      "de": "Im Browser",
+      "it": "Dal browser",
+      "es": "En navegador",
+      "ru": "В браузере"
+    },
+    {
+      "id": 1035,
+      "zh_CN": "正在唤醒云端识别引擎，首次约需 20–40 秒…",
+      "zh_TW": "正在喚醒雲端辨識引擎，首次約需 20–40 秒…",
+      "en": "Waking cloud OMR engine (first request takes ~20–40s)…",
+      "ja": "クラウド楽譜認識エンジンを起動中（初回は約20〜40秒）…",
+      "ko": "클라우드 악보 인식 엔진을 깨우는 중 (첫 요청 약 20–40초)…",
+      "fr": "Réveil du moteur OMR cloud (~20–40 s au premier appel)…",
+      "de": "Cloud-OMR-Engine wird gestartet (Erstaufruf ca. 20–40 s)…",
+      "it": "Avvio del motore OMR cloud (prima richiesta ~20–40 s)…",
+      "es": "Iniciando motor OMR en la nube (~20–40 s la primera vez)…",
+      "ru": "Запуск облачного OMR-движка (первый запрос ~20–40 с)…"
+    },
+    {
+      "id": 1036,
+      "zh_CN": "安装包大小与版本信息不符，已停止更新",
+      "zh_TW": "安裝檔大小與版本資訊不符，已停止更新",
+      "en": "Installer size mismatch. Update stopped.",
+      "ja": "インストーラーのサイズがバージョン情報と一致しないため、更新を中止しました。",
+      "ko": "설치 파일 크기가 버전 정보와 일치하지 않아 업데이트를 중단했습니다.",
+      "fr": "Taille de l’installeur non conforme à la version. Mise à jour annulée.",
+      "de": "Größe des Installationspakets stimmt nicht überein. Aktualisierung abgebrochen.",
+      "it": "Dimensione del pacchetto non coerente con la versione. Aggiornamento annullato.",
+      "es": "El tamaño del instalador no coincide con la versión. Actualización cancelada.",
+      "ru": "Размер установщика не совпадает с версией. Обновление остановлено."
+    },
+    {
+      "id": 1037,
+      "zh_CN": "分片下载中断，请重新点击下载以断点续传",
+      "zh_TW": "分片下載中斷，請重新點擊下載以斷點續傳",
+      "en": "Chunk download interrupted. Click Download to resume.",
+      "ja": "分割ダウンロードが中断されました。再度ダウンロードをクリックして再開してください。",
+      "ko": "분할 다운로드가 중단되었습니다. 다운로드를 다시 클릭하여 이어받으세요.",
+      "fr": "Téléchargement interrompu. Cliquez sur Télécharger pour reprendre.",
+      "de": "Download unterbrochen. Zum Fortsetzen erneut auf Herunterladen klicken.",
+      "it": "Download interrotto. Fai clic su Scarica per riprendere.",
+      "es": "Descarga interrumpida. Haz clic en Descargar para reanudar.",
+      "ru": "Загрузка прервана. Нажмите «Скачать» для продолжения."
     }
   ]
 }

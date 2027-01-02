@@ -685,12 +685,22 @@ Flickable {
                     }
                 }
 
-                // Live OMR page/strip progress bar
+                // Live OMR page/strip progress bar + cold-start wake hint
                 QQC.ProgressBar {
                     visible: mode1Root.studio.controller.sidecarBusy && mode1Root.studio.controller.omrActiveJobId.length > 0 && mode1Root.studio.controller.omrProgress > 0
                     Layout.fillWidth: true
                     from: 0; to: 100
                     value: mode1Root.studio.controller.omrProgress
+                }
+
+                Text {
+                    objectName: "omrLiveProgressHint"
+                    visible: mode1Root.studio.controller.sidecarBusy && mode1Root.studio.controller.omrActiveJobId.length > 0 && mode1Root.studio.controller.sidecarMessage.length > 0
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    text: mode1Root.studio.controller.sidecarMessage
+                    font.family: mode1Root.studio.uiFont; font.pixelSize: 11
+                    color: mode1Root.studio.textSecondary
                 }
 
                 // Side-by-side Original Scan Compare Toggle Card (supports multi-page PDF + Images!)

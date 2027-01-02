@@ -136,6 +136,132 @@ void GracefulMelodyController::runNativeSelfTest(const QString& outDir)
     report[QStringLiteral("initial_dark_mode")] = isDarkMode();
     report[QStringLiteral("initial_zh_lang")] = isZhLang();
 
+    if (qEnvironmentVariableIsSet("GM_QA_SHOWCASE")) {
+        auto* window = findMainQQuickWindow();
+        if (window && m_hasScore) {
+            window->setVisibility(QWindow::Windowed);
+            pump(250);
+            window->setGeometry(20, 20, 1600, 900);
+            pump(500);
+            if (isDarkMode()) {
+                toggleTheme();
+                pump(300);
+            }
+            setLanguage(QStringLiteral("zh_CN"));
+            setActiveMode(0);
+            setShowOmrCompare(false);
+            triggerZoomTwoPages();
+            pump(350);
+            runRustTheoryCheck();
+            for (int i = 0; i < 60 && m_rustValidating; ++i) pump(100);
+            m_statusBanner.clear();
+            emit statusBannerChanged();
+            pump(400);
+            report[QStringLiteral("wf_00")] = grabPng(QStringLiteral("wf-00-main.png"));
+
+            // Mode 1: OMR Intake with side-by-side original scan compare
+            setActiveMode(1);
+            const QString scanPath = qEnvironmentVariable("GRACEFUL_MELODY_SELFTEST_SCAN").trimmed();
+            if (!scanPath.isEmpty() && QFileInfo::exists(scanPath)) {
+                handleDroppedFile(scanPath);
+                loadOmrCompareDemo(scanPath);
+                for (int i = 0; i < 60 && m_omrComparePages.isEmpty() && m_omrPreviewImagePath.isEmpty(); ++i) pump(100);
+            }
+            pump(650);
+            report[QStringLiteral("wf_01")] = grabPng(QStringLiteral("wf-01-omr-intake.png"));
+            setShowOmrCompare(false);
+            pump(300);
+
+            // Mode 0: Rehearsal edit + instant Rust validation
+            setActiveMode(0);
+            triggerZoomTwoPages();
+            pump(250);
+            jumpToMeasure(10, 0, false);
+            pump(200);
+            insertQuickMarking(QStringLiteral("pizz."));
+            insertQuickMarking(QStringLiteral("ff"));
+            runRustTheoryCheck();
+            for (int i = 0; i < 60 && m_rustValidating; ++i) pump(100);
+            pump(400);
+            report[QStringLiteral("wf_02")] = grabPng(QStringLiteral("wf-02-rehearsal-rust.png"));
+            if (m_canUndo) undo();
+            if (m_canUndo) undo();
+            if (auto notation = globalContext() ? globalContext()->currentNotation() : nullptr) {
+                if (auto interaction = notation->interaction()) interaction->clearSelection();
+            }
+            pump(250);
+
+            // Mode 2: Orchestral Librarian Split & Cues
+            setActiveMode(2);
+            m_statusBanner.clear();
+            emit statusBannerChanged();
+            pump(450);
+            report[QStringLiteral("wf_03")] = grabPng(QStringLiteral("wf-03-librarian-split.png"));
+
+            // Mode 3: Jianpu Vector Draft
+            setActiveMode(3);
+            pump(250);
+            runJianpuFromCurrent(QStringLiteral("movable"), 0);
+            for (int i = 0; i < 160 && m_sidecarError.isEmpty() && (m_lastJianpuPdfPath.isEmpty() || m_jianpuPreviewPath.isEmpty()); ++i) pump(100);
+            pump(500);
+            report[QStringLiteral("wf_04")] = grabPng(QStringLiteral("wf-04-jianpu-vector.png"));
+
+            // Mode 0: Dark Pit Theme
+            setActiveMode(0);
+            if (!isDarkMode()) {
+                toggleTheme();
+                pump(450);
+            }
+            triggerZoomTwoPages();
+            pump(250);
+            runRustTheoryCheck();
+            for (int i = 0; i < 60 && m_rustValidating; ++i) pump(100);
+            m_statusBanner.clear();
+            emit statusBannerChanged();
+            pump(450);
+            report[QStringLiteral("wf_05")] = grabPng(QStringLiteral("wf-05-dark-pit.png"));
+
+            // Mode 0: English Live UI (Warm Ivory)
+            if (isDarkMode()) {
+                toggleTheme();
+                pump(400);
+            }
+            setLanguage(QStringLiteral("en"));
+            pump(300);
+            runRustTheoryCheck();
+            for (int i = 0; i < 60 && m_rustValidating; ++i) pump(100);
+            m_statusBanner.clear();
+            m_sidecarMessage.clear();
+            emit statusBannerChanged();
+            emit sidecarStateChanged();
+            pump(500);
+            report[QStringLiteral("wf_06")] = grabPng(QStringLiteral("wf-06-multilang-en.png"));
+
+            // Restore Chinese and capture About Modal with Browser Download button
+            setLanguage(QStringLiteral("zh_CN"));
+            m_updateInfo = {
+                { QStringLiteral("channel"), QStringLiteral("beta") },
+                { QStringLiteral("currentVersion"), appVersion() },
+                { QStringLiteral("latestVersion"), QStringLiteral("v1.0.0") },
+                { QStringLiteral("updateAvailable"), true },
+                { QStringLiteral("assetName"), expectedPlatformInstallerName(QStringLiteral("1.0.0")) },
+                { QStringLiteral("assetUrl"), QStringLiteral("https://github.com/swy2018/graceful-melody/releases") },
+                { QStringLiteral("releaseUrl"), QStringLiteral("https://github.com/swy2018/graceful-melody/releases") },
+                { QStringLiteral("assetSize"), static_cast<qint64>(480) * 1024 * 1024 },
+                { QStringLiteral("sha256Url"), QStringLiteral("https://github.com/swy2018/graceful-melody/releases") },
+            };
+            emit updateStateChanged();
+            broadcastStateToAllInstances(this);
+            setShowAboutModal(true);
+            pump(450);
+            report[QStringLiteral("about_modal")] = grabPng(QStringLiteral("about-updater-preview.png"));
+            setShowAboutModal(false);
+        }
+        writeAtomic(outDir + QStringLiteral("/showcase_report.json"), QJsonDocument(report).toJson(QJsonDocument::Indented));
+        QTimer::singleShot(300, qApp, &QCoreApplication::quit);
+        return;
+    }
+
     if (qEnvironmentVariableIsSet("GM_QA_RECOVERY_PREP")
         && QDir(outDir).absoluteFilePath("UserData") == QDir(userDataRoot()).absolutePath()) {
         // 1. Verify multi-monitor / negative-coord / DPI clamping geometry math
@@ -1427,6 +1553,40 @@ void GracefulMelodyController::runNativeSelfTest(const QString& outDir)
                 report["checks"] = checks;
                 writeAtomic(outDir + "/extension.json", QJsonDocument(report).toJson());
                 QTimer::singleShot(300, qApp, &QCoreApplication::quit);
+                return;
+            }
+            if (qEnvironmentVariableIsSet("GM_QA_UPDATE_PARALLEL")) {
+                auto waitFor = [&](const QString& target) {
+                    for (int i = 0; i < 200 && m_downloadProgress.value("state").toString() != target; ++i) pump(50);
+                    return m_downloadProgress.value("state").toString() == target;
+                };
+                auto completedOnDisk = [&](const QString& metaFilePath) -> int {
+                    QFile mf(metaFilePath);
+                    if (!mf.open(QIODevice::ReadOnly)) return 0;
+                    return QJsonDocument::fromJson(mf.readAll()).object().value("completed").toArray().size();
+                };
+                checks["open"] = click("openAbout") && m_showAboutModal;
+                for (int i = 0; i < 100 && m_checkingUpdate; ++i) pump(40);
+                checks["available"] = m_updateInfo.value("updateAvailable").toBool()
+                    && itemByName("downloadUpdate") && itemByName("openBrowserDownload");
+                const QString assetName = QFileInfo(m_updateInfo.value("assetName").toString()).fileName();
+                const QString partFile = userDataRoot() + "/updates/" + assetName + ".part";
+                const QString metaFile = userDataRoot() + "/updates/" + assetName + ".part.json";
+                // Leg 1: start parallel Range download, wait until >=1 chunk commits to .part.json, then cancel
+                checks["start_parallel"] = click("downloadUpdate") && waitFor("downloading");
+                for (int i = 0; i < 100 && completedOnDisk(metaFile) < 1; ++i) pump(30);
+                const int committedBeforeCancel = completedOnDisk(metaFile);
+                checks["some_chunks_done"] = committedBeforeCancel >= 1;
+                checks["cancel_mid"] = click("cancelUpdate") && waitFor("cancelled") && !m_downloadingUpdate;
+                checks["part_kept"] = QFileInfo::exists(partFile) && QFileInfo::exists(metaFile) && !QFileInfo::exists(userDataRoot() + "/updates/" + assetName);
+                // Leg 2: resume from .part + .part.json and verify SHA-256 -> deferred
+                checks["resumed_complete"] = click("downloadUpdate") && waitFor("deferred");
+                checks["part_cleaned"] = !QFileInfo::exists(partFile) && !QFileInfo::exists(metaFile);
+                report["committed_before_cancel"] = committedBeforeCancel;
+                report["path"] = m_downloadProgress.value("path").toString();
+                report["checks"] = checks;
+                writeAtomic(outDir + "/update_parallel.json", QJsonDocument(report).toJson());
+                QTimer::singleShot(250, qApp, &QCoreApplication::quit);
                 return;
             }
             auto waitFor = [&](const QString& target) {

@@ -125,12 +125,7 @@ GracefulMelodyController::GracefulMelodyController(QObject* parent)
 GracefulMelodyController::~GracefulMelodyController()
 {
     activeInstances().removeAll(this);
-    if (m_downloadReply) {
-        m_downloadReply->disconnect(this);
-        m_downloadReply->abort();
-        m_downloadReply->deleteLater();
-        m_downloadReply = nullptr;
-    }
+    abortActiveUpdateReplies();
     if (m_downloadFile) {
         m_downloadFile->close();
         delete m_downloadFile;
@@ -4823,7 +4818,7 @@ void GracefulMelodyController::runOmrScan(const QString& inputFilePath, const QS
     const QString normEngine = engine.trimmed().isEmpty() ? QStringLiteral("auto") : engine.trimmed();
     const bool isProEngine = (normEngine == QStringLiteral("external_provider"));
     m_sidecarMessage = isProEngine
-        ? (trText(QStringLiteral("正在连接 GracefulOMR Pro 旗舰引擎并提交任务…"), QStringLiteral("Connecting to GracefulOMR Pro engine…")))
+        ? (trText(QStringLiteral("正在唤醒云端识别引擎，首次约需 20–40 秒…"), QStringLiteral("Waking cloud OMR engine (first request takes ~20–40s)…")))
         : (trText(QStringLiteral("正在唤醒离线 OMR 引擎并提交任务…"), QStringLiteral("Starting async offline OMR job…")));
     emit scoreStateChanged();
     emit sidecarStateChanged();

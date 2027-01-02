@@ -410,7 +410,7 @@ void GracefulMelodyController::refreshOmrProviderStatus()
         m_omrProviderReply = nullptr;
     }
     QNetworkRequest req(QUrl(sidecarBaseUrl() + QStringLiteral("/api/omr/provider/status")));
-    req.setTransferTimeout(15000);
+    req.setTransferTimeout(38000);
     QNetworkReply* reply = m_nam->get(req);
     m_omrProviderReply = reply;
     connect(reply, &QNetworkReply::finished, this, [this, reply, refreshSeq]() {
@@ -499,7 +499,7 @@ void GracefulMelodyController::activateOmrLicense(const QString& endpoint, const
     addField(QStringLiteral("license_key"), licenseKey.trimmed());
 
     QNetworkRequest req(QUrl(sidecarBaseUrl() + QStringLiteral("/api/omr/provider/activate")));
-    req.setTransferTimeout(20000);
+    req.setTransferTimeout(65000);
     QNetworkReply* reply = m_nam->post(req, multiPart);
     multiPart->setParent(reply);
     m_omrLicenseReply = reply;
@@ -574,7 +574,7 @@ void GracefulMelodyController::clearOmrLicense()
     if (reqSeq != m_omrProviderReqSeq) return;
 
     QNetworkRequest req(QUrl(sidecarBaseUrl() + QStringLiteral("/api/omr/provider/clear-key")));
-    req.setTransferTimeout(15000);
+    req.setTransferTimeout(38000);
     QNetworkReply* reply = m_nam->post(req, QByteArray());
     m_omrLicenseReply = reply;
     connect(reply, &QNetworkReply::finished, this, [this, reply, reqSeq]() {
@@ -1612,6 +1612,43 @@ void GracefulMelodyController::checkForUpdates(const QString& channel)
     (*doFetch)(0);
 }
 
+void GracefulMelodyController::abortActiveUpdateReplies()
+{
+    if (m_downloadReply) {
+        QNetworkReply* r = m_downloadReply;
+        m_downloadReply = nullptr;
+        r->disconnect(this);
+        r->abort();
+        r->deleteLater();
+    }
+    const auto active = m_downloadActiveChunks.keys();
+    m_downloadActiveChunks.clear();
+    m_downloadChunkReceived.clear();
+    m_downloadPendingChunks.clear();
+    for (QNetworkReply* r : active) {
+        if (!r) continue;
+        r->disconnect(this);
+        r->abort();
+        r->deleteLater();
+    }
+}
+
+void GracefulMelodyController::saveUpdateResumeMeta() const
+{
+    if (m_downloadMetaPath.isEmpty()) return;
+    QJsonArray doneArr;
+    QList<int> sorted = m_downloadCompletedChunks.values();
+    std::sort(sorted.begin(), sorted.end());
+    for (int idx : sorted) doneArr.append(idx);
+    QJsonObject meta;
+    meta[QStringLiteral("url")] = m_downloadCanonicalUrl;
+    meta[QStringLiteral("sha256Url")] = m_downloadShaUrl;
+    meta[QStringLiteral("totalSize")] = m_downloadTotalBytes;
+    meta[QStringLiteral("chunkSize")] = m_downloadChunkSize;
+    meta[QStringLiteral("completed")] = doneArr;
+    writeAtomic(m_downloadMetaPath, QJsonDocument(meta).toJson(QJsonDocument::Compact));
+}
+
 void GracefulMelodyController::startUpdateDownload()
 {
     const QString urlStr = m_updateInfo.value(QStringLiteral("assetUrl")).toString();
@@ -1632,20 +1669,38 @@ void GracefulMelodyController::startUpdateDownload()
         broadcastStateToAllInstances(this);
         return;
     }
-    const QString dlDir = userDataRoot() + QStringLiteral("/updates/") + QUuid::createUuid().toString(QUuid::Id128);
-    QDir().mkpath(dlDir);
-    m_downloadTargetPath = dlDir + QStringLiteral("/") + name;
 
+    abortActiveUpdateReplies();
     if (m_downloadFile) {
         m_downloadFile->close();
         delete m_downloadFile;
+        m_downloadFile = nullptr;
     }
-    m_downloadFile = new QFile(m_downloadTargetPath, this);
-    if (!m_downloadFile->open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-        m_downloadProgress[QStringLiteral("state")] = QStringLiteral("error");
-        m_downloadProgress[QStringLiteral("error")] = trText(QStringLiteral("无法写入下载缓存"), QStringLiteral("Cannot write update file"));
-        emit updateStateChanged();
-        broadcastStateToAllInstances(this);
+
+    const QString safeName = QFileInfo(name).fileName();
+    const QString dlDir = userDataRoot() + QStringLiteral("/updates");
+    QDir().mkpath(dlDir);
+    m_downloadTargetPath = dlDir + QStringLiteral("/") + safeName;
+    m_downloadPartPath = m_downloadTargetPath + QStringLiteral(".part");
+    m_downloadMetaPath = m_downloadTargetPath + QStringLiteral(".part.json");
+    m_downloadCanonicalUrl = urlStr;
+    m_downloadEffectiveUrl = urlStr;
+    m_downloadShaUrl = shaUrl;
+    m_downloadCancelRequested = false;
+    m_downloadParallelActive = false;
+    m_downloadCompletedChunks.clear();
+    m_downloadPendingChunks.clear();
+    m_downloadCompletedBytes = 0;
+    m_downloadSessionStartBytes = 0;
+    m_downloadLastEmitMs = -1000;
+    const int sessionId = ++m_downloadSessionId;
+
+    const qint64 expectedSize = m_updateInfo.value(QStringLiteral("assetSize")).toLongLong();
+    const qint64 envMin = qEnvironmentVariableIntValue("GM_QA_UPDATE_RANGE_MIN");
+    const qint64 parallelThreshold = (envMin >= 4096) ? envMin : (4LL * 1024 * 1024);
+
+    if (expectedSize < parallelThreshold) {
+        startSingleStreamUpdateDownload(urlStr, shaUrl, expectedSize, sessionId);
         return;
     }
 
@@ -1655,7 +1710,378 @@ void GracefulMelodyController::startUpdateDownload()
         { QStringLiteral("state"), QStringLiteral("downloading") },
         { QStringLiteral("percent"), 0.0 },
         { QStringLiteral("downloadedMb"), 0.0 },
-        { QStringLiteral("totalMb"), m_updateInfo.value(QStringLiteral("assetSize")).toDouble() / (1024.0 * 1024.0) },
+        { QStringLiteral("totalMb"), expectedSize / (1024.0 * 1024.0) },
+        { QStringLiteral("speedMbps"), 0.0 },
+    };
+    emit updateStateChanged();
+    broadcastStateToAllInstances(this);
+
+    QNetworkRequest probeReq{ QUrl(urlStr) };
+    probeReq.setRawHeader("User-Agent", appUserAgent());
+    probeReq.setRawHeader("Range", "bytes=0-0");
+    probeReq.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+    probeReq.setTransferTimeout(20000);
+    QNetworkReply* probeReply = m_nam->get(probeReq);
+    m_downloadReply = probeReply;
+
+    // F01: Abort probe immediately on non-206 headers so a 200-only server never streams 480 MB into RAM!
+    connect(probeReply, &QNetworkReply::metaDataChanged, this, [this, probeReply, urlStr, shaUrl, expectedSize, sessionId]() {
+        if (sessionId != m_downloadSessionId || m_downloadCancelRequested || m_downloadReply != probeReply) return;
+        const int httpStatus = probeReply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (httpStatus <= 0 || (httpStatus >= 300 && httpStatus < 400) || httpStatus == 206) return;
+        m_downloadReply = nullptr;
+        probeReply->disconnect(this);
+        probeReply->abort();
+        probeReply->deleteLater();
+        if (httpStatus == 200 || httpStatus == 416) {
+            startSingleStreamUpdateDownload(urlStr, shaUrl, expectedSize, sessionId);
+        } else {
+            m_downloadingUpdate = false;
+            m_downloadProgress = {
+                { QStringLiteral("state"), QStringLiteral("error") },
+                { QStringLiteral("error"), QStringLiteral("HTTP %1").arg(httpStatus) },
+            };
+            emit updateStateChanged();
+            broadcastStateToAllInstances(this);
+        }
+    });
+
+    connect(probeReply, &QNetworkReply::finished, this, [this, probeReply, urlStr, shaUrl, expectedSize, parallelThreshold, sessionId]() {
+        if (m_downloadReply == probeReply) m_downloadReply = nullptr;
+        const auto err = probeReply->error();
+        const QString errStr = probeReply->errorString();
+        const int httpStatus = probeReply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        const QString contentRange = QString::fromLatin1(probeReply->rawHeader("Content-Range")).trimmed();
+        const QString resolvedUrl = probeReply->url().isValid() ? probeReply->url().toString() : urlStr;
+        probeReply->readAll();
+        probeReply->deleteLater();
+
+        if (sessionId != m_downloadSessionId || m_downloadCancelRequested) return;
+
+        if (err == QNetworkReply::NoError && httpStatus == 206) {
+            static const QRegularExpression crRe(QStringLiteral("^bytes\\s+0-0/(\\d+)$"), QRegularExpression::CaseInsensitiveOption);
+            const auto m = crRe.match(contentRange);
+            if (m.hasMatch()) {
+                const qint64 totalSize = m.captured(1).toLongLong();
+                if (expectedSize > 0 && totalSize != expectedSize) {
+                    m_downloadingUpdate = false;
+                    m_downloadProgress = {
+                        { QStringLiteral("state"), QStringLiteral("error") },
+                        { QStringLiteral("error"), trText(QStringLiteral("安装包大小与版本信息不符，已停止更新"), QStringLiteral("Installer size mismatch. Update stopped.")) },
+                    };
+                    emit updateStateChanged();
+                    broadcastStateToAllInstances(this);
+                    return;
+                }
+                if (totalSize >= parallelThreshold) {
+                    startParallelUpdateDownload(urlStr, resolvedUrl, shaUrl, totalSize, sessionId);
+                    return;
+                }
+            }
+        }
+
+        if (err != QNetworkReply::NoError && httpStatus != 416 && httpStatus != 200) {
+            m_downloadingUpdate = false;
+            m_downloadProgress = {
+                { QStringLiteral("state"), QStringLiteral("error") },
+                { QStringLiteral("error"), errStr },
+            };
+            emit updateStateChanged();
+            broadcastStateToAllInstances(this);
+            return;
+        }
+
+        // Server does not advertise byte ranges — fall back seamlessly to single-stream download.
+        startSingleStreamUpdateDownload(urlStr, shaUrl, expectedSize, sessionId);
+    });
+}
+
+void GracefulMelodyController::startParallelUpdateDownload(const QString& canonicalUrl, const QString& resolvedUrl,
+                                                           const QString& shaUrl, qint64 totalSize, int sessionId)
+{
+    if (sessionId != m_downloadSessionId || m_downloadCancelRequested) return;
+
+    m_downloadParallelActive = true;
+    m_downloadCanonicalUrl = canonicalUrl;
+    m_downloadEffectiveUrl = resolvedUrl.isEmpty() ? canonicalUrl : resolvedUrl;
+    m_downloadShaUrl = shaUrl;
+    m_downloadTotalBytes = totalSize;
+    m_downloadChunkSize = (totalSize >= 32LL * 1024 * 1024)
+        ? (8LL * 1024 * 1024)
+        : std::max<qint64>(64 * 1024, (totalSize + 7) / 8);
+    const int numChunks = static_cast<int>((totalSize + m_downloadChunkSize - 1) / m_downloadChunkSize);
+
+    m_downloadCompletedChunks.clear();
+    bool resumed = false;
+    QFile metaFile(m_downloadMetaPath);
+    if (QFileInfo::exists(m_downloadPartPath)
+        && QFileInfo(m_downloadPartPath).size() == totalSize
+        && metaFile.open(QIODevice::ReadOnly)) {
+        const QJsonObject meta = QJsonDocument::fromJson(metaFile.readAll()).object();
+        metaFile.close();
+        if (meta.value(QStringLiteral("url")).toString() == canonicalUrl
+            && meta.value(QStringLiteral("sha256Url")).toString() == shaUrl
+            && meta.value(QStringLiteral("totalSize")).toInteger(-1) == totalSize
+            && meta.value(QStringLiteral("chunkSize")).toInteger(-1) == m_downloadChunkSize) {
+            for (const QJsonValue& v : meta.value(QStringLiteral("completed")).toArray()) {
+                const int idx = v.toInt(-1);
+                if (idx >= 0 && idx < numChunks) m_downloadCompletedChunks.insert(idx);
+            }
+            resumed = !m_downloadCompletedChunks.isEmpty();
+        }
+    }
+
+    if (m_downloadFile) {
+        m_downloadFile->close();
+        delete m_downloadFile;
+        m_downloadFile = nullptr;
+    }
+    m_downloadFile = new QFile(m_downloadPartPath, this);
+    const QIODevice::OpenMode openMode = resumed ? QIODevice::ReadWrite : (QIODevice::ReadWrite | QIODevice::Truncate);
+    if (!m_downloadFile->open(openMode) || (!resumed && !m_downloadFile->resize(totalSize))) {
+        m_downloadFile->close();
+        delete m_downloadFile;
+        m_downloadFile = nullptr;
+        m_downloadingUpdate = false;
+        m_downloadParallelActive = false;
+        m_downloadProgress = {
+            { QStringLiteral("state"), QStringLiteral("error") },
+            { QStringLiteral("error"), trText(QStringLiteral("无法写入下载缓存"), QStringLiteral("Cannot write update file")) },
+        };
+        emit updateStateChanged();
+        broadcastStateToAllInstances(this);
+        return;
+    }
+    if (!resumed) saveUpdateResumeMeta();
+
+    m_downloadPendingChunks.clear();
+    m_downloadCompletedBytes = 0;
+    for (int i = 0; i < numChunks; ++i) {
+        const qint64 s = static_cast<qint64>(i) * m_downloadChunkSize;
+        const qint64 e = std::min(totalSize - 1, s + m_downloadChunkSize - 1);
+        if (m_downloadCompletedChunks.contains(i)) {
+            m_downloadCompletedBytes += (e - s + 1);
+        } else {
+            m_downloadPendingChunks.append(UpdateChunk { i, s, e, 0 });
+        }
+    }
+    m_downloadSessionStartBytes = m_downloadCompletedBytes;
+    m_downloadTimer.restart();
+
+    const double totMb = totalSize / (1024.0 * 1024.0);
+    const double dlMb = m_downloadCompletedBytes / (1024.0 * 1024.0);
+    m_downloadProgress = {
+        { QStringLiteral("state"), QStringLiteral("downloading") },
+        { QStringLiteral("percent"), (totMb > 0.01) ? std::min(100.0, (dlMb / totMb) * 100.0) : 0.0 },
+        { QStringLiteral("downloadedMb"), dlMb },
+        { QStringLiteral("totalMb"), totMb },
+        { QStringLiteral("speedMbps"), 0.0 },
+    };
+    emit updateStateChanged();
+    broadcastStateToAllInstances(this);
+
+    pumpUpdateChunkDownloads(sessionId);
+}
+
+void GracefulMelodyController::pumpUpdateChunkDownloads(int sessionId)
+{
+    if (sessionId != m_downloadSessionId || m_downloadCancelRequested || !m_downloadParallelActive) return;
+
+    if (m_downloadPendingChunks.isEmpty() && m_downloadActiveChunks.isEmpty()) {
+        if (m_downloadFile) {
+            m_downloadFile->flush();
+            m_downloadFile->close();
+            delete m_downloadFile;
+            m_downloadFile = nullptr;
+        }
+        m_downloadParallelActive = false;
+        if (QFileInfo(m_downloadPartPath).size() != m_downloadTotalBytes) {
+            QFile::remove(m_downloadPartPath);
+            QFile::remove(m_downloadMetaPath);
+            m_downloadingUpdate = false;
+            m_downloadProgress = {
+                { QStringLiteral("state"), QStringLiteral("error") },
+                { QStringLiteral("error"), trText(QStringLiteral("安装包写入失败或大小不符，已停止更新"), QStringLiteral("Cannot write installer or size mismatch. Update stopped.")) },
+            };
+            emit updateStateChanged();
+            broadcastStateToAllInstances(this);
+            return;
+        }
+        // F06: Verify SHA-256 directly on .part before atomically promoting to final target & deleting .part.json!
+        m_downloadProgress[QStringLiteral("state")] = QStringLiteral("verifying");
+        m_downloadProgress[QStringLiteral("percent")] = 100.0;
+        m_downloadProgress[QStringLiteral("downloadedMb")] = m_downloadTotalBytes / (1024.0 * 1024.0);
+        m_downloadProgress[QStringLiteral("totalMb")] = m_downloadTotalBytes / (1024.0 * 1024.0);
+        m_downloadProgress[QStringLiteral("speedMbps")] = 0.0;
+        emit updateStateChanged();
+        broadcastStateToAllInstances(this);
+        fetchExpectedSha256AndLaunchInstaller(m_downloadPartPath, m_downloadShaUrl);
+        return;
+    }
+
+    constexpr int kMaxParallel = 6;
+    while (m_downloadActiveChunks.size() < kMaxParallel && !m_downloadPendingChunks.isEmpty()) {
+        const UpdateChunk chunk = m_downloadPendingChunks.takeFirst();
+        const QString reqUrl = (chunk.attempts == 0) ? m_downloadEffectiveUrl : m_downloadCanonicalUrl;
+        QNetworkRequest req{ QUrl(reqUrl) };
+        req.setRawHeader("User-Agent", appUserAgent());
+        req.setRawHeader("Range", QByteArray("bytes=") + QByteArray::number(chunk.start) + "-" + QByteArray::number(chunk.end));
+        req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+        req.setTransferTimeout(60000);
+        QNetworkReply* reply = m_nam->get(req);
+        m_downloadActiveChunks.insert(reply, chunk);
+        m_downloadChunkReceived.insert(reply, 0);
+
+        connect(reply, &QNetworkReply::downloadProgress, this, [this, reply, sessionId](qint64 recvd, qint64) {
+            if (sessionId != m_downloadSessionId || m_downloadCancelRequested || !m_downloadActiveChunks.contains(reply)) return;
+            m_downloadChunkReceived[reply] = recvd;
+            const qint64 nowMs = m_downloadTimer.elapsed();
+            if (nowMs - m_downloadLastEmitMs < 80) return;
+            m_downloadLastEmitMs = nowMs;
+            qint64 inFlight = 0;
+            for (qint64 v : std::as_const(m_downloadChunkReceived)) inFlight += v;
+            const qint64 dlBytes = std::min(m_downloadTotalBytes, m_downloadCompletedBytes + inFlight);
+            const double sec = std::max(0.1, nowMs / 1000.0);
+            const double deltaMb = std::max<qint64>(0, dlBytes - m_downloadSessionStartBytes) / (1024.0 * 1024.0);
+            const double dlMb = dlBytes / (1024.0 * 1024.0);
+            const double totMb = m_downloadTotalBytes / (1024.0 * 1024.0);
+            m_downloadProgress[QStringLiteral("state")] = QStringLiteral("downloading");
+            m_downloadProgress[QStringLiteral("percent")] = (totMb > 0.01) ? std::min(100.0, (dlMb / totMb) * 100.0) : 0.0;
+            m_downloadProgress[QStringLiteral("downloadedMb")] = dlMb;
+            m_downloadProgress[QStringLiteral("totalMb")] = totMb;
+            m_downloadProgress[QStringLiteral("speedMbps")] = deltaMb / sec;
+            emit updateStateChanged();
+            broadcastStateToAllInstances(this);
+        });
+
+        connect(reply, &QNetworkReply::finished, this, [this, reply, sessionId]() {
+            if (sessionId != m_downloadSessionId || m_downloadCancelRequested || !m_downloadParallelActive || !m_downloadActiveChunks.contains(reply)) {
+                m_downloadActiveChunks.remove(reply);
+                m_downloadChunkReceived.remove(reply);
+                reply->deleteLater();
+                return;
+            }
+            const UpdateChunk chunk = m_downloadActiveChunks.take(reply);
+            m_downloadChunkReceived.remove(reply);
+            const auto err = reply->error();
+            const QString errStr = reply->errorString();
+            const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+            const QByteArray data = (err == QNetworkReply::NoError) ? reply->readAll() : QByteArray();
+            reply->deleteLater();
+
+            const qint64 expectedLen = chunk.end - chunk.start + 1;
+            const bool chunkOk = (err == QNetworkReply::NoError && httpStatus == 206 && data.size() == expectedLen);
+            if (chunkOk) {
+                const bool wrote = m_downloadFile
+                    && m_downloadFile->seek(chunk.start)
+                    && m_downloadFile->write(data) == expectedLen
+                    && m_downloadFile->flush();
+                if (!wrote) {
+                    ++m_downloadSessionId;
+                    abortActiveUpdateReplies();
+                    if (m_downloadFile) {
+                        m_downloadFile->close();
+                        delete m_downloadFile;
+                        m_downloadFile = nullptr;
+                    }
+                    m_downloadingUpdate = false;
+                    m_downloadParallelActive = false;
+                    m_downloadProgress = {
+                        { QStringLiteral("state"), QStringLiteral("error") },
+                        { QStringLiteral("error"), trText(QStringLiteral("安装包写入失败或大小不符，已停止更新"), QStringLiteral("Cannot write installer or size mismatch. Update stopped.")) },
+                    };
+                    emit updateStateChanged();
+                    broadcastStateToAllInstances(this);
+                    return;
+                }
+                m_downloadCompletedChunks.insert(chunk.index);
+                m_downloadCompletedBytes += expectedLen;
+                saveUpdateResumeMeta();
+
+                qint64 inFlight = 0;
+                for (qint64 v : std::as_const(m_downloadChunkReceived)) inFlight += v;
+                const qint64 dlBytes = std::min(m_downloadTotalBytes, m_downloadCompletedBytes + inFlight);
+                const double sec = std::max(0.1, m_downloadTimer.elapsed() / 1000.0);
+                const double deltaMb = std::max<qint64>(0, dlBytes - m_downloadSessionStartBytes) / (1024.0 * 1024.0);
+                const double dlMb = dlBytes / (1024.0 * 1024.0);
+                const double totMb = m_downloadTotalBytes / (1024.0 * 1024.0);
+                m_downloadLastEmitMs = m_downloadTimer.elapsed();
+                m_downloadProgress[QStringLiteral("state")] = QStringLiteral("downloading");
+                m_downloadProgress[QStringLiteral("percent")] = (totMb > 0.01) ? std::min(100.0, (dlMb / totMb) * 100.0) : 0.0;
+                m_downloadProgress[QStringLiteral("downloadedMb")] = dlMb;
+                m_downloadProgress[QStringLiteral("totalMb")] = totMb;
+                m_downloadProgress[QStringLiteral("speedMbps")] = deltaMb / sec;
+                emit updateStateChanged();
+                broadcastStateToAllInstances(this);
+                pumpUpdateChunkDownloads(sessionId);
+                return;
+            }
+
+            if (chunk.attempts < 2) {
+                if (httpStatus == 401 || httpStatus == 403) {
+                    m_downloadEffectiveUrl = m_downloadCanonicalUrl;
+                }
+                UpdateChunk retryChunk = chunk;
+                retryChunk.attempts += 1;
+                m_downloadPendingChunks.prepend(retryChunk);
+                QTimer::singleShot(400 * retryChunk.attempts, this, [this, sessionId]() {
+                    pumpUpdateChunkDownloads(sessionId);
+                });
+                return;
+            }
+
+            // Exhausted retries — keep .part and .part.json intact so clicking download again resumes cleanly!
+            ++m_downloadSessionId;
+            abortActiveUpdateReplies();
+            if (m_downloadFile) {
+                m_downloadFile->flush();
+                m_downloadFile->close();
+                delete m_downloadFile;
+                m_downloadFile = nullptr;
+            }
+            m_downloadingUpdate = false;
+            m_downloadParallelActive = false;
+            m_downloadProgress = {
+                { QStringLiteral("state"), QStringLiteral("error") },
+                { QStringLiteral("error"), errStr.isEmpty() ? trText(QStringLiteral("分片下载中断，请重新点击下载以断点续传"), QStringLiteral("Chunk download interrupted. Click Download to resume.")) : errStr },
+            };
+            emit updateStateChanged();
+            broadcastStateToAllInstances(this);
+        });
+    }
+}
+
+void GracefulMelodyController::startSingleStreamUpdateDownload(const QString& urlStr, const QString& shaUrl,
+                                                               qint64 expectedSize, int sessionId)
+{
+    if (sessionId != m_downloadSessionId || m_downloadCancelRequested) return;
+    const QString dlDir = userDataRoot() + QStringLiteral("/updates/") + QUuid::createUuid().toString(QUuid::Id128);
+    QDir().mkpath(dlDir);
+    m_downloadTargetPath = dlDir + QStringLiteral("/") + QFileInfo(m_downloadTargetPath).fileName();
+
+    if (m_downloadFile) {
+        m_downloadFile->close();
+        delete m_downloadFile;
+        m_downloadFile = nullptr;
+    }
+    m_downloadFile = new QFile(m_downloadTargetPath, this);
+    if (!m_downloadFile->open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        m_downloadingUpdate = false;
+        m_downloadProgress[QStringLiteral("state")] = QStringLiteral("error");
+        m_downloadProgress[QStringLiteral("error")] = trText(QStringLiteral("无法写入下载缓存"), QStringLiteral("Cannot write update file"));
+        emit updateStateChanged();
+        broadcastStateToAllInstances(this);
+        return;
+    }
+
+    m_downloadingUpdate = true;
+    m_downloadParallelActive = false;
+    m_downloadTimer.start();
+    m_downloadProgress = {
+        { QStringLiteral("state"), QStringLiteral("downloading") },
+        { QStringLiteral("percent"), 0.0 },
+        { QStringLiteral("downloadedMb"), 0.0 },
+        { QStringLiteral("totalMb"), expectedSize / (1024.0 * 1024.0) },
         { QStringLiteral("speedMbps"), 0.0 },
     };
     emit updateStateChanged();
@@ -1665,22 +2091,25 @@ void GracefulMelodyController::startUpdateDownload()
     req.setRawHeader("User-Agent", appUserAgent());
     req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     req.setTransferTimeout(120000);
-    m_downloadReply = m_nam->get(req);
+    QNetworkReply* singleReply = m_nam->get(req);
+    m_downloadReply = singleReply;
 
-    connect(m_downloadReply, &QNetworkReply::readyRead, this, [this]() {
-        if (m_downloadFile && m_downloadReply) {
-            const QByteArray data = m_downloadReply->readAll();
+    connect(singleReply, &QNetworkReply::readyRead, this, [this, singleReply, sessionId]() {
+        if (sessionId != m_downloadSessionId || m_downloadCancelRequested || m_downloadReply != singleReply) return;
+        if (m_downloadFile) {
+            const QByteArray data = singleReply->readAll();
             if (m_downloadFile->write(data) != data.size()) {
                 m_downloadFile->setProperty("writeFailed", true);
-                m_downloadReply->abort();
+                singleReply->abort();
             }
         }
     });
 
-    connect(m_downloadReply, &QNetworkReply::downloadProgress, this, [this](qint64 recvd, qint64 total) {
+    connect(singleReply, &QNetworkReply::downloadProgress, this, [this, singleReply, expectedSize, sessionId](qint64 recvd, qint64 total) {
+        if (sessionId != m_downloadSessionId || m_downloadCancelRequested || m_downloadReply != singleReply) return;
         const double sec = std::max(0.1, m_downloadTimer.elapsed() / 1000.0);
         const double dlMb = recvd / (1024.0 * 1024.0);
-        const double totMb = (total > 0 ? total : m_updateInfo.value(QStringLiteral("assetSize")).toLongLong()) / (1024.0 * 1024.0);
+        const double totMb = (total > 0 ? total : expectedSize) / (1024.0 * 1024.0);
         const double pct = (totMb > 0.01) ? std::min(100.0, (dlMb / totMb) * 100.0) : 0.0;
         m_downloadProgress[QStringLiteral("state")] = QStringLiteral("downloading");
         m_downloadProgress[QStringLiteral("percent")] = pct;
@@ -1691,14 +2120,17 @@ void GracefulMelodyController::startUpdateDownload()
         broadcastStateToAllInstances(this);
     });
 
-    connect(m_downloadReply, &QNetworkReply::finished, this, [this, shaUrl]() {
-        auto* reply = m_downloadReply;
-        m_downloadReply = nullptr;
+    connect(singleReply, &QNetworkReply::finished, this, [this, singleReply, shaUrl, expectedSize, sessionId]() {
+        if (m_downloadReply == singleReply) m_downloadReply = nullptr;
+        if (sessionId != m_downloadSessionId || m_downloadCancelRequested) {
+            singleReply->deleteLater();
+            return;
+        }
         bool storageError = !m_downloadFile;
         if (m_downloadFile) {
             storageError = m_downloadFile->property("writeFailed").toBool();
-            if (reply && reply->isOpen() && !storageError) {
-                const QByteArray tail = reply->readAll();
+            if (singleReply->isOpen() && !storageError) {
+                const QByteArray tail = singleReply->readAll();
                 storageError = m_downloadFile->write(tail) != tail.size();
             }
             if (!m_downloadFile->flush()) storageError = true;
@@ -1706,13 +2138,13 @@ void GracefulMelodyController::startUpdateDownload()
             delete m_downloadFile;
             m_downloadFile = nullptr;
         }
-        const auto err = reply ? reply->error() : QNetworkReply::OperationCanceledError;
-        const QString errStr = reply ? reply->errorString() : QString();
-        if (reply) reply->deleteLater();
+        const auto err = singleReply->error();
+        const QString errStr = singleReply->errorString();
+        singleReply->deleteLater();
 
-        const qint64 expectedSize = m_updateInfo.value("assetSize").toLongLong();
         if (storageError || (err == QNetworkReply::NoError && expectedSize > 0 && QFileInfo(m_downloadTargetPath).size() != expectedSize)) {
             m_downloadingUpdate = false;
+            QFile::remove(m_downloadTargetPath);
             m_downloadProgress["state"] = "error";
             m_downloadProgress["error"] = trText(QStringLiteral("安装包写入失败或大小不符，已停止更新"), QStringLiteral("Cannot write installer or size mismatch. Update stopped."));
             emit updateStateChanged();
@@ -1739,9 +2171,31 @@ void GracefulMelodyController::startUpdateDownload()
 
 void GracefulMelodyController::cancelUpdateDownload()
 {
-    if (m_downloadReply) {
-        m_downloadReply->abort();
+    if (!m_downloadingUpdate && !m_downloadReply && m_downloadActiveChunks.isEmpty()) {
+        return;
     }
+    const bool wasParallel = m_downloadParallelActive;
+    m_downloadCancelRequested = true;
+    ++m_downloadSessionId;
+    abortActiveUpdateReplies();
+    if (m_downloadFile) {
+        m_downloadFile->flush();
+        m_downloadFile->close();
+        delete m_downloadFile;
+        m_downloadFile = nullptr;
+    }
+    // Preserve .part + .part.json on parallel cancel so next click resumes; never leave an unverified target on disk!
+    const QString prevState = m_downloadProgress.value(QStringLiteral("state")).toString();
+    if (!wasParallel && !m_downloadTargetPath.isEmpty()
+        && (prevState == QStringLiteral("downloading") || prevState == QStringLiteral("verifying"))) {
+        QFile::remove(m_downloadTargetPath);
+    }
+    m_downloadingUpdate = false;
+    m_downloadParallelActive = false;
+    m_downloadProgress[QStringLiteral("state")] = QStringLiteral("cancelled");
+    m_downloadProgress[QStringLiteral("speedMbps")] = 0.0;
+    emit updateStateChanged();
+    broadcastStateToAllInstances(this);
 }
 
 void GracefulMelodyController::fetchExpectedSha256AndLaunchInstaller(const QString& installerPath, const QString& sha256Url)
@@ -1767,10 +2221,15 @@ void GracefulMelodyController::fetchExpectedSha256AndLaunchInstaller(const QStri
     req.setRawHeader("User-Agent", appUserAgent());
     req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     req.setTransferTimeout(15000);
+    const int sessionId = m_downloadSessionId;
     QNetworkReply* reply = m_nam->get(req);
     m_downloadReply = reply;
-    connect(reply, &QNetworkReply::finished, this, [this, reply, installerPath, computeFileSha]() {
-        m_downloadReply = nullptr;
+    connect(reply, &QNetworkReply::finished, this, [this, reply, installerPath, computeFileSha, sessionId]() {
+        if (m_downloadReply == reply) m_downloadReply = nullptr;
+        if (sessionId != m_downloadSessionId || m_downloadCancelRequested) {
+            reply->deleteLater();
+            return;
+        }
         if (reply->error() == QNetworkReply::OperationCanceledError) {
             reply->deleteLater();
             m_downloadingUpdate = false;
@@ -1789,6 +2248,7 @@ void GracefulMelodyController::fetchExpectedSha256AndLaunchInstaller(const QStri
         if (expected.size() != 64) {
             m_downloadingUpdate = false;
             QFile::remove(installerPath);
+            if (installerPath == m_downloadPartPath) QFile::remove(m_downloadMetaPath);
             m_downloadProgress[QStringLiteral("state")] = QStringLiteral("error");
             m_downloadProgress[QStringLiteral("error")] = trText(QStringLiteral("无法获取有效的安装包 SHA-256 校验值，已取消启动"), QStringLiteral("Failed to fetch valid SHA-256 checksum"));
             emit updateStateChanged();
@@ -1799,6 +2259,7 @@ void GracefulMelodyController::fetchExpectedSha256AndLaunchInstaller(const QStri
         if (actual != expected) {
             m_downloadingUpdate = false;
             QFile::remove(installerPath);
+            if (installerPath == m_downloadPartPath) QFile::remove(m_downloadMetaPath);
             m_downloadProgress[QStringLiteral("state")] = QStringLiteral("error");
             m_downloadProgress[QStringLiteral("error")] = trText(QStringLiteral("安装包 SHA-256 校验失败，已自动清理损坏文件"), QStringLiteral("Installer SHA-256 verification failed"));
             emit updateStateChanged();
@@ -1806,8 +2267,23 @@ void GracefulMelodyController::fetchExpectedSha256AndLaunchInstaller(const QStri
             return;
         }
 
+        QString finalPath = installerPath;
+        if (installerPath == m_downloadPartPath && !m_downloadTargetPath.isEmpty()) {
+            QFile::remove(m_downloadTargetPath);
+            if (!QFile::rename(m_downloadPartPath, m_downloadTargetPath)) {
+                m_downloadingUpdate = false;
+                m_downloadProgress[QStringLiteral("state")] = QStringLiteral("error");
+                m_downloadProgress[QStringLiteral("error")] = trText(QStringLiteral("无法写入下载缓存"), QStringLiteral("Cannot write update file"));
+                emit updateStateChanged();
+                broadcastStateToAllInstances(this);
+                return;
+            }
+            QFile::remove(m_downloadMetaPath);
+            finalPath = m_downloadTargetPath;
+        }
+
         m_downloadingUpdate = false;
-        launchInstallerDetached(installerPath);
+        launchInstallerDetached(finalPath);
     });
 }
 

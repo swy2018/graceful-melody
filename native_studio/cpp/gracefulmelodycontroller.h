@@ -7,11 +7,13 @@
 
 #include <QElapsedTimer>
 #include <QFile>
+#include <QHash>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QObject>
 #include <QPointer>
 #include <QProcess>
+#include <QSet>
 #include <QString>
 #include <QTimer>
 #include <QVariantList>
@@ -672,6 +674,12 @@ private:
                                    qint64 expectedSize, const QString& installDir, bool isZip);
     void fetchExpectedSha256AndLaunchInstaller(const QString& installerPath, const QString& sha256Url);
     void launchInstallerDetached(const QString& installerPath);
+    void startSingleStreamUpdateDownload(const QString& urlStr, const QString& shaUrl, qint64 expectedSize, int sessionId);
+    void startParallelUpdateDownload(const QString& canonicalUrl, const QString& resolvedUrl, const QString& shaUrl,
+                                     qint64 totalSize, int sessionId);
+    void pumpUpdateChunkDownloads(int sessionId);
+    void saveUpdateResumeMeta() const;
+    void abortActiveUpdateReplies();
     void maybeScheduleSelfTest();
     void runNativeSelfTest(const QString& outDir);
 
@@ -864,14 +872,37 @@ private:
     QElapsedTimer m_extTimer;
 
     // App Updater state
+    struct UpdateChunk {
+        int index = 0;
+        qint64 start = 0;
+        qint64 end = 0;
+        int attempts = 0;
+    };
     bool m_checkingUpdate = false;
     bool m_downloadingUpdate = false;
+    bool m_downloadParallelActive = false;
+    bool m_downloadCancelRequested = false;
+    int m_downloadSessionId = 0;
     QVariantMap m_updateInfo;
     QVariantMap m_downloadProgress;
     QNetworkReply* m_downloadReply = nullptr;
     QFile* m_downloadFile = nullptr;
     QString m_downloadTargetPath;
+    QString m_downloadPartPath;
+    QString m_downloadMetaPath;
+    QString m_downloadCanonicalUrl;
+    QString m_downloadEffectiveUrl;
+    QString m_downloadShaUrl;
+    qint64 m_downloadTotalBytes = 0;
+    qint64 m_downloadChunkSize = 0;
+    qint64 m_downloadCompletedBytes = 0;
+    qint64 m_downloadSessionStartBytes = 0;
+    QSet<int> m_downloadCompletedChunks;
+    QList<UpdateChunk> m_downloadPendingChunks;
+    QHash<QNetworkReply*, UpdateChunk> m_downloadActiveChunks;
+    QHash<QNetworkReply*, qint64> m_downloadChunkReceived;
     QElapsedTimer m_downloadTimer;
+    qint64 m_downloadLastEmitMs = -1000;
 };
 
 } // namespace mu::appshell

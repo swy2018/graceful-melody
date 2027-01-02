@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import email.utils
+import http.client
 import io
 import ipaddress
 import json
@@ -553,7 +554,31 @@ def _resolve_active_http_endpoint_and_key(
     return eff_ep, eff_key, client_id, cfg_error
 
 
-def get_provider_license_status(*, timeout_seconds: int = 8) -> dict:
+def _is_cold_start_retryable_exc(exc: BaseException) -> bool:
+    """Return True only for transient cold-start read timeouts, remote disconnects, or 502/503/504 bounces."""
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code in (502, 503, 504)
+    reason = getattr(exc, "reason", exc)
+    if isinstance(exc, (TimeoutError, socket.timeout, ConnectionResetError, http.client.RemoteDisconnected)):
+        return True
+    if isinstance(reason, (TimeoutError, socket.timeout, ConnectionResetError, http.client.RemoteDisconnected)):
+        return True
+    if isinstance(reason, ConnectionRefusedError):
+        return False
+    low = str(reason).lower()
+    return "timed out" in low or "remote end closed" in low or "connection reset" in low
+
+
+def _is_timeout_exc(exc: BaseException) -> bool:
+    reason = getattr(exc, "reason", exc)
+    return (
+        isinstance(exc, (TimeoutError, socket.timeout))
+        or isinstance(reason, (TimeoutError, socket.timeout))
+        or "timed out" in str(reason).lower()
+    )
+
+
+def get_provider_license_status(*, timeout_seconds: int = 15) -> dict:
     """Query local provider config and live remote license / 3-trial entitlement status."""
     eff_ep, eff_key, client_id, cfg_error = _resolve_active_http_endpoint_and_key()
     default_plans = [
@@ -588,7 +613,7 @@ def get_provider_license_status(*, timeout_seconds: int = 8) -> dict:
             f"服务地址配置无效：{cfg_error}"
             if (cfg_error and not eff_ep)
             else (
-                "GracefulOMR Pro 官方云端节点将于 v1.0.0 旗舰模型上线时自动启用；如需接入团队内网或自建节点，可展开「高级：自定义引擎节点」。"
+                "未配置云端识谱服务地址；如需接入团队内网或自建节点，可展开「高级：自定义引擎节点」。"
                 if not eff_ep
                 else "正在连接 GracefulOMR Pro 服务…"
             )
@@ -608,42 +633,56 @@ def get_provider_license_status(*, timeout_seconds: int = 8) -> dict:
         headers["Authorization"] = f"Bearer {eff_key}"
 
     opener = _build_safe_opener(parsed)
-    req = urllib.request.Request(status_url, headers=headers, method="GET")
-    try:
-        with opener.open(req, timeout=timeout_seconds) as resp:
-            data = json.loads(resp.read(65536).decode("utf-8"))
-        if isinstance(data, dict):
-            base_resp.update(
-                {
-                    "reachable": True,
-                    "valid": bool(data.get("valid", False)),
-                    "mode": str(data.get("mode") or "trial"),
-                    "plan": data.get("plan"),
-                    "plan_label_zh": str(data.get("plan_label_zh") or ""),
-                    "plan_label_en": str(data.get("plan_label_en") or ""),
-                    "trial_used": int(data["trial_used"]) if data.get("trial_used") is not None else 0,
-                    "trial_limit": int(data["trial_limit"]) if data.get("trial_limit") is not None else 3,
-                    "trial_remaining": int(data["trial_remaining"]) if data.get("trial_remaining") is not None else 0,
-                    "trial_max_pages": int(data.get("trial_max_pages") or 10),
-                    "bound_devices": int(data.get("bound_devices") or 0),
-                    "max_devices": int(data.get("max_devices") or 0),
-                    "daily_pages_used": int(data.get("daily_pages_used") or 0),
-                    "daily_pages_limit": int(data.get("daily_pages_limit") or 0),
-                    "expires_at": data.get("expires_at"),
-                    "remaining_days": data.get("remaining_days"),
-                    "plans": data.get("plans") or default_plans,
-                    "message": str(data.get("message") or ""),
-                }
-            )
-    except urllib.error.HTTPError as exc:
-        err = _decode_http_error(exc)
-        base_resp["reachable"] = True
-        base_resp["mode"] = "error"
-        base_resp["message"] = err.detail
-    except Exception as exc:
-        base_resp["reachable"] = False
-        base_resp["mode"] = "offline"
-        base_resp["message"] = f"无法连接 GracefulOMR Pro 服务：{exc}"
+    for attempt in range(2):
+        req = urllib.request.Request(status_url, headers=headers, method="GET")
+        try:
+            with opener.open(req, timeout=timeout_seconds) as resp:
+                data = json.loads(resp.read(65536).decode("utf-8"))
+            if isinstance(data, dict):
+                base_resp.update(
+                    {
+                        "reachable": True,
+                        "valid": bool(data.get("valid", False)),
+                        "mode": str(data.get("mode") or "trial"),
+                        "plan": data.get("plan"),
+                        "plan_label_zh": str(data.get("plan_label_zh") or ""),
+                        "plan_label_en": str(data.get("plan_label_en") or ""),
+                        "trial_used": int(data["trial_used"]) if data.get("trial_used") is not None else 0,
+                        "trial_limit": int(data["trial_limit"]) if data.get("trial_limit") is not None else 3,
+                        "trial_remaining": int(data["trial_remaining"]) if data.get("trial_remaining") is not None else 0,
+                        "trial_max_pages": int(data.get("trial_max_pages") or 10),
+                        "bound_devices": int(data.get("bound_devices") or 0),
+                        "max_devices": int(data.get("max_devices") or 0),
+                        "daily_pages_used": int(data.get("daily_pages_used") or 0),
+                        "daily_pages_limit": int(data.get("daily_pages_limit") or 0),
+                        "expires_at": data.get("expires_at"),
+                        "remaining_days": data.get("remaining_days"),
+                        "plans": data.get("plans") or default_plans,
+                        "message": str(data.get("message") or ""),
+                    }
+                )
+            break
+        except urllib.error.HTTPError as exc:
+            if attempt == 0 and _is_cold_start_retryable_exc(exc):
+                exc.close()
+                time.sleep(0.8)
+                continue
+            err = _decode_http_error(exc)
+            base_resp["reachable"] = True
+            base_resp["mode"] = "error"
+            base_resp["message"] = err.detail
+            break
+        except Exception as exc:
+            if attempt == 0 and _is_cold_start_retryable_exc(exc):
+                time.sleep(0.8)
+                continue
+            base_resp["reachable"] = False
+            base_resp["mode"] = "offline"
+            if _is_timeout_exc(exc):
+                base_resp["message"] = "云端引擎正在唤醒或网络较慢，请稍后点击「刷新额度」重试；也可改用下方离线 HOMR。"
+            else:
+                base_resp["message"] = "暂时无法连接云端服务，请检查网络后点击「刷新额度」重试。"
+            break
     return base_resp
 
 
@@ -651,7 +690,7 @@ def activate_provider_license(
     *,
     endpoint: str | None = None,
     license_key: str | None = None,
-    timeout_seconds: int = 12,
+    timeout_seconds: int = 18,
 ) -> dict:
     """Validate/activate on remote server FIRST, then atomically persist endpoint & license key (R01/R14)."""
     cleaned_ep = (endpoint or "").strip()
@@ -673,7 +712,7 @@ def activate_provider_license(
         raise ValueError(
             f"服务地址配置无效：{cfg_error}"
             if cfg_error
-            else "GracefulOMR Pro 官方云端识别节点将于 v1.0.0 旗舰模型上线时自动启用；如需接入团队内网或自建识别节点，请展开下方「高级：自定义引擎节点」填写地址。"
+            else "未配置云端识谱服务地址；如需接入团队内网或自建节点，请展开下方「高级：自定义引擎节点」填写地址。"
         )
 
     if not cleaned_key:
@@ -691,18 +730,30 @@ def activate_provider_license(
     }
     body = json.dumps({"license_key": cleaned_key, "client_id": client_id}).encode("utf-8")
     opener = _build_safe_opener(parsed)
-    req = urllib.request.Request(act_url, data=body, headers=headers, method="POST")
-    try:
-        with opener.open(req, timeout=timeout_seconds) as resp:
-            data = json.loads(resp.read(65536).decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        raise _decode_http_error(exc) from exc
+    data = None
+    for attempt in range(2):
+        req = urllib.request.Request(act_url, data=body, headers=headers, method="POST")
+        try:
+            with opener.open(req, timeout=timeout_seconds) as resp:
+                data = json.loads(resp.read(65536).decode("utf-8"))
+            break
+        except urllib.error.HTTPError as exc:
+            if attempt == 0 and _is_cold_start_retryable_exc(exc):
+                exc.close()
+                time.sleep(0.8)
+                continue
+            raise _decode_http_error(exc) from exc
+        except (urllib.error.URLError, TimeoutError, socket.timeout, OSError, http.client.HTTPException) as exc:
+            if attempt == 0 and _is_cold_start_retryable_exc(exc):
+                time.sleep(0.8)
+                continue
+            raise _decode_transport_error(exc) from exc
 
     if not isinstance(data, dict) or data.get("valid") is not True:
         raise RuntimeError("目标服务未返回有效的 GracefulOMR Pro 授权响应，请检查服务地址。")
 
     save_provider_config(endpoint=eff_ep, license_key=cleaned_key)
-    status = get_provider_license_status(timeout_seconds=timeout_seconds)
+    status = get_provider_license_status(timeout_seconds=10)
     if data.get("message"):
         status["message"] = str(data["message"])
     return status
@@ -1208,10 +1259,10 @@ def _invoke_http_provider(
                     last_tick = now
                     elapsed = int(now - t_invoke)
                     pct = min(85, 45 + int(min(40.0, elapsed * 1.4)))
-                    if elapsed < 20:
-                        msg = f"正在唤醒并调用 GracefulOMR Pro 云端旗舰引擎（首次约 15 秒，后续每页约 5 秒，已用 {elapsed} 秒）…"
+                    if elapsed < 25:
+                        msg = f"正在唤醒云端识别引擎，首次约需 20–40 秒（已用 {elapsed} 秒）…"
                     else:
-                        msg = f"正在调用 GracefulOMR Pro 旗舰引擎逐行精校识别（已用 {elapsed} 秒）…"
+                        msg = f"正在由云端识别引擎逐行识别乐谱（已用 {elapsed} 秒）…"
                     progress_cb(pct, 100, msg)
 
         if cancel_event is not None and cancel_event.is_set():
@@ -1346,7 +1397,7 @@ def run_external_omr_provider(
 
     if provider["transport"] == "http":
         if progress_cb:
-            progress_cb(45, 100, "正在调用 GracefulOMR Pro 引擎服务…")
+            progress_cb(45, 100, "正在唤醒云端识别引擎，首次约需 20–40 秒…")
         resp = _invoke_http_provider(
             provider["endpoint"],
             inp,

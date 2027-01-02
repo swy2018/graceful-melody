@@ -427,6 +427,137 @@ def test_http_external_omr_serverless_cold_start_retry_and_clean_errors(
             )
         assert time.perf_counter() - t_bo < 1.5
         assert attempts.count("/v1/backoff_cancel") == 1
+        assert any("正在唤醒云端识别引擎，首次约需 20–40 秒" in m for m in progress_msgs), progress_msgs
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_license_status_and_activate_cold_start_silent_retry(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verify cold-start read timeout and 503 silently retry once without flashing offline error."""
+    from symscore.external_omr import (
+        ExternalOmrApiError,
+        activate_provider_license,
+        get_provider_license_status,
+    )
+
+    monkeypatch.setenv("SYMSCORE_DATA_DIR", str(tmp_path / "userdata"))
+    monkeypatch.delenv("SYMSCORE_EXTERNAL_OMR_KEY", raising=False)
+    monkeypatch.delenv("GRACEFUL_OMR_OFFICIAL_ENDPOINT", raising=False)
+
+    counts: dict[str, int] = {}
+    mode = {"status_fail": "timeout_once", "activate_fail": "timeout_once"}
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:  # noqa: N802
+            counts[self.path] = counts.get(self.path, 0) + 1
+            n = counts[self.path]
+            if self.path == "/v1/license/status":
+                if mode["status_fail"] == "timeout_once" and n == 1:
+                    time.sleep(1.5)
+                    return
+                if mode["status_fail"] == "timeout_always":
+                    time.sleep(1.5)
+                    return
+                if mode["status_fail"] == "http503_once" and n == 1:
+                    self.send_response(503)
+                    self.end_headers()
+                    self.wfile.write(b"cold boot")
+                    return
+                body = json.dumps(
+                    {
+                        "valid": True,
+                        "mode": "trial",
+                        "trial_used": 0,
+                        "trial_limit": 3,
+                        "trial_remaining": 3,
+                        "trial_max_pages": 10,
+                    }
+                ).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            self.send_response(404)
+            self.end_headers()
+
+        def do_POST(self) -> None:  # noqa: N802
+            length = int(self.headers.get("Content-Length", "0"))
+            _ = self.rfile.read(length)
+            counts[self.path] = counts.get(self.path, 0) + 1
+            n = counts[self.path]
+            if self.path == "/v1/license/activate":
+                if mode["activate_fail"] == "timeout_once" and n == 1:
+                    time.sleep(1.5)
+                    return
+                if mode["activate_fail"] == "http403":
+                    body = json.dumps({"detail": "激活码无效"}).encode("utf-8")
+                    self.send_response(403)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                body = json.dumps({"valid": True, "mode": "licensed", "message": "激活成功"}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            self.send_response(404)
+            self.end_headers()
+
+        def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+            return
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    ep = f"http://127.0.0.1:{port}/v1/transcribe"
+    monkeypatch.setenv("SYMSCORE_EXTERNAL_OMR_URL", ep)
+    try:
+        # 1. Status read timeout on attempt 1 silently recovers on attempt 2
+        st = get_provider_license_status(timeout_seconds=1)
+        assert st["reachable"] is True and st["valid"] is True and st["mode"] == "trial"
+        assert counts["/v1/license/status"] == 2
+
+        # 2. Status 503 cold-boot bounce on attempt 1 recovers on attempt 2
+        counts.clear()
+        mode["status_fail"] = "http503_once"
+        st503 = get_provider_license_status(timeout_seconds=2)
+        assert st503["reachable"] is True and st503["valid"] is True
+        assert counts["/v1/license/status"] == 2
+
+        # 3. Persistent timeout returns calm user-facing Chinese guidance (never raw 'timed out')
+        counts.clear()
+        mode["status_fail"] = "timeout_always"
+        st_off = get_provider_license_status(timeout_seconds=1)
+        assert st_off["reachable"] is False and st_off["mode"] == "offline"
+        assert "timed out" not in st_off["message"].lower()
+        assert "唤醒" in st_off["message"]
+        assert counts["/v1/license/status"] == 2
+
+        # 4. Activate read timeout on attempt 1 recovers on attempt 2
+        counts.clear()
+        mode["status_fail"] = "ok"
+        mode["activate_fail"] = "timeout_once"
+        act = activate_provider_license(endpoint=ep, license_key="GMPRO-TEST-KEY-1234", timeout_seconds=1)
+        assert act["reachable"] is True and act["message"] == "激活成功"
+        assert counts["/v1/license/activate"] == 2
+
+        # 5. Activate 403 invalid key never retries
+        counts.clear()
+        mode["activate_fail"] = "http403"
+        with pytest.raises(ExternalOmrApiError) as e403:
+            activate_provider_license(endpoint=ep, license_key="GMPRO-BAD-KEY", timeout_seconds=2)
+        assert e403.value.status_code == 403
+        assert counts["/v1/license/activate"] == 1
     finally:
         server.shutdown()
         server.server_close()

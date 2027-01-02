@@ -275,3 +275,176 @@ def test_unknown_length_does_not_report_100_percent_before_end(monkeypatch, tmp_
     partial = [total for size, total, phase in progress if 0 < size < len(payload) and phase == "downloading"]
     assert partial == [0]
     assert progress[-1] == (len(payload), len(payload), "verifying")
+
+
+
+def test_parallel_range_download_resume_fallback_and_tamper_guard(tmp_path, monkeypatch) -> None:
+    import hashlib
+    import http.server
+    import re
+    import threading
+    import time
+
+    import pytest
+
+    from symscore import updater
+
+    # Build a deterministic 384 KiB fake Windows PE payload (6 x 64 KiB chunks)
+    payload = b"MZ" + bytes((i * 31) % 251 for i in range(384 * 1024 - 2))
+    digest = hashlib.sha256(payload).hexdigest()
+    range_re = re.compile(r"^bytes=(\d+)-(\d*)$")
+
+    mode = {"support_range": True, "tamper": False, "delay_chunk": False}
+    req_lock = threading.Lock()
+    requested_ranges: list[tuple[int, int]] = []
+    in_flight = 0
+    peak_parallel = 0
+
+    class RangeHandler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            nonlocal in_flight, peak_parallel
+            if self.path.endswith(".sha256"):
+                body = f"{digest}  GracefulMelody-1.0.0-Setup-x64.exe\n".encode("ascii")
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+
+            data = bytearray(payload)
+            if mode["tamper"]:
+                data[-1] ^= 0xFF
+            data_bytes = bytes(data)
+            rh = self.headers.get("Range")
+            if mode["support_range"] and rh:
+                m = range_re.match(rh.strip())
+                if m:
+                    s = int(m.group(1))
+                    e = int(m.group(2)) if m.group(2) else len(data_bytes) - 1
+                    e = min(e, len(data_bytes) - 1)
+                    if not (s == 0 and e == 0):
+                        with req_lock:
+                            requested_ranges.append((s, e))
+                            in_flight += 1
+                            if in_flight > peak_parallel:
+                                peak_parallel = in_flight
+                        if mode["delay_chunk"]:
+                            time.sleep(0.05)
+                    chunk = data_bytes[s : e + 1]
+                    self.send_response(206)
+                    self.send_header("Accept-Ranges", "bytes")
+                    self.send_header("Content-Range", f"bytes {s}-{e}/{len(data_bytes)}")
+                    self.send_header("Content-Length", str(len(chunk)))
+                    self.end_headers()
+                    self.wfile.write(chunk)
+                    if not (s == 0 and e == 0):
+                        with req_lock:
+                            in_flight -= 1
+                    return
+
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(data_bytes)))
+            self.end_headers()
+            self.wfile.write(data_bytes)
+
+        def log_message(self, *args):
+            pass
+
+    monkeypatch.setattr(updater, "_PARALLEL_MIN_BYTES", 128 * 1024)
+    monkeypatch.setattr(updater, "_PARALLEL_CHUNK_BYTES", 64 * 1024)
+    monkeypatch.setattr(updater, "_PARALLEL_WORKERS", 4)
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), RangeHandler)
+    port = srv.server_address[1]
+    th = threading.Thread(target=srv.serve_forever, daemon=True)
+    th.start()
+    base = f"http://127.0.0.1:{port}"
+    try:
+        # 1. Full parallel Range download succeeds with >1 concurrent worker and cleans .part/.part.json
+        mode["delay_chunk"] = True
+        d1 = tmp_path / "full"
+        info = updater.download_release_installer(
+            f"{base}/GracefulMelody-1.0.0-Setup-x64.exe",
+            d1,
+            "GracefulMelody-1.0.0-Setup-x64.exe",
+            sha256_url=f"{base}/GracefulMelody-1.0.0-Setup-x64.exe.sha256",
+            expected_size=len(payload),
+        )
+        assert info["resumable_parallel"] is True
+        assert info["sha256_verified"] is True
+        assert info["sha256"] == digest
+        assert peak_parallel >= 2
+        assert (d1 / "GracefulMelody-1.0.0-Setup-x64.exe").read_bytes() == payload
+        assert not list(d1.glob("*.part*"))
+
+        # 2. Cancel mid-transfer preserves .part + .part.json; resume skips already-completed chunks
+        d2 = tmp_path / "resume"
+        requested_ranges.clear()
+        cancel = threading.Event()
+        mode["delay_chunk"] = True
+
+        def _cancel_after_progress(dl: int, tot: int, phase: str) -> None:
+            if phase == "downloading" and dl >= 128 * 1024:
+                cancel.set()
+
+        monkeypatch.setattr(updater, "_PARALLEL_WORKERS", 1)
+        with pytest.raises(RuntimeError, match="__CANCELLED__"):
+            updater.download_release_installer(
+                f"{base}/GracefulMelody-1.0.0-Setup-x64.exe",
+                d2,
+                "GracefulMelody-1.0.0-Setup-x64.exe",
+                sha256_url=f"{base}/GracefulMelody-1.0.0-Setup-x64.exe.sha256",
+                expected_size=len(payload),
+                on_progress=_cancel_after_progress,
+                cancel_event=cancel,
+            )
+        part_files = list(d2.glob("*.part"))
+        meta_files = list(d2.glob("*.part.json"))
+        assert len(part_files) == 1 and len(meta_files) == 1
+        first_leg_count = len(requested_ranges)
+        assert 1 <= first_leg_count < 6
+
+        requested_ranges.clear()
+        monkeypatch.setattr(updater, "_PARALLEL_WORKERS", 4)
+        mode["delay_chunk"] = False
+        resumed = updater.download_release_installer(
+            f"{base}/GracefulMelody-1.0.0-Setup-x64.exe",
+            d2,
+            "GracefulMelody-1.0.0-Setup-x64.exe",
+            sha256_url=f"{base}/GracefulMelody-1.0.0-Setup-x64.exe.sha256",
+            expected_size=len(payload),
+        )
+        assert resumed["sha256"] == digest
+        assert (d2 / "GracefulMelody-1.0.0-Setup-x64.exe").read_bytes() == payload
+        assert len(requested_ranges) < 6
+        assert not list(d2.glob("*.part*"))
+
+        # 3. Non-Range 200-only server seamlessly falls back to single-stream download
+        d3 = tmp_path / "fallback"
+        mode["support_range"] = False
+        fb = updater.download_release_installer(
+            f"{base}/GracefulMelody-1.0.0-Setup-x64.exe",
+            d3,
+            "GracefulMelody-1.0.0-Setup-x64.exe",
+            sha256_url=f"{base}/GracefulMelody-1.0.0-Setup-x64.exe.sha256",
+            expected_size=len(payload),
+        )
+        assert fb["resumable_parallel"] is False
+        assert (d3 / "GracefulMelody-1.0.0-Setup-x64.exe").read_bytes() == payload
+
+        # 4. Tampered Range response fails SHA-256 and deletes .part + .part.json cleanly
+        d4 = tmp_path / "tamper"
+        mode["support_range"] = True
+        mode["tamper"] = True
+        with pytest.raises(RuntimeError, match="SHA-256"):
+            updater.download_release_installer(
+                f"{base}/GracefulMelody-1.0.0-Setup-x64.exe",
+                d4,
+                "GracefulMelody-1.0.0-Setup-x64.exe",
+                sha256_url=f"{base}/GracefulMelody-1.0.0-Setup-x64.exe.sha256",
+                expected_size=len(payload),
+            )
+        assert not list(d4.iterdir())
+    finally:
+        srv.shutdown()
+        srv.server_close()

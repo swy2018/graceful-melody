@@ -98,6 +98,13 @@ All scores below were measured on strictly unseen validation sets using the same
 - **Windows x64 & macOS Apple Silicon**: Identical workflows, layouts, orchestral tools, and file fidelity across platforms (with native `Ctrl`/`⌘` shortcuts and macOS global menu bar). Self-contained installers require no separate Python, Rust, or MuseScore setup.
 - **10 Conservatory-Proofread Locales**: Simplified Chinese, Traditional Chinese, English, Japanese, Korean, French, German, Italian, Spanish, and Russian—verified against standard conservatory terminology (*Partitur / Stimmen / Stichnoten*, *Partition / Parties séparées / Petites notes*, etc.).
 
+### First-Launch Note (Unsigned Open-Source Installers)
+
+Current standalone open-source installers do not yet include commercial code-signing certificates. If your operating system prompts on first launch:
+
+- **macOS**: Go to **System Settings → Privacy & Security → Open Anyway**.
+- **Windows**: In Windows SmartScreen, click **More info → Run anyway**.
+
 ---
 
 ## Open-Source & Cloud Boundary
