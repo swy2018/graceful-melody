@@ -1,4 +1,4 @@
-﻿Graceful Melody (丝竹雅韵) v1.0.0-beta2 — Open-Source Software License (GNU GPL v3.0)
+﻿Graceful Melody (丝竹雅韵) v1.0.0-beta3 — Open-Source Software License (GNU GPL v3.0)
 Copyright (C) 2026 Wanyan Su · Produced by Wanyan Su Software Studio (苏晚颜软件工作室出品)
 
 1. License & Product Architecture

@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL%20v3.0-1F5B37.svg" alt="License: GPL v3.0" /></a>
-  <a href="https://github.com/swy2018/graceful-melody/releases/tag/v1.0.0-beta2"><img src="https://img.shields.io/badge/Release-v1.0.0--beta2-8B1E24.svg" alt="Release v1.0.0-beta2" /></a>
+  <a href="https://github.com/swy2018/graceful-melody/releases/tag/v1.0.0-beta3"><img src="https://img.shields.io/badge/Release-v1.0.0--beta3-8B1E24.svg" alt="Release v1.0.0-beta3" /></a>
   <img src="https://img.shields.io/badge/Platforms-Windows%20%7C%20macOS-1C1917.svg" alt="Windows and macOS" />
   <img src="https://img.shields.io/badge/Languages-10%20Locales-8F6227.svg" alt="10 Languages" />
 </p>
@@ -22,7 +22,7 @@
 
 <p align="center">
   <a href="https://swy2018.github.io/graceful-melody-site/">官方网站</a> ·
-  <a href="https://github.com/swy2018/graceful-melody/releases/tag/v1.0.0-beta2">下载 v1.0.0-beta2</a> ·
+  <a href="https://github.com/swy2018/graceful-melody/releases/tag/v1.0.0-beta3">下载 v1.0.0-beta3</a> ·
   <a href="https://afdian.com/a/swy2026">GracefulOMR Pro 授权</a>
 </p>
 

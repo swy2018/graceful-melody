@@ -386,8 +386,8 @@ def patch_app_boot_and_identity() -> None:
     set(EXECUTABLE_NAME GracefulMelody)
     set(MACOSX_BUNDLE_GUI_IDENTIFIER "com.gracefulmelody.studio")
     set(MACOSX_BUNDLE_BUNDLE_NAME "GracefulMelody")
-    set(MACOSX_BUNDLE_LONG_VERSION_STRING "1.0.0-beta2")
-    set(MACOSX_BUNDLE_SHORT_VERSION_STRING "1.0.0-beta2")
+    set(MACOSX_BUNDLE_LONG_VERSION_STRING "1.0.0-beta3")
+    set(MACOSX_BUNDLE_SHORT_VERSION_STRING "1.0.0-beta3")
     set(MACOSX_BUNDLE_BUNDLE_VERSION ${CMAKE_BUILD_NUMBER})
     set(MACOSX_BUNDLE_COPYRIGHT "Copyright © 2026 Wanyan Su (GPL-3.0) &amp; MuseScore Limited.")''',
         marker='&amp; MuseScore Limited.',
@@ -440,10 +440,10 @@ endif (OS_IS_MAC)''',
         '''    QCoreApplication::setApplicationName("GracefulMelody");
     QCoreApplication::setOrganizationName("GracefulMelody");
     QCoreApplication::setOrganizationDomain("graceful-melody.local");
-    QCoreApplication::setApplicationVersion("1.0.0-beta2");''',
+    QCoreApplication::setApplicationVersion("1.0.0-beta3");''',
         marker='QCoreApplication::setApplicationName("GracefulMelody")',
     )
-    # Keep applicationVersion in sync across incremental version bumps (-> 1.0.0-beta2)
+    # Keep applicationVersion in sync across incremental version bumps (-> 1.0.0-beta3)
     _replace_once(
         main_cpp,
         '    QCoreApplication::setOrganizationDomain("graceful-melody.local");',
@@ -457,7 +457,7 @@ endif (OS_IS_MAC)''',
     )
     # Keep applicationVersion in sync across ALL incremental version bumps (regex, never stale!)
     main_txt = main_cpp.read_text(encoding="utf-8")
-    new_stmt = 'QCoreApplication::setApplicationVersion("1.0.0-beta2");'
+    new_stmt = 'QCoreApplication::setApplicationVersion("1.0.0-beta3");'
     updated_txt, n_sub = re.subn(
         r'QCoreApplication::setApplicationVersion\("[^"]+"\);',
         new_stmt,
@@ -466,7 +466,7 @@ endif (OS_IS_MAC)''',
     )
     if n_sub and updated_txt != main_txt:
         main_cpp.write_text(updated_txt, encoding="utf-8", newline="\n")
-        print("  [OK]   bumped main.cpp applicationVersion -> 1.0.0-beta2")
+        print("  [OK]   bumped main.cpp applicationVersion -> 1.0.0-beta3")
     # Upgrade already-patched main.cpp BEFORE fresh-tree insertion so re-runs stay strictly idempotent!
     main_txt2 = main_cpp.read_text(encoding="utf-8")
     old_font_blk = '''    // Graceful Melody v0.4.0: ClearType-hinted Microsoft YaHei UI + bespoke 丝竹雅韵 taskbar window icon!
@@ -3029,8 +3029,8 @@ static void app_init_qrc()""",
     )
     _replace_once(
         main_cpp,
-        '    QCoreApplication::setApplicationVersion("1.0.0-beta2");',
-        '''    QCoreApplication::setApplicationVersion("1.0.0-beta2");
+        '    QCoreApplication::setApplicationVersion("1.0.0-beta3");',
+        '''    QCoreApplication::setApplicationVersion("1.0.0-beta3");
 #ifdef Q_OS_WIN
     installGracefulMelodyCrashDumpHandler();
     if (qEnvironmentVariableIsSet("GRACEFUL_MELODY_SELFTEST_DIR")

@@ -74,7 +74,7 @@ def _ensure_bundled_fluid_soundfont() -> Path:
     cache_dst = PROJECT_ROOT / "dist_extensions" / FLUID_SF3_NAME
     cache_dst.parent.mkdir(parents=True, exist_ok=True)
     print(f"  Downloading verified {FLUID_SF3_NAME} from official MuseScore v3.6.2...")
-    req = urllib.request.Request(FLUID_SF3_URL, headers={"User-Agent": "GracefulMelody/1.0.0-beta2"})
+    req = urllib.request.Request(FLUID_SF3_URL, headers={"User-Agent": "GracefulMelody/1.0.0-beta3"})
     with urllib.request.urlopen(req, timeout=120) as resp:
         data = resp.read()
     got = hashlib.sha256(data).hexdigest()
@@ -195,7 +195,7 @@ def verify_staged() -> None:
 
     # Test native GracefulMelody.exe CLI version / conversion without GUI
     v_chk = subprocess.run([str(exe), "--version"], capture_output=True, text=True, timeout=20)
-    if v_chk.returncode or "1.0.0-beta2" not in (v_chk.stdout + v_chk.stderr):
+    if v_chk.returncode or "1.0.0-beta3" not in (v_chk.stdout + v_chk.stderr):
         raise RuntimeError("Unexpected native version")
     print("  Native binary --version rc=", v_chk.returncode, v_chk.stdout.strip() or v_chk.stderr.strip())
 
@@ -252,7 +252,7 @@ def verify_staged() -> None:
     if not (STAGE_DIR / "sound" / FLUID_SF3_NAME).is_file():
         raise RuntimeError(f"Missing built-in {FLUID_SF3_NAME} in staged sound/ directory")
     total_mb = sum(f.stat().st_size for f in STAGE_DIR.rglob("*") if f.is_file()) / (1024**2)
-    print(f"Staged lightweight v1.0.0-beta2 bundle verified cleanly: {total_mb:.1f} MB uncompressed -> {STAGE_DIR}")
+    print(f"Staged lightweight v1.0.0-beta3 bundle verified cleanly: {total_mb:.1f} MB uncompressed -> {STAGE_DIR}")
 
 
 def stage_bundle() -> None:
@@ -447,14 +447,14 @@ def compile_installer() -> Path:
         _ensure_utf8_bom(txt)
 
     DIST_DIR.mkdir(parents=True, exist_ok=True)
-    print("Compiling Graceful Melody v1.0.0-beta2 lightweight commercial Inno Setup installer...")
+    print("Compiling Graceful Melody v1.0.0-beta3 lightweight commercial Inno Setup installer...")
     res = subprocess.run([str(ISCC_EXE), str(ISS_PATH)], capture_output=True, text=True)
     if res.returncode != 0:
         print(res.stdout)
         print(res.stderr, file=sys.stderr)
         raise RuntimeError(f"ISCC failed with code {res.returncode}")
 
-    installer_exe = DIST_DIR / "GracefulMelody-1.0.0-beta2-Setup-x64.exe"
+    installer_exe = DIST_DIR / "GracefulMelody-1.0.0-beta3-Setup-x64.exe"
     if not installer_exe.is_file():
         raise RuntimeError("Installer exe was not produced")
 
