@@ -4,7 +4,7 @@
 
 #define MyAppName "Graceful Melody"
 #define MyAppDisplayNameZh "丝竹雅韵 (Graceful Melody)"
-#define MyAppVersion "1.0.0-beta3"
+#define MyAppVersion "1.0.0-beta4"
 #define MyAppPublisher "Wanyan Su"
 #define MyAppURL "https://swy2018.github.io/graceful-melody-site/"
 #define MyAppExeRel "bin\GracefulMelody.exe"
@@ -40,7 +40,7 @@ PrivilegesRequiredOverridesAllowed=dialog
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\dist
-OutputBaseFilename=GracefulMelody-1.0.0-beta3-Setup-x64
+OutputBaseFilename=GracefulMelody-1.0.0-beta4-Setup-x64
 SetupIconFile=assets\app_icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeRel}
 UninstallDisplayName={#MyAppDisplayNameZh}

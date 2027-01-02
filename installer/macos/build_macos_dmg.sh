@@ -15,7 +15,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
-VERSION="${GM_VERSION:-1.0.0-beta3}"
+VERSION="${GM_VERSION:-1.0.0-beta4}"
 ARCH="${GM_ARCH:-arm64}" # arm64 | x86_64 | universal
 NATIVE_APP="${GM_NATIVE_APP:-${REPO_ROOT}/../gm_v2_native/install_release/GracefulMelody.app}"
 PYTHON_HOME_SRC="${GM_PYTHON_HOME:-$(python3 -c 'import sys; print(sys.base_prefix)')}"

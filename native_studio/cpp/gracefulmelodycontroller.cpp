@@ -2184,17 +2184,17 @@ void GracefulMelodyController::triggerInspector()
 
 void GracefulMelodyController::triggerZoomIn()
 {
-    if (dispatcher()) dispatcher()->dispatch("zoomin");
+    if (dispatcher() && m_hasScore) dispatcher()->dispatch("zoomin");
 }
 
 void GracefulMelodyController::triggerZoomOut()
 {
-    if (dispatcher()) dispatcher()->dispatch("zoomout");
+    if (dispatcher() && m_hasScore) dispatcher()->dispatch("zoomout");
 }
 
 void GracefulMelodyController::triggerZoomReset()
 {
-    if (dispatcher()) dispatcher()->dispatch("zoom100");
+    if (dispatcher() && m_hasScore) dispatcher()->dispatch("zoom100");
 }
 
 void GracefulMelodyController::triggerZoomTwoPages()

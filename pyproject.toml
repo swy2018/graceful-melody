@@ -1,6 +1,6 @@
 [project]
 name = "graceful-melody"
-version = "1.0.0b3"
+version = "1.0.0b4"
 authors = [{ name = "Wanyan Su" }]
 description = "丝竹雅韵 (Graceful Melody) — Open-source orchestral OMR, part split/merge, transposition & embedded MuseScore 4 desktop workstation"
 license = "GPL-3.0-only"

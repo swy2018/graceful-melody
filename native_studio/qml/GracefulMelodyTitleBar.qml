@@ -218,10 +218,10 @@ Rectangle {
                     QQC.MenuItem { objectName: "menuParts"; text: root.tr("分谱", "Parts"); enabled: gm.hasScore; onTriggered: gm.triggerPartsDialog() }
                     QQC.MenuItem { objectName: "menuMixer"; text: root.tr("混音", "Mixer"); onTriggered: gm.triggerMixer() }
                     QQC.MenuItem { objectName: "qaInspector"; text: root.tr("属性检查器面板", "Properties Inspector"); font.family: root.uiFont; font.pixelSize: 13; onTriggered: gm.triggerInspector() }
-                    QQC.MenuItem { objectName: "zoomIn"; text: root.tr("放大画布 (+)", "Zoom In"); font.family: root.uiFont; font.pixelSize: 13; onTriggered: gm.triggerZoomIn() }
-                    QQC.MenuItem { objectName: "zoomOut"; text: root.tr("缩小画布 (-)", "Zoom Out"); font.family: root.uiFont; font.pixelSize: 13; onTriggered: gm.triggerZoomOut() }
+                    QQC.MenuItem { objectName: "zoomIn"; text: root.tr("放大画布 (+)", "Zoom In"); enabled: gm.hasScore; font.family: root.uiFont; font.pixelSize: 13; onTriggered: gm.triggerZoomIn() }
+                    QQC.MenuItem { objectName: "zoomOut"; text: root.tr("缩小画布 (-)", "Zoom Out"); enabled: gm.hasScore; font.family: root.uiFont; font.pixelSize: 13; onTriggered: gm.triggerZoomOut() }
                     QQC.MenuItem { objectName: "zoomTwoPages"; text: root.tr("适应双页显示", "Fit Two Pages"); enabled: gm.hasScore; font.family: root.uiFont; font.pixelSize: 13; onTriggered: gm.triggerZoomTwoPages() }
-                    QQC.MenuItem { objectName: "zoomReset"; text: root.tr("重置 100% 缩放", "Reset Zoom"); font.family: root.uiFont; font.pixelSize: 13; onTriggered: gm.triggerZoomReset() }
+                    QQC.MenuItem { objectName: "zoomReset"; text: root.tr("重置 100% 缩放", "Reset Zoom"); enabled: gm.hasScore; font.family: root.uiFont; font.pixelSize: 13; onTriggered: gm.triggerZoomReset() }
                     QQC.MenuItem { objectName: "toggleStudioPanelMenu"; text: gm.studioPanelVisible ? root.tr("收起右侧工具栏", "Hide Studio Panel") : root.tr("展开右侧工具栏", "Show Studio Panel"); font.family: root.uiFont; font.pixelSize: 13; onTriggered: gm.toggleStudioPanel() }
                     QQC.MenuSeparator {}
                     QQC.MenuItem { objectName: "menuExtensions"; text: root.tr("模型与扩展中心…", "Extension Center…"); font.family: root.uiFont; font.pixelSize: 13; onTriggered: gm.showExtensionsModal = true }

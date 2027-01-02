@@ -21,7 +21,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-APP_VERSION = "1.0.0-beta3"
+APP_VERSION = "1.0.0-beta4"
 GITHUB_REPO = "swy2018/graceful-melody"
 RELEASES_API_URL = f"https://api.github.com/repos/{GITHUB_REPO}/releases"
 RELEASES_WEB_URL = f"https://github.com/{GITHUB_REPO}/releases"

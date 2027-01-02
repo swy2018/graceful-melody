@@ -278,7 +278,7 @@ public:
     QString langShortLabel() const;
     QVariantList availableLanguages() const;
     QString uiFontFamily() const;
-    QString appVersion() const { return QStringLiteral("1.0.0-beta3"); }
+    QString appVersion() const { return QStringLiteral("1.0.0-beta4"); }
     bool isPlaying() const;
     bool isNoteInput() const { return m_isNoteInput; }
     bool scoreModified() const { return m_scoreModified; }

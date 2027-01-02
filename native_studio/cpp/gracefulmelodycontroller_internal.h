@@ -104,7 +104,7 @@ inline constexpr const char* GITHUB_REPO = "swy2018/graceful-melody";
 inline constexpr const char* GITHUB_RELEASES_API = "https://api.github.com/repos/swy2018/graceful-melody/releases";
 inline constexpr const char* GITHUB_EXTENSIONS_API = "https://api.github.com/repos/swy2018/graceful-melody-site/releases/tags/extensions-v1";
 inline constexpr const char* GITHUB_RELEASES_WEB = "https://github.com/swy2018/graceful-melody/releases";
-inline constexpr const char* CURRENT_APP_VERSION = "1.0.0-beta3";
+inline constexpr const char* CURRENT_APP_VERSION = "1.0.0-beta4";
 
 inline QString expectedPlatformInstallerName(const QString& cleanVersion)
 {
